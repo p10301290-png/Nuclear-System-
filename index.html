@@ -800,7 +800,7 @@ textarea:focus, input:focus, select:focus {
 [data-style="modern"] .wd span { font-family: Manrope, system-ui, sans-serif; font-weight: 700; }
 
 /* bottom nav */
-[data-style="modern"] .tabs { background: color-mix(in srgb, var(--solid) 78%, transparent); border-color: var(--line-strong); box-shadow: 0 18px 40px -12px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08); }
+[data-style="modern"] .tabs { background: var(--solid); border-color: var(--line-strong); box-shadow: 0 18px 40px -12px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08); }
 :root[data-style="modern"][data-theme="light"] .tabs { background: rgba(255,255,255,.84); box-shadow: 0 18px 40px -14px rgba(40,40,110,.3), inset 0 1px 0 #fff; }
 [data-style="modern"] .tabs button { font-family: Manrope, system-ui, sans-serif; font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0; }
 [data-style="modern"] .tabs button.on { background: linear-gradient(135deg, var(--brand), var(--brand2)); color: var(--on-hero); box-shadow: 0 8px 18px -8px var(--brand-glow); }
@@ -1741,7 +1741,7 @@ html::-webkit-scrollbar { display: none; }
 :root[data-style="modern"]:where(:not([data-classic])) .tabs {
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--ink) 9%, transparent), transparent 55%),
-    color-mix(in srgb, var(--solid) 84%, transparent);
+    var(--solid);
   border: 1px solid color-mix(in srgb, var(--brand) 38%, var(--line-strong));
 }
 :root[data-style="modern"]:where(:not([data-classic])) .tabs button.on {
@@ -2250,6 +2250,23 @@ html:root[data-style="modern"][data-hfx="silk"]:where(:not([data-classic])) :is(
 .nk-dow button { height: 38px; padding: 0; border-radius: 12px; background: var(--solid); border: 1px solid var(--line); color: var(--mute); font: 700 12px 'Space Mono', monospace; cursor: pointer; }
 .nk-dow button.on { background: color-mix(in srgb, var(--brand) 16%, var(--solid)); border-color: var(--brand); color: var(--ink); }
 .nk-rp { display: inline-grid; place-items: center; margin-left: 8px; color: var(--mute); vertical-align: middle; }
+.nk-bar i { min-width: 12px; }
+.nk-bar i::after { right: 0; width: 12px; height: 12px; margin-top: -6px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 30%, transparent), 0 0 12px var(--brand-glow); }
+/* ---- Refined hero glow (subtle, premium) ---- */
+html:root[data-style] :is(.hero, .nk-hero) {
+  box-shadow: inset 10px 0 26px -12px color-mix(in srgb, var(--brand) 16%, transparent), inset -10px 0 26px -12px color-mix(in srgb, var(--brand2, var(--brand)) 14%, transparent), inset 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent), 0 16px 40px -28px var(--brand-glow);
+}
+html:root[data-amoled] :is(.hero, .nk-hero) {
+  box-shadow:
+    inset 10px 0 28px -14px color-mix(in srgb, var(--card-a, var(--brand)) 26%, transparent),
+    inset -10px 0 28px -14px color-mix(in srgb, var(--card-b, var(--c2, var(--brand))) 22%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, .08),
+    0 0 22px -16px color-mix(in srgb, var(--card-a, var(--brand)) 30%, transparent),
+    0 24px 40px -34px color-mix(in srgb, var(--card-b, var(--c2, var(--brand))) 30%, transparent) !important;
+}
+html:root[data-style] .nk-hero .nk-clock > div { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+.nk-bar i::after { width: 10px; height: 10px; margin-top: -5px; }
+.pz .hi { white-space: nowrap; }
 </style>
 </head>
 <body>
@@ -2386,12 +2403,33 @@ const ICOPT = ["wallet","dumbbell","book","bolt","heart","star","flame","moon","
 const ic = (n, z = 18) => `<svg class="ico" viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ICONS.star}</svg>`;
 
 const DEFC = [
+  { n: "Main Work", ic: "book" },
+  { n: "Skill / Learning", ic: "book" },
+  { n: "Health + Discipline", ic: "target" }
+];
+
+const DEFT = [
+  ["gs", 0, () => "2 Hours Deep Work Session", 4.5],
+  ["rev", 0, () => "1 Hour Review / Revision", 1.5],
+  ["engc", 1, () => "1 Hour Skill Learning (Concept)", 1.5],
+  ["engp", 1, () => "45 Mins Skill Practice", 1],
+  ["vocab", 1, () => "45 Mins Reading / Notes", 1],
+  ["read", 1, () => "30 Mins Book Reading", 1],
+  ["math", 2, () => "1 Hour Focused Practice", 3],
+  ["calc", 2, () => "30 Mins Planning & Admin", 1.5],
+  ["wake", 2, () => "Early Wakeup + 15 min Exercise", 1],
+  ["med", 2, () => "5 min Meditation", 0.5],
+  ["exe", 2, () => "30 Mins Evening Exercise", 2],
+  ["bookev", 1, () => "30 Mins Evening Book Reading", 1.5]
+];
+// previous (older) default names: used only to keep existing users' un-customised data unchanged
+const LEG_DEFC = [
   { n: "GS / GK", ic: "book" },
   { n: "English", ic: "book" },
   { n: "Maths / Reasoning + Discipline", ic: "target" }
 ];
 
-const DEFT = [
+const LEG_DEFT = [
   ["gs", 0, () => "2 Hours Static GK/GS Lecture", 4.5],
   ["rev", 0, () => "1 Hour Revision (GS/English)", 1.5],
   ["engc", 1, () => "1 Hour English Grammar (Concept)", 1.5],
@@ -3027,7 +3065,7 @@ function weekGoalCard(k) {
     <div style="position:relative;height:10px;background:var(--fill);border-radius:99px;margin:10px 0 4px;overflow:visible"><i style="display:block;height:100%;width:${g.pct}%;background:${col};border-radius:99px"></i><span style="position:absolute;top:-4px;bottom:-4px;left:${GOAL}%;width:2px;background:var(--ink);opacity:.7;border-radius:2px"></span></div>
     <p class="sub" style="margin:6px 0 10px">${msg}</p>
     <div style="display:flex;gap:6px">${days}</div>
-    <div class="row" style="margin-top:12px"><span class="mute" style="font-size:12px">Edit weekly goal</span><div class="pctbox"><input class="inp" type="number" inputmode="numeric" min="10" max="100" data-goal value="${GOAL}" aria-label="Weekly goal percent"><span>%</span></div></div>
+
   </div>`;
 }
 
@@ -3223,7 +3261,78 @@ function heat() {
   return h;
 }
 
+function yearHero(label, a) {
+  const p = Math.round(a.p || 0), pc = a.pace == null ? null : Math.round(a.pace);
+  return `<div class="pz">
+    <div class="pz-top">
+      <div><div class="hi">${label}</div><div class="big">${p}<small>%</small></div></div>
+      ${pc == null ? "" : `<span class="chip pz-tag">Pace ${pc}%</span>`}
+    </div>
+    <div class="hbar"><i style="width:${Math.max(2, Math.min(100, p))}%"></i></div>
+    <div class="pz-st">
+      <div class="pz-c"><b>${n1(a.s)}<em> / ${a.d}</em></b><small>Points</small></div>
+      <div class="pz-c"><b>${a.n}</b><small>Days logged</small></div>
+      <div class="pz-c"><b>${n1(Math.max(0, a.d - a.s))}</b><small>Pts left</small></div>
+    </div>
+  </div>`;
+}
+
+function monthHero(label, a) {
+  const p = Math.round(a.p || 0);
+  const tag = a.pace != null ? "Pace " + Math.round(a.pace) + "%" : a.elapsed === 0 ? "Upcoming" : "No logs yet";
+  return `<div class="pz">
+    <div class="pz-top">
+      <div><div class="hi">${label}</div><div class="big">${p}<small>%</small></div></div>
+      <span class="chip pz-tag">${tag}</span>
+    </div>
+    <div class="hbar"><i style="width:${Math.max(2, Math.min(100, p))}%"></i></div>
+    <div class="pz-st">
+      <div class="pz-c"><b>${n1(a.s)}<em> / ${a.d}</em></b><small>Points</small></div>
+      <div class="pz-c"><b>${a.n}<em> / ${a.eligible}</em></b><small>Days logged</small></div>
+      <div class="pz-c"><b>${n1(Math.max(0, a.d - a.s))}</b><small>Pts left</small></div>
+    </div>
+  </div>`;
+}
+
+function paceHero(label, a, pre, third) {
+  const pc = a.pace == null ? 0 : a.pace, ok = a.pace != null && pc >= GOAL, t3 = third || [f(a.p), "Full target"];
+  return `<div class="pz">
+    ${pre || ""}
+    <div class="pz-top">
+      <div><div class="hi">${label}</div><div class="big">${Math.round(pc)}<small>%</small></div></div>
+      <span class="chip pz-tag">${ok ? "✓ " : ""}Goal ${GOAL}%</span>
+    </div>
+    <div class="hbar"><i style="width:${Math.max(2, Math.min(100, Math.round(pc)))}%"></i></div>
+    <div class="pz-st">
+      <div class="pz-c"><b>${n1(a.s)}<em> / ${a.elapsed}</em></b><small>Points</small></div>
+      <div class="pz-c"><b>${a.n}<em> / ${a.workingDays}</em></b><small>Days logged</small></div>
+      <div class="pz-c"><b>${t3[0]}</b><small>${t3[1]}</small></div>
+    </div>
+  </div>`;
+}
+
 function dash() {
+  if (S.rng === undefined) { try { S.rng = localStorage.getItem("ns_rng") || "all"; } catch (e) { S.rng = "all"; } }
+  const _rg = S.rng, _rk = [], _now = new Date(), _td = TD();
+  const _push = (c, e) => { for (c = new Date(c); c <= e; c.setDate(c.getDate() + 1)) _rk.push(ks(c.getFullYear(), c.getMonth(), c.getDate())); };
+  const _p = k => { const [y0, m0, d0] = k.split("-").map(Number); return new Date(y0, m0 - 1, d0); };
+  const _a0 = S.rngA || ks(_now.getFullYear(), _now.getMonth(), 1), _b0 = S.rngB || _td, _from = _a0 <= _b0 ? _a0 : _b0, _to = _a0 <= _b0 ? _b0 : _a0;
+  let _nm = "All time";
+  if (_rg === "all") { if (FIRSTK.length === 10) _push(_p(FIRSTK), _now); }
+  else if (_rg === "mon") { _nm = "This month"; _push(new Date(_now.getFullYear(), _now.getMonth(), 1), _now); }
+  else if (_rg === "lmon") { _nm = "Last month"; _push(new Date(_now.getFullYear(), _now.getMonth() - 1, 1), new Date(_now.getFullYear(), _now.getMonth(), 0)); }
+  else if (_rg === "custom") { _nm = "Custom range"; if (_from <= _to) _push(_p(_from), _p(_to)); }
+  else { _nm = "Last " + _rg + " days"; const c = new Date(_now); c.setDate(c.getDate() - (+_rg - 1)); _push(c, _now); }
+  const _ra = agg(_rk), _lbl = "Pace so far";
+  const _opts = [["7", "Last 7 days"], ["30", "Last 30 days"], ["90", "Last 90 days"], ["mon", "This month"], ["lmon", "Last month"], ["all", "All time"], ["custom", "Custom range"]];
+  const _fmt = k => k ? _p(k).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "–";
+  const _sub = _rg === "custom" ? _fmt(_from) + " → " + _fmt(_to) : _rk.length ? _fmt(_rk[0]) + " → " + _fmt(_rk[_rk.length - 1]) : "No data yet";
+  const _pre = `<div class="pz-dd ${S.rngOpen ? "open" : ""}">
+    <button class="pz-dt" data-act="rngm" aria-expanded="${!!S.rngOpen}"><span><b>${_nm}</b><small>${_sub}</small></span>${ic(S.rngOpen ? "chevu" : "chevd", 18)}</button>
+    ${S.rngOpen ? `<div class="pz-menu">${_opts.map(([k, l]) => `<button class="pz-mi ${_rg === k ? "on" : ""}" data-act="rng:${k}"><span>${l}</span><i></i></button>`).join("")}
+      ${_rg === "custom" ? `<div class="pz-cu"><label>From<input type="date" class="inp" data-rd="a" value="${_from}" max="${_td}"></label><label>To<input type="date" class="inp" data-rd="b" value="${_to}" max="${_td}"></label></div>` : ""}
+    </div>` : ""}
+  </div>`;
   const allYearKeys = [], monthAggs = [];
   for (let m = 0; m < 12; m++) {
     const k = monthKeys(S.y, m);
@@ -3285,15 +3394,7 @@ function dash() {
   </div>
 
   <div class="hero dh">
-    <div class="top">
-      <div>
-        <div class="hi">${S.y} Year Discipline Target</div>
-        <div class="big">${Math.round(yr.p || 0)}<small>%</small></div>
-        <span class="chip">${n1(yr.s)} / ${yr.d} pts · ${yr.n} days logged</span>
-        ${yr.pace != null ? `<span class="chip">Pace so far ${Math.round(yr.pace)}%</span>` : ""}
-      </div>
-    </div>
-    <div class="hbar"><i style="width:${Math.max(2, Math.min(100, Math.round(yr.p || 0)))}%"></i></div>
+    ${paceHero(_lbl, _ra, _pre, [String(Math.max(0, _ra.workingDays - _ra.n)), "Missed days"])}
   </div>
 
   <div class="tiles">
@@ -3353,14 +3454,7 @@ function monthView(m) {
   </div>
 
   <div class="hero dh">
-    <div class="top">
-      <div>
-        <div class="hi">${MN[m]} ${S.y} · month target</div>
-        <div class="big">${Math.round(a.p || 0)}<small>%</small></div>
-        <span class="chip">${n1(a.s)} / ${a.d} pts · ${a.n}/${a.eligible} days logged</span>
-        ${a.pace != null ? `<span class="chip">Pace so far ${Math.round(a.pace)}%</span>` : ""}
-      </div>
-    </div>
+    ${monthHero(MN[m].slice(0, 3) + " " + S.y + " · Target", a)}
     <div class="mini">
       ${keys.map(k => {
         const mxk = maxFor(k), dd = dayDone(k), ok = mxk && dd != null;
@@ -3419,15 +3513,7 @@ function review() {
   </div>
 
   <div class="hero dh">
-    <div class="top">
-      <div>
-        <div class="hi">${S.y} Full Review</div>
-        <div class="big">${Math.round(yr.p || 0)}<small>%</small></div>
-        <span class="chip">${n1(yr.s)} / ${yr.d} pts · ${yr.n} days logged</span>
-        ${yr.pace != null ? `<span class="chip">Pace so far ${Math.round(yr.pace)}%</span>` : ""}
-      </div>
-    </div>
-    <div class="hbar"><i style="width:${Math.max(2, Math.min(100, Math.round(yr.p || 0)))}%"></i></div>
+    ${yearHero(S.y + " · Full review", yr)}
   </div>
 
   <div class="mg">`;
@@ -3440,8 +3526,9 @@ function review() {
     <button class="mc ${p == null ? "empty" : ""} ${m === cm ? "cur" : ""}" data-m="${m}">
       <small>${MN[m]}</small>
       <b>${f(p)}</b>
-      <span>${p == null ? "No data" : `${n1(a.s)}/${a.d} pts (${a.n}/${a.eligible} days)`}</span>
-      ${p != null ? `<i style="width:${p}%"></i>` : ""}
+      <span>${p == null ? "No data" : `${n1(a.s)} / ${a.d} pts`}</span>
+      <span>${p == null ? (a.eligible ? a.eligible + " working days" : "—") : `${a.n} / ${a.eligible} days`}</span>
+      <em class="mcb"><u style="width:${p == null ? 0 : Math.max(3, Math.round(p))}%"></u></em>
     </button>`;
   }
 
@@ -3459,7 +3546,7 @@ function schPanel(id, v) {
     <select class="srep" data-sr="${id}" aria-label="Which weeks">${REPS.map(([k, l]) => `<option value="${k}" ${k === (v.rep || "every") ? "selected" : ""}>${l}</option>`).join("")}</select>
     <p class="note" style="margin:8px 0 0">${esc(schSummary(v))}</p>
     <div class="cat" style="margin:12px 0 6px">Different task on each day (optional)</div>
-    <p class="note" style="margin:0 0 8px">Same slot, alag kaam har din. Khali chhodo to upar wala task name use hoga. e.g. Mon “12 PM Maths”, Tue “12 PM Science”.</p>
+    <p class="note" style="margin:0 0 8px">Same slot, alag kaam har din. Khali chhodo to upar wala task name use hoga. e.g. Mon “12 PM Gym”, Tue “12 PM Coding”.</p>
     <div class="dnames">${DORD.filter(d => d !== 0 && v.days.includes(d)).map(d => `<label class="dn"><span>${DN[d]}</span><input class="inp" data-td="${id}:${d}" placeholder="Same as the task name" value="${esc(dnm[d] || "")}"></label>`).join("")}</div>
   </div>`;
 }
@@ -3571,7 +3658,7 @@ function nukeCfg() {
         <button class="tk-al ${r.al ? "on" : ""}" data-act="nkral:${r.id}" aria-pressed="${!!r.al}" aria-label="Alarm ${r.al ? "set" : "not set"}">${ic("bell", 18)}</button></div>
       <div class="nk-dow">${[1,2,3,4,5,6,0].map(dw => `<button type="button" class="${r.days.includes(dw) ? "on" : ""}" data-act="nkrd:${r.id}:${dw}" aria-pressed="${r.days.includes(dw)}" aria-label="${["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][dw]}">${"SMTWTFS"[dw]}</button>`).join("")}</div>
     </div>`).join("")}
-    <div class="trow"><input class="inp" id="nk-new-r" data-nkenter="nkadd:r" placeholder="Naya routine task (jaise Physics)"><button class="x ok" data-act="nkadd:r" aria-label="Add routine">+</button></div>
+    <div class="trow"><input class="inp" id="nk-new-r" data-nkenter="nkadd:r" placeholder="Naya routine task (jaise Gym)"><button class="x ok" data-act="nkadd:r" aria-label="Add routine">+</button></div>
     ${nukeListEd("w", "What works (do more)", "Kya kaam kar raha hai?", n.works)}
     ${nukeListEd("f", "What doesn't work (change it)", "Kya kaam nahi kar raha?", n.fails)}
     <p class="note" style="margin-top:10px">Ye sab Nuke tab me dikhta hai. Daily points ke calculation se iska koi lena-dena nahi.</p>`;
@@ -3585,7 +3672,7 @@ function settings() {
   const hs = c.hstr || 3;
   const totalDays = Object.keys(S.d).length;
   const totalNotes = Object.values(S.d).filter(x => x && x.n).length;
-  const jump = [["look", "Look"], ["prefs", "Feedback"], ["tasks", "Tasks"], ["cats", "Categories"], ["data", "Backup"], ["danger", "Reset"]];
+  const jump = [["goal", "Goal"], ["look", "Look"], ["prefs", "Feedback"], ["tasks", "Tasks"], ["cats", "Categories"], ["data", "Backup"], ["danger", "Reset"]];
   const cl = !!c.classic;
 
   return `
@@ -3608,6 +3695,18 @@ function settings() {
   ${typeof accountCard === "function" ? accountCard() : ""}
 
   ${cl ? "" : `<div class="cfg-grp">Preferences</div>`}
+  <div class="dcard" id="cfg-goal">
+    <div class="chd"><span class="cic">${ic("target", 20)}</span><div><b>Weekly goal</b><small>Goal %, streaks and tracking start date</small></div></div>
+    <div class="setrow">
+      <div><b>Weekly target</b><small>Goal %, streaks and weekly bars (10–100)</small></div>
+      <div class="pctbox"><input class="inp" type="number" inputmode="numeric" min="10" max="100" data-goal value="${GOAL}" aria-label="Weekly target percent"><span>%</span></div>
+    </div>
+    <div class="setrow">
+      <div><b>Tracking starts</b><small>${c.start ? "Days before this date are ignored" : "Auto: first logged day" + (AUTOK !== "9999" ? " (" + AUTOK + ")" : "") + ". Set a date if a wrong early entry lowers your %"}</small></div>
+      <input class="inp" type="date" data-start value="${esc(c.start || "")}" aria-label="Tracking start date" style="max-width:160px">
+    </div>
+  </div>
+
   <div class="dcard acc ${S.lookOpen ? "open" : ""}" id="cfg-look">
     <button class="acc-hd" data-act="tgl:look" aria-expanded="${!!S.lookOpen}" aria-controls="look-body">
       <span class="cic">${ic("palette", 20)}</span>
@@ -3620,7 +3719,7 @@ function settings() {
   <div class="dcard acc ${S.prefsOpen ? "open" : ""}" id="cfg-prefs">
     <button class="acc-hd" data-act="tgl:prefs" aria-expanded="${!!S.prefsOpen}" aria-controls="prefs-body">
       <span class="cic">${ic("target", 20)}</span>
-      <div><b>Feedback &amp; Goal</b><small>${cl ? `Haptics, sound, weekly target · tap to ${S.prefsOpen ? "close" : "edit"}` : "Haptics, sound and weekly target"}</small></div>
+      <div><b>Feedback</b><small>${cl ? `Haptics and sound · tap to ${S.prefsOpen ? "close" : "edit"}` : "Haptics and sound"}</small></div>
       <span class="acc-ch">${ic(S.prefsOpen ? "chevu" : "chevd", 18)}</span>
     </button>
     ${S.prefsOpen ? `<div class="acc-body" id="prefs-body">
@@ -3640,14 +3739,6 @@ function settings() {
     <div class="setrow" style="display:block">
       <div class="segs" style="margin:0"><button class="seg" data-nofx data-act="fxtest:h">Test vibration</button><button class="seg" data-nofx data-act="fxtest:s">Test sound</button></div>
       ${navigator.vibrate ? "" : `<p class="note" style="margin-top:10px">This browser does not support web vibration (for example iPhone Safari). Sound effects still work.</p>`}
-    </div>
-    <div class="setrow">
-      <div><b>Weekly target</b><small>Goal %, streaks and weekly bars (10–100)</small></div>
-      <div class="pctbox"><input class="inp" type="number" inputmode="numeric" min="10" max="100" data-goal value="${GOAL}" aria-label="Weekly target percent"><span>%</span></div>
-    </div>
-    <div class="setrow">
-      <div><b>Tracking starts</b><small>${c.start ? "Days before this date are ignored" : "Auto: first logged day" + (AUTOK !== "9999" ? " (" + AUTOK + ")" : "") + ". Set a date if a wrong early entry lowers your %"}</small></div>
-      <input class="inp" type="date" data-start value="${esc(c.start || "")}" aria-label="Tracking start date" style="max-width:160px">
     </div>
     </div>` : ""}
   </div>
@@ -3759,6 +3850,22 @@ const toHex = c => "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
 
 // One-time migration: adds Evening Exercise + Evening Book Reading (Mon–Sat) to saved setups
 // and rebalances weights so a full day is still 20 points. Past days are frozen first, so history never changes.
+function migrateNeutral() {
+  const c = S.cfg;
+  if (c.mig2 >= 1) return;
+  c.mig2 = 1;
+  const hasData = Object.values(S.d).some(e => e && e.t != null);
+  if (!hasData) { save(); return; }                    // fresh start: neutral defaults apply
+  if (!c.cats) c.cats = LEG_DEFC.map(x => ({ ...x }));
+  if (!c.tasks) {
+    c.tasks = LEG_DEFT.map(t => ({
+      id: t[0], cat: t[1], name: (c.names || {})[t[0]] || t[2](1),
+      points: t[3], sat: "", sch: JSON.parse(JSON.stringify(DEFSCH))
+    }));
+  }
+  TASKS = buildTasks();
+  save();
+}
 function migrateEvening() {
   const c = S.cfg;
   if (c.mig >= 1) return;
@@ -3796,6 +3903,7 @@ function migrateEvening() {
 
 function applyCfg() {
   migrateEvening();
+  migrateNeutral();
   const r = document.documentElement, c = S.cfg;
   TASKS = buildTasks();
   MAX = 20;
@@ -3966,6 +4074,20 @@ function act(a) {
     clickAudio(); haptic(10);
     const k = a.slice(3);
     S.lookSub = S.lookSub === k ? null : k;
+    return render();
+  }
+
+  if (a === "rngm") {
+    clickAudio(); haptic(10);
+    S.rngOpen = !S.rngOpen;
+    return render();
+  }
+
+  if (a.startsWith("rng:")) {
+    clickAudio(); haptic(10);
+    S.rng = a.slice(4);
+    try { localStorage.setItem("ns_rng", S.rng); } catch (e) {}
+    if (S.rng !== "custom") S.rngOpen = false;
     return render();
   }
 
@@ -4295,9 +4417,9 @@ function nkDefault() {
     works: L(["Putting an alarm works.", "Doing task xyz first thing in the morning gives great results."]),
     fails: L(["Waking up late screws up the whole schedule.", "Task abc at 6 pm is not as great. I am tired by then."]),
     tasks: [
-      t("subject 1 chapter this", "07:00", "09:00", true, "dn"), t("subject 2", "09:30", "", true, "dn"),
-      t("subject 3", "", "", true, "un"), t("Physics", "", "", false, "dn"), t("Chem", "", "", false, "un"),
-      t("English", "", "", false, "ip"), t("Hindi", "10:00", "13:00", true, "ns")
+      t("Task 1 (example)", "07:00", "09:00", true, "dn"), t("Task 2 (example)", "09:30", "", true, "dn"),
+      t("Task 3 (example)", "", "", true, "un"), t("Gym", "", "", false, "dn"), t("Deep work", "", "", false, "un"),
+      t("Reading", "", "", false, "ip"), t("Project work", "10:00", "13:00", true, "ns")
     ],
     ans: { when: "", what: "" },
     tm: L(["example 1", "example 2", "example 3"]),
@@ -4441,15 +4563,14 @@ function nuke() {
 
   return `
   <div class="dcard nk-hero ${L.over ? "over" : ""}">
-    <div class="nk-eye"><span class="nk-pip"></span>DEADLINE · ${WD[dlDt.getDay()].toUpperCase()}<span class="nk-tag ${L.over ? "bad" : ""}">${L.over ? "OVERDUE" : "ACTIVE"}</span></div>
+    <div class="nk-eye"><span class="nk-pip"></span>DEADLINE<span class="nk-dd">${WD[dlDt.getDay()].slice(0, 3).toUpperCase()} · ${nkFmt(n.dl).toUpperCase()}</span><span class="nk-tag ${L.over ? "bad" : ""}">${L.over ? "OVERDUE" : "ACTIVE"}</span></div>
 
-    <div class="nk-hrow">
-      <div class="nk-date"><i>${MN[dlDt.getMonth()].slice(0, 3).toUpperCase()}</i><b>${dlDt.getDate()}</b><small>${dlDt.getFullYear()}</small></div>
-      <div class="nk-dinfo">
+    <div class="nk-main">
+      <div class="nk-cnt">
         <div class="nk-lb">${L.over ? "SINCE DEADLINE" : "TIME REMAINING"}</div>
         <div class="nk-left"><b id="nk-days">${L.over ? "-" : ""}${L.d}</b><span id="nk-dunit">${L.over ? "days over" : L.d === 1 ? "day left" : "days left"}</span></div>
       </div>
-      ${ring(L.pct, 84)}
+      ${ring(L.pct, 76)}
     </div>
 
     <div class="nk-clock">
@@ -4491,6 +4612,7 @@ function nuke() {
       ${k !== today ? `<button class="back" data-act="nkd:today">Today</button>` : ""}
       <button class="back sq" data-act="nkd:1" aria-label="Next day">${ic("chevr", 18)}</button>
     </div>
+    ${alarms ? `<button class="nk-ics" data-act="nkics">${ic("bell", 16)}<span>Add ${alarms} alarm${alarms === 1 ? "" : "s"} to calendar</span></button>` : ""}
     ${tasks.length
       ? grp("PENDING", pend, fin.length > 0) + grp("DONE", fin, pend.length > 0)
       : `<div class="tk-empty"><span class="cic">${ic("cal", 20)}</span>Is din ke liye abhi koi task nahi hai.<br>Neeche se pehla task add karo.</div>`}
@@ -4520,10 +4642,52 @@ function nuke() {
   </div>`;
 }
 
+/* Export the selected day's alarm tasks as a calendar file (.ics) so the phone's calendar rings at the right time */
+async function nkIcs() {
+  const n = nk(), k = S.nkd || TD();
+  const list = n.tasks.filter(t => t.d === k && t.al && t.st !== "dn");
+  const timed = list.filter(t => nkTimeOk(t.from) && t.from);
+  if (!list.length) return nxToast("Is din ka koi alarm set nahi hai");
+  if (!timed.length) return nxToast("Alarm wale tasks me start time daalo");
+  const z = v => String(v).padStart(2, "0");
+  const dstr = k.replace(/-/g, "");
+  const esc2 = v => String(v).replace(/\\/g, "\\\\").replace(/;/g, "\\;").replace(/,/g, "\\,").replace(/\r?\n/g, "\\n");
+  const add = (hm, mins) => { const [h0, m0] = hm.split(":").map(Number), tt = Math.min(23 * 60 + 59, h0 * 60 + m0 + mins); return z(Math.floor(tt / 60)) + z(tt % 60) + "00"; };
+  const now = new Date(), stamp = now.getUTCFullYear() + z(now.getUTCMonth() + 1) + z(now.getUTCDate()) + "T" + z(now.getUTCHours()) + z(now.getUTCMinutes()) + z(now.getUTCSeconds()) + "Z";
+  const L = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Nuclear System//Nuke//EN", "CALSCALE:GREGORIAN"];
+  timed.forEach(t => {
+    const end = nkTimeOk(t.to) && t.to && t.to > t.from ? t.to.replace(":", "") + "00" : add(t.from, 30);
+    L.push("BEGIN:VEVENT", "UID:" + t.id + "-" + k + "@nuclear-system", "DTSTAMP:" + stamp,
+      "DTSTART:" + dstr + "T" + t.from.replace(":", "") + "00", "DTEND:" + dstr + "T" + end,
+      "SUMMARY:" + esc2("Nuke: " + (t.n || "Task")),
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc2(t.n || "Task"), "TRIGGER:PT0M", "END:VALARM",
+      "BEGIN:VALARM", "ACTION:DISPLAY", "DESCRIPTION:" + esc2(t.n || "Task"), "TRIGGER:-PT10M", "END:VALARM", "END:VEVENT");
+  });
+  L.push("END:VCALENDAR");
+  const name = "nuke-" + k + ".ics", txt = L.join("\r\n") + "\r\n";
+  const skipped = list.length - timed.length;
+  const note = skipped ? " · " + skipped + " bina time wale skip hue" : "";
+  try {
+    const file = new File([txt], name, { type: "text/calendar" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: "Nuke alarms" });
+      return nxToast("Calendar me add karo" + note);
+    }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  try {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([txt], { type: "text/calendar" }));
+    a.download = name; document.body.appendChild(a); a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    nxToast("File download hui, kholkar calendar me add karo" + note);
+  } catch (e) { nxToast("Calendar file nahi ban payi"); }
+}
+
 function nkAct(a) {
   clickAudio(); haptic(10);
   const n = nk(), p = a.split(":"), cmd = p[0];
   const listOf = c => c === "w" ? n.works : c === "f" ? n.fails : c === "m" ? n.tm : c === "t" ? n.tasks : c === "r" ? n.rec : null;
+  if (cmd === "nkics") return nkIcs();
   if (cmd === "nkcfg") { S.tab = "set"; S.nukeOpen = true; S.open = null; window.scrollTo(0, 0); return render(); }
   if (cmd === "nktgl") { const key = "nk" + p[1]; S[key] = S[key] === false; return render(); }
   if (cmd === "nkd") { S.nkd = p[1] === "today" ? TD() : addDays(S.nkd || TD(), +p[1] || 0); return render(); }
@@ -4658,6 +4822,7 @@ function render() {
 }
 
 document.addEventListener("click", e => {
+  if (S.rngOpen && !e.target.closest(".pz-dd")) { S.rngOpen = false; render(); }
   const t = e.target.closest("button");
   if (!t) return;
 
@@ -4851,6 +5016,10 @@ document.addEventListener("change", e => {
     if (t.value === "" || !Number.isFinite(v)) { t.value = GOAL; return; }   // empty box keeps the old goal
     S.cfg.goal = Math.min(100, Math.max(10, v));
     save(); applyCfg(); return render();
+  }
+  if (t.dataset.rd) {
+    S[t.dataset.rd === "a" ? "rngA" : "rngB"] = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : "";
+    return render();
   }
   if (t.dataset.start != null) {
     S.cfg.start = /^\d{4}-\d{2}-\d{2}$/.test(t.value) ? t.value : "";
@@ -5050,6 +5219,121 @@ html #cfg-acct>.acc-hd{align-items:center!important;min-height:0!important}
 #cfg-acct .gbenefits{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
 #cfg-acct .gbenefits span{font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:99px;background:var(--fill);border:1px solid var(--line);color:var(--mute)}
 #cfg-acct .acc-ch.on{background:color-mix(in srgb,var(--good,#22c55e) 18%,transparent);border-color:color-mix(in srgb,var(--good,#22c55e) 45%,transparent);color:var(--good,#22c55e)}
+
+/* Pace hero */
+.pz { display: flex; flex-direction: column; gap: 16px; width: 100%; position: relative; z-index: 1; }
+.pz-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.pz-top .big { margin-top: 6px; line-height: 1; }
+.pz-tag { margin: 0; flex: none; letter-spacing: .08em; text-transform: uppercase; font-size: 10px; }
+.pz-st { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pz-c { padding: 11px 12px; border-radius: 16px; background: color-mix(in srgb, currentColor 8%, transparent); border: 1px solid color-mix(in srgb, currentColor 14%, transparent); min-width: 0; }
+.pz-c b { display: block; font: 800 17px/1.1 Manrope, system-ui, sans-serif; letter-spacing: -.01em; white-space: nowrap; }
+.pz-c b em { font-style: normal; font-weight: 700; font-size: 12px; opacity: .55; }
+.pz-c small { display: block; margin-top: 5px; font: 700 9.5px 'Space Mono', monospace; letter-spacing: .1em; text-transform: uppercase; opacity: .7; }
+
+
+.pz-dd { position: relative; z-index: 2; }
+.pz-menu { animation: pzin .16s ease-out; }
+@keyframes pzin { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.pz-dt { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 11px 14px; border-radius: 18px; border: 1px solid color-mix(in srgb, currentColor 20%, transparent); background: color-mix(in srgb, currentColor 8%, transparent); color: inherit; cursor: pointer; text-align: left; font: inherit; }
+.pz-dt b { display: block; font: 800 14px/1.2 Manrope, system-ui, sans-serif; }
+.pz-dt small { display: block; margin-top: 3px; font: 700 10px 'Space Mono', monospace; letter-spacing: .08em; opacity: .65; }
+.pz-menu { margin-top: 8px; padding: 6px; border-radius: 18px; border: 1px solid color-mix(in srgb, currentColor 16%, transparent); background: color-mix(in srgb, currentColor 6%, transparent); display: flex; flex-direction: column; gap: 2px; }
+.pz-mi { display: flex; align-items: center; justify-content: space-between; padding: 12px 12px; border-radius: 13px; border: 0; background: transparent; color: inherit; font: 700 13.5px Manrope, system-ui, sans-serif; cursor: pointer; text-align: left; }
+.pz-mi.on { background: color-mix(in srgb, currentColor 14%, transparent); }
+.pz-mi i { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid color-mix(in srgb, currentColor 35%, transparent); }
+.pz-mi.on i { border: 5px solid currentColor; }
+.pz-cu { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px 6px 6px; }
+.pz-cu label { display: flex; flex-direction: column; gap: 5px; font: 700 10px 'Space Mono', monospace; letter-spacing: .1em; text-transform: uppercase; opacity: .9; min-width: 0; }
+.pz-cu .inp { width: 100%; min-width: 0; }
+
+/* ---- Modern cards ---- */
+.dcard { border-radius: 26px; }
+.mg { gap: 12px; }
+.mc { display: flex; flex-direction: column; gap: 2px; min-height: 150px; padding: 16px 16px 18px; border-radius: 24px; text-align: left; border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent); background: color-mix(in srgb, var(--ink) 5%, transparent); transition: transform .15s, border-color .2s, box-shadow .2s; }
+.mc small { font: 700 10.5px 'Space Mono', monospace; letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+.mc b { font: 800 34px/1 Manrope, system-ui, sans-serif; letter-spacing: -.03em; margin: 12px 0 6px; }
+.mc span { display: block; font: 600 11px/1.5 'Space Mono', monospace; color: var(--mute); }
+.mcb { display: block; height: 6px; margin-top: auto; border-radius: 99px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; font-style: normal; }
+.mc .mcb { margin-top: 14px; }
+.mcb u { display: block; height: 100%; border-radius: 99px; background: var(--brand); text-decoration: none; }
+.mc.cur { outline: none; border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand), 0 12px 32px -14px var(--brand); }
+.mc.cur small::after { content: "NOW"; margin-left: 8px; padding: 2px 7px; border-radius: 99px; background: var(--brand); color: #fff; font-size: 9px; letter-spacing: .1em; vertical-align: 1px; }
+.mc.empty { opacity: .6; }
+.mini { gap: 4px; height: 56px; }
+.mini i { background: linear-gradient(180deg, currentColor, color-mix(in srgb, currentColor 30%, transparent)); border-radius: 6px; opacity: .9; }
+.wpill { padding: 6px 12px; border-radius: 99px; font: 700 11px 'Space Mono', monospace; letter-spacing: .04em; }
+.mn { min-height: 112px; padding: 14px 16px; border-radius: 18px; }
+.pz-c { backdrop-filter: blur(6px); }
+.pz-tag { background: color-mix(in srgb, currentColor 10%, transparent); }
+
+/* ---- Nuke hero redesign ---- */
+.nk-hero { padding: 24px 22px 22px; border-radius: 36px; }
+.nk-main { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 20px; }
+.nk-cnt { min-width: 0; }
+.nk-main .ring { flex: none; filter: drop-shadow(0 0 14px var(--brand-glow)); }
+.nk-hero .rarc { filter: drop-shadow(0 0 6px var(--brand-glow)); }
+.nk-hero .nk-left { margin-top: 8px; gap: 2px 8px; }
+.nk-hero .nk-left b { font-size: clamp(60px, 20vw, 88px); line-height: .9; }
+[data-style="nothing"] .nk-hero .nk-left b { font-size: clamp(64px, 21vw, 92px); }
+.nk-due { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; padding: 7px 12px 7px 10px; border-radius: 99px; background: var(--fill); border: 1px solid var(--line); color: var(--ink); font: 700 10.5px 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; }
+.nk-due::before { content: ""; width: 8px; height: 8px; border-radius: 3px; background: linear-gradient(135deg, var(--brand), var(--brand2)); }
+.nk-clock { gap: 0; margin-top: 22px; padding: 16px 6px 14px; border-radius: 26px; border: 1px solid var(--line); background: linear-gradient(180deg, color-mix(in srgb, var(--ink) 8%, transparent), color-mix(in srgb, var(--ink) 3%, transparent)); }
+.nk-clock > div { background: none; border: 0; padding: 0; }
+.nk-clock > i { flex: none; width: 1px; height: 36px; font-size: 0; background: var(--line-strong); opacity: 1; animation: none; }
+.nk-bar { height: 10px; margin-top: 22px; overflow: visible; }
+.nk-bar i { position: relative; }
+.nk-bar i::after { content: ""; position: absolute; right: -6px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 35%, transparent); }
+.nk-note { align-items: center; margin-top: 14px; }
+.nk-note span:nth-child(2) { padding: 5px 11px; border-radius: 99px; background: var(--fill); border: 1px solid var(--line); }
+
+/* ---- Glow: top hero cards only ---- */
+.hero, .nk-hero {
+  box-shadow: inset 12px 0 28px -10px color-mix(in srgb, var(--brand) 22%, transparent), inset -12px 0 28px -10px color-mix(in srgb, var(--brand2, var(--brand)) 20%, transparent), inset 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent), 0 18px 44px -24px var(--brand-glow), var(--sh, 0 0 #0000);
+}
+html:root[data-amoled] :is(.hero, .nk-hero) {
+  box-shadow:
+    inset 14px 0 30px -10px color-mix(in srgb, var(--card-a, var(--brand)) 36%, transparent),
+    inset -14px 0 30px -10px color-mix(in srgb, var(--card-b, var(--c2, var(--brand))) 32%, transparent),
+    inset 0 1px 0 rgba(255, 255, 255, .10),
+    0 0 36px -10px color-mix(in srgb, var(--card-a, var(--brand)) 40%, transparent),
+    0 28px 60px -30px color-mix(in srgb, var(--card-b, var(--c2, var(--brand))) 55%, transparent),
+    0 30px 50px -30px rgba(0, 0, 0, .9) !important;
+}
+.nk-hero .nk-left b { color: var(--ink); text-shadow: 0 0 34px var(--brand-glow), 0 0 10px color-mix(in srgb, var(--brand) 35%, transparent); }
+.nk-hero.over .nk-left b { color: var(--bad); text-shadow: 0 0 30px color-mix(in srgb, var(--bad) 55%, transparent); }
+.nk-clock { box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 12%, transparent), 0 14px 30px -20px var(--brand-glow); }
+.nk-clock b { text-shadow: 0 0 22px var(--brand-glow); }
+.nk-bar i { box-shadow: 0 0 18px var(--brand-glow), 0 0 4px var(--brand); }
+.nk-tag::before { content: ""; display: inline-block; width: 6px; height: 6px; margin-right: 7px; border-radius: 50%; background: var(--brand); box-shadow: 0 0 8px var(--brand); vertical-align: 1px; }
+.nk-tag.bad::before { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
+.nk-due { backdrop-filter: blur(6px); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent); }
+.pz-c { box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 10%, transparent); }
+
+/* ---- Nuke hero: premium compact v3 (ring + clock kept) ---- */
+.nk-hero { padding: 18px 18px 16px; border-radius: 30px; margin-bottom: 12px; }
+.nk-hero .nk-eye { gap: 8px; font-size: 9.5px; letter-spacing: .16em; white-space: nowrap; }
+.nk-hero .nk-dd { padding: 5px 11px; border-radius: 99px; background: var(--fill); border: 1px solid var(--line); color: var(--ink); font-size: 9.5px; letter-spacing: .06em; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent); }
+.nk-hero .nk-tag { margin-left: auto; padding: 5px 10px; font-size: 8.5px; letter-spacing: .1em; }
+.nk-hero .nk-tag::before { width: 5px; height: 5px; margin-right: 6px; }
+.nk-main { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 14px; }
+.nk-hero .nk-cnt { min-width: 0; }
+.nk-hero .nk-lb { font-size: 9px; letter-spacing: .18em; }
+.nk-hero .nk-left { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 8px; margin-top: 6px; }
+.nk-hero .nk-left b, [data-style="nothing"] .nk-hero .nk-left b { font-size: clamp(52px, 16vw, 66px); line-height: .92; letter-spacing: -.045em; }
+.nk-hero .nk-left span { font-size: 10px; letter-spacing: .12em; white-space: nowrap; }
+.nk-main .ring { flex: none; width: 76px; height: 76px; filter: drop-shadow(0 0 10px var(--brand-glow)); }
+.nk-hero .rt { font-size: 16px; }
+.nk-hero .nk-clock { margin-top: 14px; padding: 12px 6px 10px; border-radius: 22px; }
+.nk-hero .nk-clock b, [data-style="nothing"] .nk-hero .nk-clock b { font-size: 24px; }
+.nk-hero .nk-clock small { margin-top: 6px; font-size: 8.5px; letter-spacing: .16em; }
+.nk-hero .nk-clock > i { height: 28px; }
+.nk-hero .nk-bar { height: 6px; margin-top: 16px; }
+.nk-hero .nk-bar i::after { width: 12px; height: 12px; margin-top: -6px; right: -5px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 35%, transparent); }
+.nk-hero .nk-note { margin-top: 11px; font-size: 8.5px; }
+.nk-hero .nk-note span:nth-child(2) { padding: 4px 10px; }
+.nk-ics { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; padding: 12px 14px; border-radius: 16px; border: 1px solid color-mix(in srgb, var(--brand) 45%, var(--line-strong)); background: color-mix(in srgb, var(--brand) 12%, transparent); color: var(--ink); font: 700 11px 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; cursor: pointer; }
+.nk-ics:active { transform: scale(.98); }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
