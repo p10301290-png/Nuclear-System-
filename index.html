@@ -800,7 +800,7 @@ textarea:focus, input:focus, select:focus {
 [data-style="modern"] .wd span { font-family: Manrope, system-ui, sans-serif; font-weight: 700; }
 
 /* bottom nav */
-[data-style="modern"] .tabs { background: color-mix(in srgb, var(--solid) 78%, transparent); border-color: var(--line-strong); box-shadow: 0 18px 40px -12px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08); }
+[data-style="modern"] .tabs { background: var(--solid); border-color: var(--line-strong); box-shadow: 0 18px 40px -12px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.08); }
 :root[data-style="modern"][data-theme="light"] .tabs { background: rgba(255,255,255,.84); box-shadow: 0 18px 40px -14px rgba(40,40,110,.3), inset 0 1px 0 #fff; }
 [data-style="modern"] .tabs button { font-family: Manrope, system-ui, sans-serif; font-size: 13px; font-weight: 700; text-transform: none; letter-spacing: 0; }
 [data-style="modern"] .tabs button.on { background: linear-gradient(135deg, var(--brand), var(--brand2)); color: var(--on-hero); box-shadow: 0 8px 18px -8px var(--brand-glow); }
@@ -1741,7 +1741,7 @@ html::-webkit-scrollbar { display: none; }
 :root[data-style="modern"]:where(:not([data-classic])) .tabs {
   background:
     linear-gradient(180deg, color-mix(in srgb, var(--ink) 9%, transparent), transparent 55%),
-    color-mix(in srgb, var(--solid) 84%, transparent);
+    var(--solid);
   border: 1px solid color-mix(in srgb, var(--brand) 38%, var(--line-strong));
 }
 :root[data-style="modern"]:where(:not([data-classic])) .tabs button.on {
@@ -2403,12 +2403,33 @@ const ICOPT = ["wallet","dumbbell","book","bolt","heart","star","flame","moon","
 const ic = (n, z = 18) => `<svg class="ico" viewBox="0 0 24 24" width="${z}" height="${z}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n] || ICONS.star}</svg>`;
 
 const DEFC = [
+  { n: "Main Work", ic: "book" },
+  { n: "Skill / Learning", ic: "book" },
+  { n: "Health + Discipline", ic: "target" }
+];
+
+const DEFT = [
+  ["gs", 0, () => "2 Hours Deep Work Session", 4.5],
+  ["rev", 0, () => "1 Hour Review / Revision", 1.5],
+  ["engc", 1, () => "1 Hour Skill Learning (Concept)", 1.5],
+  ["engp", 1, () => "45 Mins Skill Practice", 1],
+  ["vocab", 1, () => "45 Mins Reading / Notes", 1],
+  ["read", 1, () => "30 Mins Book Reading", 1],
+  ["math", 2, () => "1 Hour Focused Practice", 3],
+  ["calc", 2, () => "30 Mins Planning & Admin", 1.5],
+  ["wake", 2, () => "Early Wakeup + 15 min Exercise", 1],
+  ["med", 2, () => "5 min Meditation", 0.5],
+  ["exe", 2, () => "30 Mins Evening Exercise", 2],
+  ["bookev", 1, () => "30 Mins Evening Book Reading", 1.5]
+];
+// previous (older) default names: used only to keep existing users' un-customised data unchanged
+const LEG_DEFC = [
   { n: "GS / GK", ic: "book" },
   { n: "English", ic: "book" },
   { n: "Maths / Reasoning + Discipline", ic: "target" }
 ];
 
-const DEFT = [
+const LEG_DEFT = [
   ["gs", 0, () => "2 Hours Static GK/GS Lecture", 4.5],
   ["rev", 0, () => "1 Hour Revision (GS/English)", 1.5],
   ["engc", 1, () => "1 Hour English Grammar (Concept)", 1.5],
@@ -3525,7 +3546,7 @@ function schPanel(id, v) {
     <select class="srep" data-sr="${id}" aria-label="Which weeks">${REPS.map(([k, l]) => `<option value="${k}" ${k === (v.rep || "every") ? "selected" : ""}>${l}</option>`).join("")}</select>
     <p class="note" style="margin:8px 0 0">${esc(schSummary(v))}</p>
     <div class="cat" style="margin:12px 0 6px">Different task on each day (optional)</div>
-    <p class="note" style="margin:0 0 8px">Same slot, alag kaam har din. Khali chhodo to upar wala task name use hoga. e.g. Mon “12 PM Maths”, Tue “12 PM Science”.</p>
+    <p class="note" style="margin:0 0 8px">Same slot, alag kaam har din. Khali chhodo to upar wala task name use hoga. e.g. Mon “12 PM Gym”, Tue “12 PM Coding”.</p>
     <div class="dnames">${DORD.filter(d => d !== 0 && v.days.includes(d)).map(d => `<label class="dn"><span>${DN[d]}</span><input class="inp" data-td="${id}:${d}" placeholder="Same as the task name" value="${esc(dnm[d] || "")}"></label>`).join("")}</div>
   </div>`;
 }
@@ -3637,7 +3658,7 @@ function nukeCfg() {
         <button class="tk-al ${r.al ? "on" : ""}" data-act="nkral:${r.id}" aria-pressed="${!!r.al}" aria-label="Alarm ${r.al ? "set" : "not set"}">${ic("bell", 18)}</button></div>
       <div class="nk-dow">${[1,2,3,4,5,6,0].map(dw => `<button type="button" class="${r.days.includes(dw) ? "on" : ""}" data-act="nkrd:${r.id}:${dw}" aria-pressed="${r.days.includes(dw)}" aria-label="${["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"][dw]}">${"SMTWTFS"[dw]}</button>`).join("")}</div>
     </div>`).join("")}
-    <div class="trow"><input class="inp" id="nk-new-r" data-nkenter="nkadd:r" placeholder="Naya routine task (jaise Physics)"><button class="x ok" data-act="nkadd:r" aria-label="Add routine">+</button></div>
+    <div class="trow"><input class="inp" id="nk-new-r" data-nkenter="nkadd:r" placeholder="Naya routine task (jaise Gym)"><button class="x ok" data-act="nkadd:r" aria-label="Add routine">+</button></div>
     ${nukeListEd("w", "What works (do more)", "Kya kaam kar raha hai?", n.works)}
     ${nukeListEd("f", "What doesn't work (change it)", "Kya kaam nahi kar raha?", n.fails)}
     <p class="note" style="margin-top:10px">Ye sab Nuke tab me dikhta hai. Daily points ke calculation se iska koi lena-dena nahi.</p>`;
@@ -3829,6 +3850,22 @@ const toHex = c => "#" + c.map(v => v.toString(16).padStart(2, "0")).join("");
 
 // One-time migration: adds Evening Exercise + Evening Book Reading (Mon–Sat) to saved setups
 // and rebalances weights so a full day is still 20 points. Past days are frozen first, so history never changes.
+function migrateNeutral() {
+  const c = S.cfg;
+  if (c.mig2 >= 1) return;
+  c.mig2 = 1;
+  const hasData = Object.values(S.d).some(e => e && e.t != null);
+  if (!hasData) { save(); return; }                    // fresh start: neutral defaults apply
+  if (!c.cats) c.cats = LEG_DEFC.map(x => ({ ...x }));
+  if (!c.tasks) {
+    c.tasks = LEG_DEFT.map(t => ({
+      id: t[0], cat: t[1], name: (c.names || {})[t[0]] || t[2](1),
+      points: t[3], sat: "", sch: JSON.parse(JSON.stringify(DEFSCH))
+    }));
+  }
+  TASKS = buildTasks();
+  save();
+}
 function migrateEvening() {
   const c = S.cfg;
   if (c.mig >= 1) return;
@@ -3866,6 +3903,7 @@ function migrateEvening() {
 
 function applyCfg() {
   migrateEvening();
+  migrateNeutral();
   const r = document.documentElement, c = S.cfg;
   TASKS = buildTasks();
   MAX = 20;
@@ -4379,9 +4417,9 @@ function nkDefault() {
     works: L(["Putting an alarm works.", "Doing task xyz first thing in the morning gives great results."]),
     fails: L(["Waking up late screws up the whole schedule.", "Task abc at 6 pm is not as great. I am tired by then."]),
     tasks: [
-      t("subject 1 chapter this", "07:00", "09:00", true, "dn"), t("subject 2", "09:30", "", true, "dn"),
-      t("subject 3", "", "", true, "un"), t("Physics", "", "", false, "dn"), t("Chem", "", "", false, "un"),
-      t("English", "", "", false, "ip"), t("Hindi", "10:00", "13:00", true, "ns")
+      t("Task 1 (example)", "07:00", "09:00", true, "dn"), t("Task 2 (example)", "09:30", "", true, "dn"),
+      t("Task 3 (example)", "", "", true, "un"), t("Gym", "", "", false, "dn"), t("Deep work", "", "", false, "un"),
+      t("Reading", "", "", false, "ip"), t("Project work", "10:00", "13:00", true, "ns")
     ],
     ans: { when: "", what: "" },
     tm: L(["example 1", "example 2", "example 3"]),
@@ -4525,15 +4563,14 @@ function nuke() {
 
   return `
   <div class="dcard nk-hero ${L.over ? "over" : ""}">
-    <div class="nk-eye"><span class="nk-pip"></span>DEADLINE · ${WD[dlDt.getDay()].toUpperCase()}<span class="nk-tag ${L.over ? "bad" : ""}">${L.over ? "OVERDUE" : "ACTIVE"}</span></div>
+    <div class="nk-eye"><span class="nk-pip"></span>DEADLINE<span class="nk-dd">${WD[dlDt.getDay()].slice(0, 3).toUpperCase()} · ${nkFmt(n.dl).toUpperCase()}</span><span class="nk-tag ${L.over ? "bad" : ""}">${L.over ? "OVERDUE" : "ACTIVE"}</span></div>
 
     <div class="nk-main">
       <div class="nk-cnt">
         <div class="nk-lb">${L.over ? "SINCE DEADLINE" : "TIME REMAINING"}</div>
         <div class="nk-left"><b id="nk-days">${L.over ? "-" : ""}${L.d}</b><span id="nk-dunit">${L.over ? "days over" : L.d === 1 ? "day left" : "days left"}</span></div>
-        <div class="nk-due">${WD[dlDt.getDay()].slice(0, 3)} · ${nkFmt(n.dl)}</div>
       </div>
-      ${ring(L.pct, 92)}
+      ${ring(L.pct, 76)}
     </div>
 
     <div class="nk-clock">
@@ -5229,6 +5266,29 @@ html:root[data-amoled] :is(.hero, .nk-hero) {
 .nk-tag.bad::before { background: var(--bad); box-shadow: 0 0 8px var(--bad); }
 .nk-due { backdrop-filter: blur(6px); box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent); }
 .pz-c { box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 10%, transparent); }
+
+/* ---- Nuke hero: premium compact v3 (ring + clock kept) ---- */
+.nk-hero { padding: 18px 18px 16px; border-radius: 30px; margin-bottom: 12px; }
+.nk-hero .nk-eye { gap: 8px; font-size: 9.5px; letter-spacing: .16em; white-space: nowrap; }
+.nk-hero .nk-dd { padding: 5px 11px; border-radius: 99px; background: var(--fill); border: 1px solid var(--line); color: var(--ink); font-size: 9.5px; letter-spacing: .06em; box-shadow: inset 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent); }
+.nk-hero .nk-tag { margin-left: auto; padding: 5px 10px; font-size: 8.5px; letter-spacing: .1em; }
+.nk-hero .nk-tag::before { width: 5px; height: 5px; margin-right: 6px; }
+.nk-main { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-top: 14px; }
+.nk-hero .nk-cnt { min-width: 0; }
+.nk-hero .nk-lb { font-size: 9px; letter-spacing: .18em; }
+.nk-hero .nk-left { display: flex; flex-wrap: nowrap; align-items: baseline; gap: 8px; margin-top: 6px; }
+.nk-hero .nk-left b, [data-style="nothing"] .nk-hero .nk-left b { font-size: clamp(52px, 16vw, 66px); line-height: .92; letter-spacing: -.045em; }
+.nk-hero .nk-left span { font-size: 10px; letter-spacing: .12em; white-space: nowrap; }
+.nk-main .ring { flex: none; width: 76px; height: 76px; filter: drop-shadow(0 0 10px var(--brand-glow)); }
+.nk-hero .rt { font-size: 16px; }
+.nk-hero .nk-clock { margin-top: 14px; padding: 12px 6px 10px; border-radius: 22px; }
+.nk-hero .nk-clock b, [data-style="nothing"] .nk-hero .nk-clock b { font-size: 24px; }
+.nk-hero .nk-clock small { margin-top: 6px; font-size: 8.5px; letter-spacing: .16em; }
+.nk-hero .nk-clock > i { height: 28px; }
+.nk-hero .nk-bar { height: 6px; margin-top: 16px; }
+.nk-hero .nk-bar i::after { width: 12px; height: 12px; margin-top: -6px; right: -5px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 35%, transparent); }
+.nk-hero .nk-note { margin-top: 11px; font-size: 8.5px; }
+.nk-hero .nk-note span:nth-child(2) { padding: 4px 10px; }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
