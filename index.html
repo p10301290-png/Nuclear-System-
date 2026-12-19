@@ -5536,6 +5536,20 @@ function nmShViewBody(s, it, n, sc) {
   if (s.key === "ps") return `${meta ? `<div class="nm-vm">${meta}</div>` : ""}${psInsight(it, n)}${extra}${blocks ? `<div class="nm-sub" style="margin-top:24px">Template ke jawab</div>${blocks}` : ""}`;
   return `${meta ? `<div class="nm-vm">${meta}</div>` : ""}${blocks || (extra && (s.key === "ps") ? "" : `<p class="note" style="margin-top:14px">Abhi kuch likha nahi hai. Settings se Edit karke bharo.</p>`)}${extra}`;
 }
+// unsaved-changes guard + one-level sheet back (used by Android back and the sheet's X)
+function nmWarnHtml() { return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;color:var(--mute);font-size:12px;flex-wrap:wrap"><span>Changes save nahi hue.</span><span class="nm-row"><button class="seg on" data-nmact="shwsave">Save</button> <button class="seg danger" data-nmact="shwdisc">Discard</button></span></div>'; }
+function nmDirty() { const s = S.nms; if (!s || s.mode !== "edit" || s.snap === undefined) return false; nmShCollect(); return JSON.stringify(s.vals) !== s.snap; }
+function nmSheetBack() {
+  const s = S.nms; if (!s) return false;
+  s.warn = false;
+  if (s.hist && s.hist.length) {
+    const from = s.mode; s.mode = s.hist.pop(); s.err = "";
+    if (from === "edit" && s.id) { const it = nm2()[s.key].find(x => x.id === s.id); if (it) s.vals = Object.assign({}, it); }
+    nmShRender(); return true;
+  }
+  S.nms = s.parent || null; nmShRender(); return true;
+}
+function rdExit() { const rb = S.rd && S.rd.back; S.rd = null; nmRd(); if (rb) { S.nms = rb; nmShRender(); } }
 function nmShRender() {
   let el = document.getElementById("nm-sh");
   const s = S.nms;
@@ -5565,17 +5579,21 @@ function nmShRender() {
     foot = `<button class="seg on" data-nmact="shsave">Save</button>` + (editing ? `<button class="seg" data-nmact="shview">Cancel</button>` : "");
   }
   el.innerHTML = `<button class="scrim" data-nmact="shx" aria-label="Close"></button>
-  <div class="panel"><div class="ph"><b>${esc(title)}</b><div class="nm-hr">${right}</div></div><div class="pb">${body}</div><div class="pf">${foot}</div></div>`;
+  <div class="panel"><div class="ph"><b>${esc(title)}</b><div class="nm-hr">${right}</div></div><div class="pb">${body}</div><div class="pf">${s.warn ? nmWarnHtml() : ""}${foot}</div></div>`;
   el.querySelector(".pb").scrollTop = st;
   el.querySelectorAll(".nm-ta").forEach(nkFit);
   document.body.style.overflow = "hidden"; nmSync();
 }
+// sheet-level history: item view -> Settings (gear) -> Edit ... each change is one back step
+function shGo(mode) { const s = S.nms; if (!s || s.mode === mode) return; s.hist = (s.hist || []).concat([s.mode]); if (s.hist.length > 20) s.hist.shift(); s.mode = mode; }
 function nmShOpen(key, id, pre) {
   const n = nm2(); let vals = {};
   if (id && id !== "new") { const it = n[key].find(x => x.id === id); if (!it) return; vals = Object.assign({}, it); } else { id = null; vals = Object.assign({ type: "spec" }, pre || {}); }
-  S.nms = { key, id, vals, err: "", mode: id ? "view" : "edit" };
+  const parent = S.nms || null;
+  S.nms = { key, id, vals, err: "", mode: id ? "view" : "edit", parent };
   const tt = document.getElementById("nm-toast"); if (tt) tt.className = "";
   nmShRender();
+  if (S.nms && S.nms.mode === "edit") { nmShCollect(); S.nms.snap = JSON.stringify(S.nms.vals); }
   const f = document.querySelector("#nm-sh [data-shf]"); if (f && !id) setTimeout(() => f.focus(), 60);
 }
 function nmShSave() {
@@ -5597,7 +5615,7 @@ function nmShSave() {
   if (s.key === "pst" && !it.kind) it.kind = "Kaam";
   if (s.key === "ps") psHistPush(it);
   const was = !!s.id; save();
-  if (was) { s.vals = Object.assign({}, it); s.mode = "view"; s.err = ""; nmShRender(); } else { S.nms = null; nmShRender(); }
+  if (was) { s.vals = Object.assign({}, it); s.mode = "view"; s.hist = []; s.warn = false; s.err = ""; nmShRender(); } else { S.nms = s.parent || null; nmShRender(); }
   render(); nmToast("Saved");
 }
 function nmToast(m, undo) {
@@ -5640,7 +5658,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "Escape" && S.nms) { S.nms = null; return nmShRender(); }
   if (S.nmw && e.key === "Enter" && e.target && e.target.tagName === "INPUT" && e.target.type !== "range") { e.preventDefault(); const nb = document.querySelector('#nm-wz [data-nmact="wzn"]'); if (nb) nb.click(); return; }
   if (!S.rd) return; const r = S.rd;
-  if (e.key === "Escape") { S.rd = null; nmRd(); } else if (e.key === "ArrowRight" && r.i < r.items.length - 1) { r.i++; nmRd(); } else if (e.key === "ArrowLeft" && r.i > 0) { r.i--; nmRd(); }
+  if (e.key === "Escape") { rdExit(); } else if (e.key === "ArrowRight" && r.i < r.items.length - 1) { r.i++; nmRd(); } else if (e.key === "ArrowLeft" && r.i > 0) { r.i--; nmRd(); }
 });
 document.addEventListener("input", e => {
   const el = e.target; if (!el || !el.classList) return;
@@ -5677,10 +5695,10 @@ document.addEventListener("click", e => {
   const a = b.dataset.nmact, n = nm2(), p = a.split(":");
   const g = id => { const x = document.getElementById(id); return x ? x.value.trim().slice(0, 2000) : ""; };
   // reader
-  if (a === "rdclose") { S.rd = null; return nmRd(); }
+  if (a === "rdclose") { rdExit(); return; }
   if (a === "rdnext") { S.rd.i++; return nmRd(); }
   if (a === "rdprev") { S.rd.i = Math.max(0, S.rd.i - 1); return nmRd(); }
-  if (a === "rddone") { const pid = S.rd.psid; if (pid) { const p0 = n.ps.find(x => x.id === pid); if (p0) p0.seen = TD(); } else n.read[TD()] = 1; save(); S.rd = null; nmRd(); return render(); }
+  if (a === "rddone") { const pid = S.rd.psid; if (pid) { const p0 = n.ps.find(x => x.id === pid); if (p0) p0.seen = TD(); } else n.read[TD()] = 1; save(); rdExit(); return render(); }
   if (p[0] === "rd") {
     const items = p[1] === "doubt"
       ? nmOrder(n.doubt).map(x => ({ t: x.t, k: "Doubt" })).concat(nmPin(n.prev).filter(x => x.p || x.m).map(x => ({ t: x.m || x.p, s: x.p && x.m ? "Pattern: " + x.p : "", k: "Prevent" })))
@@ -5688,10 +5706,12 @@ document.addEventListener("click", e => {
     S.rd = { kind: p[1], items, i: 0 }; return nmRd();
   }
   // sheet
-  if (a === "shgear") { nmShCollect(); S.nms.mode = "menu"; return nmShRender(); }
-  if (a === "shedit") { S.nms.mode = "edit"; return nmShRender(); }
-  if (a === "shview") { const it0 = n[S.nms.key].find(x => x.id === S.nms.id); if (it0) S.nms.vals = Object.assign({}, it0); S.nms.mode = "view"; S.nms.err = ""; return nmShRender(); }
-  const shBack = msg => { const s0 = S.nms, it0 = n[s0.key].find(x => x.id === s0.id); if (it0) s0.vals = Object.assign({}, it0); s0.mode = "view"; save(); nmShRender(); render(); if (msg) nmToast(msg); };
+  if (a === "shgear") { nmShCollect(); shGo("menu"); return nmShRender(); }
+  if (a === "shedit") { shGo("edit"); nmShRender(); if (S.nms) { nmShCollect(); S.nms.snap = JSON.stringify(S.nms.vals); } return; }
+  if (a === "shwsave") { nmShSave(); return; }
+  if (a === "shwdisc") { nmSheetBack(); return; }
+  if (a === "shview") { const it0 = n[S.nms.key].find(x => x.id === S.nms.id); if (it0) S.nms.vals = Object.assign({}, it0); S.nms.mode = "view"; S.nms.hist = []; S.nms.err = ""; return nmShRender(); }
+  const shBack = msg => { const s0 = S.nms, it0 = n[s0.key].find(x => x.id === s0.id); if (it0) s0.vals = Object.assign({}, it0); s0.mode = "view"; s0.hist = []; save(); nmShRender(); render(); if (msg) nmToast(msg); };
   if (a === "shtoggle") { const it0 = n[S.nms.key].find(x => x.id === S.nms.id); if (it0) { it0.done = !it0.done; return shBack(it0.done ? "Done" : "Reopened"); } return; }
   if (a === "shpin") { const it0 = n[S.nms.key].find(x => x.id === S.nms.id); if (it0) { it0.pin = !it0.pin; return shBack(it0.pin ? "Pinned" : "Unpinned"); } return; }
   if (a === "shtype") { const it0 = n.probs.find(x => x.id === S.nms.id); if (it0) { it0.type = (it0.type || "spec") === "spec" ? "norm" : "spec"; S.nms.vals.type = it0.type; return shBack("Type badal gaya"); } return; }
@@ -5743,7 +5763,7 @@ document.addEventListener("click", e => {
     const items = [{ k: "Problem", t: it0.story || it0.name || "" }];
     n.pst.filter(x => x.pid === it0.id).forEach((x, i) => items.push({ k: (x.kind === "Soch" ? "Soch " : "Kaam ") + (i + 1), t: x.t, s: x.note || "" }));
     if (it0.outcome) items.push({ k: "Long term", t: it0.outcome });
-    S.nms = null; nmShRender(); S.rd = { kind: "ps", title: it0.name || "Solution", psid: it0.id, items, i: 0 }; return nmRd();
+    const rbk = S.nms; S.nms = null; nmShRender(); S.rd = { kind: "ps", title: it0.name || "Solution", psid: it0.id, items, i: 0, back: rbk }; return nmRd();
   }
   if (p[0] === "qk") { S.nmqk = p[1]; nmShRender(); const q0 = document.getElementById("nm-qs"); if (q0) q0.focus(); return; }
   if (p[0] === "wz") return nmWzOpen(p[1] === "new" ? null : p[1]);
@@ -5772,7 +5792,7 @@ document.addEventListener("click", e => {
     nmWzCollect(); const w = S.nmw, vals = Object.assign({}, w.vals); if ((vals.name || "").trim()) nmWzSave(); const id = w.id; S.nmw = null; nmWz(); render();
     if (id) { nmShOpen("ps", id); S.nms.mode = "edit"; return nmShRender(); } return nmShOpen("ps", "new", vals);
   }
-  if (a === "shx") { S.nms = null; return nmShRender(); }
+  if (a === "shx") { if (nmDirty() && !S.nms.warn) { S.nms.warn = true; return nmShRender(); } S.nms = null; return nmShRender(); }
   if (a === "shsave") return nmShSave();
   if (p[0] === "sh") return nmShOpen(p[1], p[2]);
   if (p[0] === "shc") {
@@ -6172,9 +6192,19 @@ document.addEventListener("keydown", e => {
     if (S.cm) { S.cm = null; render(); return true; }
     if (S.modal) { S.modal = null; render(); return true; }
     // open sheets / wizard / reader / dropdowns (same order as their Escape handling)
-    if (S.rd) { S.rd = null; nmRd(); return true; }
-    if (S.nmw) { nmWzCollect(); if ((S.nmw.vals.name || "").trim()) nmWzSave(); S.nmw = null; nmWz(); render(); return true; }
-    if (S.nms) { S.nms = null; nmShRender(); return true; }
+    if (S.rd) {
+      if (S.rd.i > 0) { S.rd.i--; nmRd(); return true; }
+      rdExit(); return true;
+    }
+    if (S.nmw) {
+      nmWzCollect(); if ((S.nmw.vals.name || "").trim()) nmWzSave();
+      if (S.nmw && S.nmw.i > 0) { S.nmw.i--; S.nmw.anim = 1; nmWz(); return true; }
+      S.nmw = null; nmWz(); render(); return true;
+    }
+    if (S.nms) {
+      if (nmDirty() && !S.nms.warn) { S.nms.warn = true; nmShRender(); return true; }
+      return nmSheetBack();
+    }
     if (S.plTp) { S.plTp = false; render(); return true; }
     if (S.rngOpen) { S.rngOpen = false; render(); return true; }
     // go back to the exact previous step (same tab / section / scroll position)
