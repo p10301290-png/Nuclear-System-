@@ -2338,6 +2338,47 @@ button.nm-rule:first-of-type { border-top: 0; }
 .nm-tb span { width: 64px; flex: none; } .nm-tb u { flex: 1; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; text-decoration: none; } .nm-tb u i { display: block; height: 100%; background: var(--brand); } .nm-tb b { width: 20px; text-align: right; color: var(--ink); }
 .nm-lk { display: flex; gap: 8px; align-items: center; } .nm-lk .nm-in { flex: 1; min-width: 0; }
 .nm-fab { position: fixed; right: 18px; bottom: calc(98px + env(safe-area-inset-bottom, 0px)); width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--brand); color: var(--on-brand, #fff); font: 400 32px/1 'Manrope', system-ui, sans-serif; cursor: pointer; box-shadow: 0 12px 30px -8px rgba(0, 0, 0, .65); z-index: 20; display: flex; align-items: center; justify-content: center; }
+/* ---- New Me v2: Notion-style callouts ---- */
+.nm-cap { padding: 14px 16px; margin-top: 10px; } .nm-capk { font: 700 10.5px 'Space Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--brand-ink); }
+.nm-bk { display: block; width: 100%; text-align: left; margin-bottom: 14px; padding: 16px 18px; border-radius: 24px; border: 1px dashed var(--line-strong); background: var(--fill); color: var(--ink); cursor: pointer; font: inherit; }
+.nm-bk .k { display: block; font: 700 10px 'Space Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--warn); }
+.nm-bk .t { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-top: 8px; font: 600 15.5px/1.5 'Manrope', system-ui, sans-serif; }
+.nm-bk .m { display: block; margin-top: 8px; font-size: 12px; color: var(--mute); }
+.nm-why { margin-bottom: 12px; padding: 14px 16px; border-radius: 20px; border-left: 3px solid var(--warn); background: var(--fill); font-size: 13px; line-height: 1.55; color: var(--mute); } .nm-why b { display: block; color: var(--ink); font-size: 13.5px; margin-bottom: 2px; }
+.nm-pp { margin-bottom: 14px; padding: 20px 20px 16px; border-radius: 28px; border: 1px solid var(--line-strong); background: linear-gradient(160deg, color-mix(in srgb, var(--warn) 16%, transparent), transparent 70%), var(--fill); }
+.nm-pp .k { font: 700 10.5px 'Space Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--warn); }
+.nm-pp p { margin: 10px 0 0; font: 700 19px/1.35 'Manrope', system-ui, sans-serif; } .nm-pp small { display: block; margin-top: 12px; color: var(--mute); font-size: 12.5px; line-height: 1.5; }
+.nm-wimg { display: block; width: 100%; max-height: 260px; object-fit: cover; border-radius: 18px; margin: 8px 0 4px; border: 1px solid var(--line); }
+.nm-vi.nm-vimg { object-fit: cover; padding: 0; background: var(--fill); }
+.nm-file { cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+/* polish v2 */
+.nm-hero { flex-wrap: wrap; gap: 14px 16px; padding: 18px; }
+.nm-hero .nm-ring, .nm-hero .nm-ring svg { width: 72px; height: 72px; } .nm-ringc b { font-size: 21px; }
+.nm-hero .nm-cap { flex: 1 0 100%; padding: 12px 0 0; margin: 0; border-top: 1px solid var(--line); }
+.nm-hero .nm-lk .nm-in { margin-top: 8px; padding: 10px 13px; }
+.nm-q { padding: 18px 18px 14px; } .nm-q p { font-size: 18px; margin: 8px 0 12px; }
+.nm-acc-r { background: linear-gradient(90deg, color-mix(in srgb, var(--brand) 7%, transparent), transparent 55%); }
+.nm-acc-d { background: linear-gradient(90deg, color-mix(in srgb, var(--warn) 7%, transparent), transparent 55%); }
+.nm-acc-p { background: linear-gradient(90deg, color-mix(in srgb, var(--bad) 7%, transparent), transparent 55%); }
+.nm-acc-y { background: linear-gradient(90deg, color-mix(in srgb, var(--warn) 8%, transparent), transparent 55%); }
+.nm-acc-b { background: linear-gradient(90deg, rgba(59, 130, 246, .08), transparent 55%); }
+.nm-rule p { font-size: 15px; } .nm-rule .n { width: 28px; height: 28px; font-size: 10.5px; }
+.nm-sc { margin: 0 -2px; padding-bottom: 10px; }
+.nm-why { margin: 12px 0 0; }
+/* ---- design pass: readability + hierarchy ---- */
+.nm-stack .chd small { text-transform: none; letter-spacing: 0; font: 500 12.5px/1.4 'Manrope', system-ui, sans-serif; color: var(--mute); margin-top: 3px; }
+.nm-stack .chd b { font-size: 15px; }
+.nm-rule .nm-warn, .nm-rule p.nm-warn { font-size: 13.5px; font-weight: 600; line-height: 1.45; margin-top: 8px; padding-left: 10px; border-left: 2px solid var(--bad); }
+.nm-sc { -webkit-mask-image: linear-gradient(90deg, #000 92%, transparent); mask-image: linear-gradient(90deg, #000 92%, transparent); padding-right: 24px; }
+.nm-flow .nm-rule { position: relative; border-top: 0; padding-bottom: 14px; }
+.nm-flow .nm-rule:not(:last-of-type)::before { content: ""; position: absolute; left: 14px; top: 42px; bottom: -2px; width: 1px; background: var(--line-strong); }
+.nm-flow .nm-rule .n { background: var(--bg); position: relative; z-index: 1; }
+.nm-flow .nm-rule b { font-size: 15.5px; }
+.nm-pp p:first-of-type { font-size: 22px; }
+.nm-pp p + p { font-size: 17px; font-weight: 600; opacity: .9; }
+.nm-q .k, .nm-bk .k, .nm-pp .k, .nm-capk { font-size: 10px; }
+.nm-hint { color: var(--mute); font-size: 12.5px !important; margin-top: 4px !important; }
+.ps-dom { margin-top: 14px; } .ps-dom small { display: block; color: var(--mute); font-size: 11.5px; line-height: 1.4; }
 /* config list editor + shared */
 .nm-item { display: flex; gap: 8px; align-items: flex-start; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; } .nm-item:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
 .nm-fields { flex: 1; min-width: 0; } .nm-side { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; } .nm-tools { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
@@ -4964,8 +5005,17 @@ const NM_RULES = [
   "Self-doubts may be triggered by certain stressors: sad music, a certain kind of reels or videos at a certain time of the day.",
   "These are not real problems. They are shadows and fears everyone has. If you try to solve each one, you will only overthink. Let them pass. Once they do, do not look back.",
   "You will be discouraged. It is normal.",
-  "Dropout rate is highest at the beginning, and frustration is highest too. It is normal."
+  "Dropout rate is highest at the beginning, and frustration is highest too. It is normal.",
+  "Tu apne aap ko jaanta hai. Tu bas apni problems ko categorize aur structure kar raha hai. Time lagega, aur wo normal hai.",
+  "Problems ko dabana (suppress) nahi hai. Dabaoge to emotional health collapse hogi. Unhe solve karne ya grieve karne ka alag time rakho. Sirf ek goal nahi, life ke saare domains saath mein chalne chahiye."
 ];
+const NM_SEED = {
+  learn: [
+    { l: "Self awareness. Self knowledge. Jo apne baare mein pata chala, wo bhoolna nahi hai.", w: "Tu ab khud ko betray nahi kar sakta.", pin: 1 },
+    { l: "Poora din mood sahi tha, par sad music ya certain reels dekhte hi self-doubt trigger ho gaya.", w: "Sun bhai, tu ye karta hai. Ye asli problem nahi, sirf trigger hai. Isse wary reh. Be cautious." }
+  ],
+  prev: [{ p: "Sad music ya certain reels kholna (khaaskar ek certain waqt par)", m: "Us waqt phone mat khol. Jo decide kiya hai wahi kar, extremely busy reh." }]
+};
 const NM_DOUBT = [
   "Time will solve the emotions of your problems.",
   "You waste a lot of time believing you can solve everything by problem-solving alone. It also causes frustration when results do not come immediately.",
@@ -5004,12 +5054,14 @@ const NM_SCH = {
     ["harm", "ta", "Ye long term mein meri life ko kaise nuksaan pahuncha raha hai?", "Poora hisaab likho", "Computation"],
     ["instead", "ta", "Mujhe iski jagah kya karna chahiye?", "Ise capitalize karo", "Realization → Capitalize"],
     ["benefit", "ta", "Isse mujhe kya fayda hoga?", "Kya milega", "Incentive"],
+    ["root", "ta", "Iski jad kya hai? Gehra jao", "Jealousy hai to normal hai ya insecurity se? Insecurity hai to wo kya hai, mere baare mein kya pata chala", "Roots"],
     ["h2", "h", "2. Asar aur sambhalna"],
     ["tools", "multi", "Emotional disturbance sambhalne ke liye main kya karta hoon?", ["Appropriately grieve karta hoon", "Meditate karta hoon", "Problem solving karta hoon", "Cognitive exercises", "Actions ki list hai", "Koi strategy nahi"]],
     ["strat", "ta", "Meri strategy aur actions ki list", "Asar kam karne ke liye jin steps ko follow karunga"],
     ["h3", "h", "3. Power aur control"],
     ["power", "opt", "Kya ise solve karne ki power mere paas hai?", ["Haan, mujh par depend", "Partly", "Nahi, external authority"]],
     ["cando", "ta", "Mere paas kya karne aur badalne ki power hai?", "Jo main badal sakta hoon"],
+    ["help", "ta", "Kis se madad le sakta hoon? Kise hire karun?", "Trainer, clinic, therapist, mentor. Aalsi hoon to kisi ko hire karun jo karwaye", "Resourcefulness"],
     ["outcome", "ta", "Isse main long term mein is problem se kaise bahar aaunga?", "Long term result"],
     ["h4", "h", "4. Solution check (basics)"],
     ["chk", "multi", "Mera solution kin sawalon par pass hota hai?", ["Long-term khushi", "Practical hai", "Long-term chalega"]]] },
@@ -5022,7 +5074,7 @@ const NM_SCH = {
     ["note", "ta", "Notes (optional)", ""]] },
   rules: { t: "Rule", f: [["t", "ta", "Rule", "Rule likho"]] },
   doubt: { t: "Rule (shak ke waqt)", f: [["t", "ta", "Rule", "Rule likho"]] },
-  viz: { t: "Wishlist item", f: [["t", "ta", "Kya chahiye", "Car, house, phone..."], ["link", "url", "Link (optional)", "https://..."]] }
+  viz: { t: "Wishlist item", f: [["t", "ta", "Kya chahiye", "Car, house, phone..."], ["link", "url", "Link (optional)", "https://..."], ["img", "img", "Photo (optional)"]] }
 };
 function nmSchema() {
   const s = S.nms; if (!s) return null;
@@ -5049,6 +5101,12 @@ function nm2() {
   if (!Array.isArray(n.rules)) n.rules = NM_RULES.map(t => ({ id: nmId(), t }));
   if (!Array.isArray(n.doubt)) n.doubt = NM_DOUBT.map(t => ({ id: nmId(), t }));
   ["learn", "prev", "log", "probs", "purpose", "viz", "ps", "pst"].forEach(k => { if (!Array.isArray(n[k])) n[k] = []; });
+  if ((n.seedV || 0) < 2) {
+    n.seedV = 2;
+    const tx = x => x.t || x.l || x.p || "";
+    NM_RULES.forEach(t => { if (!n.rules.some(x => x.t === t)) n.rules.push({ id: nmId(), t }); });
+    ["learn", "prev"].forEach(k => NM_SEED[k].forEach(o => { if (!n[k].some(x => tx(x) === tx(o))) n[k].push(Object.assign({ id: nmId() }, o)); }));
+  }
   if (!n.read || typeof n.read !== "object" || Array.isArray(n.read)) n.read = {};
   return n;
 }
@@ -5097,19 +5155,30 @@ function nmHero(n) {
   const C = 2 * Math.PI * 36, off = C * (1 - w / 7);
   return `<div class="dcard nm-hero"><div class="nm-ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="42" cy="42" r="36" fill="none" stroke="var(--brand)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 42 42)"/></svg><div class="nm-ringc"><b>${st}</b><small>streak</small></div></div>
     <div class="nm-hbody"><b>${td ? "Aaj padh liya" : "Aaj ka read baaki hai"}</b><small>${w}/7 din · best ${Math.max(nmBest(n), st)}</small><div class="nm-dots">${dl.join("")}</div>
-      <div class="nm-row" style="margin-top:12px"><button class="seg on" data-nmact="rd:rules">Start reading</button><button class="seg" data-nmact="rd:doubt">Shak hai?</button></div></div></div>`;
+      <div class="nm-row" style="margin-top:12px"><button class="seg on" data-nmact="rd:rules">Start reading</button><button class="seg" data-nmact="rd:doubt">Shak hai?</button></div></div>
+    <div class="nm-cap"><span class="nm-capk">Abhi kya notice kiya?</span><div class="nm-lk"><input class="nm-in" id="nm-qh" data-nmd="qh" maxlength="300" placeholder="Likh do, bhoolne se pehle..." value="${esc((S.nmd || {}).qh || "")}"><button class="seg on" data-nmact="addqn:h" style="flex:none;min-width:0;margin-top:6px">Drop</button></div></div></div>`;
 }
 const nmRuleList = (a, key) => { const r = nmOrder(a); return r.length ? r.map((x, i) => `<button class="nm-rule${x.pin ? " pin" : ""}" data-nmact="sh:${key}:${x.id}"><span class="n">${x.pin ? "★" : String(i + 1).padStart(2, "0")}</span><p>${esc(x.t)}</p></button>`).join("") : nmEmpty("Koi rule nahi hai. Config mein jodo."); };
 const nmLrnList = a => { const r = nmPin(a.filter(x => nmLt(x) || x.w)); return r.length ? r.map((x, i) => `<button class="nm-rule${x.pin ? " pin" : ""}" data-nmact="sh:learn:${x.id}"><span class="n">${x.pin ? "★" : String(i + 1).padStart(2, "0")}</span><div><p>${esc(nmLt(x))}</p>${x.w ? `<p class="nm-warn">${esc(x.w)}</p>` : ""}</div></button>`).join("") : nmEmpty("Plan tab mein learnings jodo."); };
 const nmPrevList = a => { const r = nmPin(a.filter(x => x.p || x.m)); return r.length ? r.map(x => `<button class="nm-rule${x.pin ? " pin" : ""}" data-nmact="sh:prev:${x.id}"><span class="n">${x.pin ? "★" : "!"}</span><div>${x.p ? `<p class="nm-warn">${esc(x.p)}</p>` : ""}<p>${esc(x.m || "")}</p></div></button>`).join("") : ""; };
+// purani entry dobara dikhao: zero se shuru mat karo
+function nmBack(n) {
+  const a = new Date(); a.setDate(a.getDate() - 5); const k = nmDay(a);
+  const old = n.log.filter(x => (x.ts || "").slice(0, 10) <= k && nmFirst(x));
+  if (!old.length) return "";
+  const x = old[(nmDoy() + (S.nmrot || 0)) % old.length], dd = Math.round((new Date(TD() + "T00:00:00") - new Date((x.ts || "").slice(0, 10) + "T00:00:00")) / 864e5);
+  return `<button class="nm-bk" data-nmact="sh:log:${x.id}"><span class="k">${dd} din pehle tune ye likha tha</span><span class="t">${esc(nmFirst(x))}</span><span class="m">Tu ye pehle hi notice kar chuka hai. Zero se shuru mat kar.</span></button>`;
+}
 function nmRead(n) {
   const td = !!n.read[TD()], pool = nmOrder(n.rules), q = pool.length ? pool[(nmDoy() + (S.nmrot || 0)) % pool.length] : null, sr = S.nmr || "ev";
   let card;
-  if (sr === "lr") card = `<div class="dcard nm-acc-l">${nmH("target", "Learnings about you", "Read everyday: jo cheezein tumhe expose karti hain", n.learn.length)}${nmLrnList(n.learn)}</div>`;
-  else if (sr === "db") card = `<div class="dcard nm-acc-d">${nmH("alert", "Read when in doubt", "Jab shak ya overthinking ho", n.doubt.length)}${nmRuleList(n.doubt, "doubt")}</div>${n.prev.some(x => x.p || x.m) ? `<div class="dcard nm-acc-p">${nmH("alert", "Us waqt kya karna hai", "Preventive measures", n.prev.length)}${nmPrevList(n.prev)}</div>` : ""}`;
+  if (sr === "lr") card = `<div class="dcard nm-acc-l">${nmH("target", "Learnings about you", "Khud se baat karke likho: Sun bhai, tu ye karta hai", n.learn.length)}${nmLrnList(n.learn)}</div>`;
+  else if (sr === "db") card = `<div class="dcard nm-acc-d">${nmH("alert", "Read when in doubt", "Jab shak ya overthinking ho", n.doubt.length)}${nmRuleList(n.doubt, "doubt")}</div>`;
+  else if (sr === "pv") card = `<div class="dcard nm-acc-p">${nmH("alert", "Us waqt kya karna hai", "Jo cheez nuksaan karti hai, use us waqt kaise rokna hai", n.prev.length)}${nmPrevList(n.prev) || nmEmpty("Plan tab mein Prevent jodo.")}</div>`;
   else card = `<div class="dcard nm-acc-r">${nmH("book", "Read everyday", "Default codes jo yaad rakhne hain", n.rules.length)}${nmRuleList(n.rules, "rules")}</div>`;
   return `${q ? `<div class="nm-q"><span class="k">Rule of the day</span><p>${esc(q.t)}</p><button class="nm-x" data-nmact="rot">Next rule</button></div>` : ""}
-  ${nmChips([["ev", "Everyday", n.rules.length], ["lr", "Learnings", n.learn.length], ["db", "In doubt", n.doubt.length]], sr, "sr")}
+  ${nmBack(n)}
+  ${nmChips([["ev", "Everyday", n.rules.length], ["db", "In doubt", n.doubt.length], ["lr", "Learnings", n.learn.length], ["pv", "Prevent", n.prev.length]], sr, "sr")}
   ${card}
   <div class="segs"><button class="seg${td ? " on" : ""}" data-nmact="readtoday">${td ? "Aaj padh liya" : "Mark aaj padh liya"}</button><button class="seg" data-nmact="cfgedit">Rules edit (Config)</button></div>`;
 }
@@ -5145,7 +5214,8 @@ function nmDrops(n) {
   const list = `<div class="dcard">${nmH("check", "Entries", "Tap karke edit karo", n.log.length)}
     ${n.log.length ? `<input class="nm-in" style="margin-bottom:10px" id="nm-q" data-nmd="q" placeholder="Search entries" value="${esc(D.q || "")}">${pf}` : ""}
     <div class="nm-list" id="nm-rows">${rows || nmEmpty(n.log.length ? "Kuch match nahi hua." : "Abhi koi entry nahi hai. + dabake pehli drop likho.")}</div></div>`;
-  return stats + insight + quick + list;
+  const why = `<div class="nm-why"><b>Likhna kyun zaroori hai</b>Jo pata chale likh de. Warna 40 din baad bhool jaayega aur zero se overthink karega. Likha hoga to 5 se shuru karega.</div>`;
+  return stats + insight + list + why;
 }
 // ---- Problems ----
 function nmProbs(n) {
@@ -5168,10 +5238,10 @@ function nmPlan(n) {
   let card;
   if (sp === "learn") card = `<div class="dcard nm-acc-l">${nmH("book", "Learnings about you", "Roz padhne wali, tumhe expose karne wali cheezein", n.learn.length)}<div class="nm-list">${nmPin(n.learn).map(x => `<button class="nm-r" data-nmact="sh:learn:${x.id}"><span class="nm-rm"><span class="t">${x.pin ? "★ " : ""}${esc(nmLt(x))}</span>${x.w ? `<span class="w">${esc(x.w)}</span>` : ""}</span><span class="nm-go">›</span></button>`).join("") || nmEmpty("Khud ke baare mein jo pata chale, yahan likho. + dabao.")}</div></div>`;
   else if (sp === "prev") card = `<div class="dcard nm-acc-l">${nmH("alert", "Preventive measures", "Destructive pattern ko us waqt kaise rokun", n.prev.length)}<div class="nm-list">${nmPin(n.prev).map(x => `<button class="nm-r" data-nmact="sh:prev:${x.id}"><span class="nm-rm">${x.pin ? `<span class="w" style="margin:0 0 4px;color:var(--ink)">★ Pinned</span>` : ""}${x.p ? `<span class="w" style="margin:0 0 4px">${esc(x.p)}</span>` : ""}<span class="t">${esc(x.m || "")}</span></span><span class="nm-go">›</span></button>`).join("") || nmEmpty("Jo cheez nuksaan karti hai aur use us waqt kaise rokna hai, yahan likho.")}</div></div>`;
-  else if (sp === "wish") card = `<div class="dcard nm-acc-b">${nmH("target", "Wishlist", "Jo cheezein chahiye, link ke saath", n.viz.length)}<div class="nm-list">${n.viz.map(x => { const u = nmUrl(x.link); return `<div class="nm-wc${x.done ? " done" : ""}"><button class="nm-wi" data-nmact="sh:viz:${x.id}"><span class="nm-vi">${esc((x.t || "?").trim().charAt(0).toUpperCase() || "?")}</span><span class="nm-rm"><span class="t">${esc(x.t || "Untitled")}</span><span class="m">${u ? esc(nmHost(u)) : "Link nahi"}</span></span></button>${u ? `<a class="nm-open" data-nmopen href="${esc(u)}" target="_blank" rel="noopener noreferrer">Open</a>` : ""}<button class="nm-ck${x.done ? " on" : ""}" data-nmact="done:viz:${x.id}" aria-label="Mil gaya">${ic("check", 14)}</button></div>`; }).join("") || nmEmpty("Car, house, phone... jo chahiye uska naam aur link jodo.")}</div></div>`;
+  else if (sp === "wish") card = `<div class="dcard nm-acc-b">${nmH("target", "Wishlist", "Jo cheezein chahiye, link ke saath", n.viz.length)}<div class="nm-list">${n.viz.map(x => { const u = nmUrl(x.link); return `<div class="nm-wc${x.done ? " done" : ""}"><button class="nm-wi" data-nmact="sh:viz:${x.id}">${/^data:image\//.test(x.img || "") ? `<img class="nm-vi nm-vimg" src="${x.img}" alt="">` : `<span class="nm-vi">${esc((x.t || "?").trim().charAt(0).toUpperCase() || "?")}</span>`}<span class="nm-rm"><span class="t">${esc(x.t || "Untitled")}</span><span class="m">${u ? esc(nmHost(u)) : "Link nahi"}</span></span></button>${u ? `<a class="nm-open" data-nmopen href="${esc(u)}" target="_blank" rel="noopener noreferrer">Open</a>` : ""}<button class="nm-ck${x.done ? " on" : ""}" data-nmact="done:viz:${x.id}" aria-label="Mil gaya">${ic("check", 14)}</button></div>`; }).join("") || nmEmpty("Car, house, phone... jo chahiye uska naam aur link jodo.")}</div></div>`;
   else {
     const dn = n.purpose.filter(x => x.done).length, tt = n.purpose.length;
-    card = `<div class="dcard nm-acc-y">${nmH("target", "My purpose", "Kya karna hai, kab tak", tt ? dn + "/" + tt : 0)}${tt ? `<div class="nm-meter"><i style="width:${Math.round(dn / tt * 100)}%"></i></div>` : ""}
+    card = `<div class="nm-pp"><span class="k">Subah uthte hi pooch</span><p>Where am I going?</p><p>Kya main apni field mein top 5 mein hoon? 1% mein?</p><small>Purpose wahi jo 2 second sochne na de. Kuch kharid nahi paya, ya kuch chhoota? Neeche goal likh: "apni aukaat bana".</small></div><div class="dcard nm-acc-y">${nmH("target", "My purpose", "Technical nahi, emotional likho: jo seedha tumhare path se jode", tt ? dn + "/" + tt : 0)}${tt ? `<div class="nm-meter"><i style="width:${Math.round(dn / tt * 100)}%"></i></div>` : ""}
       <div class="nm-list">${n.purpose.map(x => `<div class="nm-r"><button class="nm-ck${x.done ? " on" : ""}" data-nmact="done:purpose:${x.id}" aria-label="Done">${ic("check", 14)}</button><button class="nm-rm" data-nmact="sh:purpose:${x.id}"><span class="t${x.done ? " dn" : ""}">${esc(x.t || "Untitled")}</span>${x.by ? `<span class="m ${!x.done && nmDueTxt(x).indexOf("late") > 0 ? "nm-due late" : ""}">${nmDueTxt(x)}</span>` : ""}</button></div>`).join("") || nmEmpty("Apne goals likho. + dabao.")}</div></div>`;
   }
   return tabs + card;
@@ -5194,6 +5264,18 @@ function nmSync() {
 }
 const nmRender0 = render; render = function () { nmRender0.apply(this, arguments); nmSync(); };
 // ---- Problem Solving ----
+const NM_BH = ["Aaj ka mazaa nahi. Lagatar apply karte rehne par end mein khushi milni chahiye.", "Hawabaazi wale solution mat likh. Kya main ise kal real life mein apply kar sakta hoon?", "Aaj kaam karke kal chhod diya to problem aur kharab hogi. Ye long term mein chalna chahiye."];
+const NM_FLOW = [
+  ["Problem", "Seedha likho: main khush nahi hoon. Kyun?"],
+  ["Solution", "Main kya nahi kar raha jo mujhe khush karega, aur mujhe kya karna chahiye."],
+  ["Motivation", "Isse kya milega: hope, power, strength, purpose, freedom. Likhte hi thoda behtar lagta hai."],
+  ["Call to action", "Ghar mein ghuste hi saare next steps likh aur ek-ek karke shuru kar."],
+  ["System", "Intensity pe mat bhaag. System bana, machine jaisa discipline rakh."],
+  ["Deadline aur actions", "A, B, C karke kaam todo aur deadline lagao."],
+  ["Goal A se Goal B", "Ek khatam hote hi agla shuru: aage badhte raho."],
+  ["Saare domains", "Skill aur paisa, physical (skin, gym), intellectual (philosophy, padhna), creative: sab ko chhuo."],
+  ["Resourcefulness", "Clinic, trainer, therapist, mentor. Aalsi ho to kisi ko hire kar jo karwaye."]
+];
 const NM_BASICS = ["Kya isse mujhe long term satisfaction ya khushi milti hai?", "Kya ye solution apply karna practical hai?", "Kya ye solution long term mein bhi apply hota rahega?"];
 const NM_SHQ = [
   ["1. Behaviour (Sherlock Holmes)", ["Main kya galat kar raha hoon?", "Wo trigger kya hai jo mujhse ye karwata hai?", "Kya ye pattern main roz karta hoon?", "Trigger se bachne ke liye mujhe kya badalna hai?", "Galat cheez shuru karne ke baad main kya karta hoon?", "Ye long term mein meri life ko kaise nuksaan pahuncha raha hai? (computation)", "Mujhe iski jagah kya karna chahiye? (realization, capitalize)", "Isse mujhe kya fayda hoga? (incentive)"]],
@@ -5219,11 +5301,15 @@ const NM_SAMPLE = [
 ];
 const NM_WQ = (() => { const q = []; let sec = "Shuruaat"; NM_SCH.ps.f.forEach(f => { if (f[1] === "h") { sec = f[2]; return; } q.push({ f, sec }); }); return q; })();
 const PS_TOTAL = NM_WQ.length - 1;
+function psHistPush(it) {
+  if (!it.pct) return; const h = it.hist = Array.isArray(it.hist) ? it.hist : [], l = h[h.length - 1];
+  if (l && l.d === TD()) l.p = it.pct; else if (!l || l.p !== it.pct) h.push({ d: TD(), p: it.pct });
+}
 const psAns = (it, k) => { const v = it[k]; return v !== undefined && v !== null && v !== 0 && String(v).trim() !== ""; };
 const psCount = it => NM_WQ.slice(1).filter(q => psAns(it, q.f[0])).length;
 function psSuggest(it, n) {
   const have = n.pst.filter(x => x.pid === it.id).map(x => x.t);
-  return [["avoid", "Trigger se bacho: "], ["instead", "Iski jagah: "], ["cando", "Jo mere control mein hai: "], ["strat", "Emotional strategy: "]]
+  return [["avoid", "Trigger se bacho: "], ["instead", "Iski jagah: "], ["cando", "Jo mere control mein hai: "], ["help", "Madad lo: "], ["strat", "Emotional strategy: "]]
     .filter(([k]) => psAns(it, k)).map(([k, pre]) => pre + String(it[k]).trim().replace(/\s+/g, " ").slice(0, 280)).filter(t => have.indexOf(t) < 0);
 }
 function psInsight(it, n) {
@@ -5232,13 +5318,15 @@ function psInsight(it, n) {
     : c.length === 3 ? `<div class="nm-ins nm-ok"><b>Solution strong: 3/3 basics pass</b></div>`
     : `<div class="nm-ins nm-bad"><b>${c.length}/3 basics pass</b><br>Ye missing hai: ${miss.join(", ")}. Solution badlo ya improve karo.</div>`;
   const tips = [];
-  if (it.power === "Nahi, external authority") tips.push("Ye control ke bahar hai: emotional strategy aur 'kya badal sakta hoon' par focus karo.");
+  if (it.power === "Nahi, external authority") tips.push("Ye control ke bahar hai. Ise chup-chaap sahte mat raho (wahi depression ka rasta hai). Pooch: kya badal sakta hoon, aur wo mujhe long term mein kaise nikalega? Aaj jaisa hai hamesha nahi rahega.");
   else if (it.power === "Partly") tips.push("Sirf wahi pakdo jo control mein hai ('Mere paas kya karne ki power hai').");
   else if (it.power === "Haan, mujh par depend") tips.push("Ye tumhare control mein hai. Ab steps par kaam karo.");
   if (it.pct >= 70) tips.push("Emotional impact " + it.pct + "% hai: pehle sambhalne ki strategy (grieve, meditate) pakki karo.");
   const tp = tips.length ? `<div class="nm-ins"><b>Insight</b>${tips.map(x => `<br>• ${esc(x)}`).join("")}</div>` : "";
+  const hs = (it.hist || []).slice(-6);
+  const trend = it.pct ? `<div class="nm-qa"><span class="nm-l">Emotional impact trend</span><p class="nm-vt">${hs.length ? hs.map(h => h.p + "%").join(" → ") : it.pct + "%"}</p><div class="nm-row" style="margin-top:8px"><button class="nm-x" data-nmact="pctd:${it.id}:-5">-5%</button><button class="nm-x" data-nmact="pctd:${it.id}:5">+5%</button><span class="nm-vs" style="align-self:center">Hafte mein ek baar update</span></div></div>` : "";
   const comp = `<div class="nm-qa"><span class="nm-l">Template ${k}/${PS_TOTAL}</span><div class="nm-meter" style="margin:8px 0"><i style="width:${Math.round(k / PS_TOTAL * 100)}%"></i></div>${k < PS_TOTAL ? `<button class="seg" data-nmact="wz:${it.id}" style="width:100%">Baaki sawal guided mode mein bharo</button>` : ""}</div>`;
-  return verdict + tp + comp;
+  return verdict + tp + trend + comp;
 }
 function nmWzCollect() { const w = S.nmw; if (!w) return; document.querySelectorAll("#nm-wz [data-wzf]").forEach(el => { w.vals[el.dataset.wzf] = el.value; }); }
 function nmWzSave() {
@@ -5246,6 +5334,7 @@ function nmWzSave() {
   let it = w.id ? n.ps.find(x => x.id === w.id) : null;
   if (!it) { it = { id: nmId(), done: false, src: v.src || "" }; n.ps.push(it); w.id = it.id; }
   NM_WQ.forEach(q => { const k = q.f[0], ty = q.f[1]; it[k] = ty === "pct" ? (Number(v[k]) || 0) : String(v[k] || "").trim().slice(0, 2000); });
+  psHistPush(it);
   //
   save(); return true;
 }
@@ -5280,8 +5369,14 @@ function nmWz() {
   const f0 = el.querySelector("[data-wzf]:not([type=range])"); if (f0 && !f0.value) setTimeout(() => f0.focus(), 60);
 }
 function nmGoTab(tab) { if (tab === "newme" || tab === "solve" || tab === "set") { S.tab = "more"; S.moreTab = tab; if (tab === "newme") S.nmv = S.nmv || "read"; if (tab === "solve") S.nsv = S.nsv || "probs"; S.open = null; render(); return; } const b = document.querySelector('nav.tabs button[data-tab="' + tab + '"]'); if (b) b.click(); else { S.tab = tab; render(); } }
-const psStale = (x, n) => !x.done && (x.story || n.pst.some(y => y.pid === x.id)) && psDays(x.seen) >= 7;
+const psStale = (x, n) => !x.done && !!x.seen && (x.story || n.pst.some(y => y.pid === x.id)) && psDays(x.seen) >= 7;
 const psAcc = p => p >= 70 ? "var(--bad)" : p >= 40 ? "#f59e0b" : "#22c55e";
+// saare domains saath mein: kaunse area mein kitni active problems
+function solveDom(act) {
+  const c = {}; act.forEach(x => (x.nature || "Other").split(",").filter(Boolean).forEach(t => { c[t] = (c[t] || 0) + 1; }));
+  const k = Object.keys(c).sort((a, b) => c[b] - c[a]); if (!k.length) return "";
+  return `<div class="ps-dom"><small>Kis domain mein kitni problems: sab saath mein chalni chahiye, sirf ek goal nahi</small><div class="nm-chips" style="margin-top:6px">${k.map(t => `<span class="nm-vs">${esc(t)} ${c[t]}</span>`).join("")}</div></div>`;
+}
 function solveHero(n, act) {
   const ids = {}; act.forEach(x => { ids[x.id] = 1; });
   const st = n.pst.filter(x => ids[x.pid] && psAct(x)), d = st.filter(x => x.done).length, pcn = st.length ? Math.round(d / st.length * 100) : 0;
@@ -5290,6 +5385,8 @@ function solveHero(n, act) {
   return `<div class="ps-hero"><div class="ps-hr"><div class="nm-ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="42" cy="42" r="36" fill="none" stroke="var(--brand)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 42 42)"/></svg><div class="nm-ringc"><b style="font-size:20px">${pcn}%</b><small>kaam</small></div></div>
     <div><div class="ps-big">${act.length}</div><div class="ps-cap">active problem${act.length === 1 ? "" : "s"} · ${n.ps.filter(x => x.done).length} solved</div></div></div>
     <div class="ps-tiles"><div class="ps-tile"><b>${open.length}</b><small>Kaam baaki</small></div><div class="ps-tile${late ? " warn" : ""}"><b>${late}</b><small>Late</small></div><div class="ps-tile${stale ? " warn" : ""}"><b>${stale}</b><small>Dobara padho</small></div></div>
+    ${act.length ? solveDom(act) : ""}
+    ${(() => { const td = act.filter(x => (x.story || n.pst.some(y => y.pid === x.id)) && x.seen !== TD()); return td.length ? `<button class="seg on nm-vopen" data-nmact="rdps:${td[0].id}" style="margin-top:14px">Aaj ka solution padho · ${td.length} baaki</button>` : ""; })()}
     <div class="nm-row"><button class="seg on" data-nmact="fab">+ Problem</button><button class="seg" data-nmact="svw:guide">Guide</button></div></div>
   ${nx ? `<div class="nm-q"><span class="k">Agla kaam${nx.by ? " · " + nmDueTxt(nx) : ""}</span><p style="font-size:18px">${esc(nx.t)}</p><div class="nm-row" style="margin-top:0"><button class="nm-x" data-nmact="stdone:${nx.id}">Done</button><button class="nm-x" data-nmact="sh:pst:${nx.id}">Open</button><span class="nm-vs" style="align-self:center">${esc((np && np.name) || "")}</span></div></div>` : ""}`;
 }
@@ -5322,10 +5419,11 @@ function solveGuide(n) {
   const g = S.nsg || "basics";
   let card;
   if (g === "sherlock") card = NM_SHQ.map(([h, q]) => `<div class="dcard nm-acc-l"><div class="nm-sub" style="margin-top:0">${h}</div>${q.map((x, i) => `<div class="nm-rule"><span class="n">${String(i + 1).padStart(2, "0")}</span><p>${esc(x)}</p></div>`).join("")}</div>`).join("") + `<div class="segs"><button class="seg on" data-nmact="wz:new">Guided mode mein shuru karo</button></div>`;
-  else if (g === "sample") card = `<div class="dcard nm-acc-y">${nmH("target", "Sample solution", "Problem: I am not happy. Why?", NM_SAMPLE.length)}${NM_SAMPLE.map((x, i) => `<div class="nm-rule"><span class="n">${String(i + 1).padStart(2, "0")}</span><p>${esc(x)}</p></div>`).join("")}</div><p class="note">Pehle 7 pointers soch hain (kyun, kya), baaki kaam hain (kya karna hai). Copy mein wahi fark rakha gaya hai.</p><div class="segs"><button class="seg" data-nmact="sample">Sample ki copy banao (practice ke liye)</button></div>`;
-  else card = `<div class="dcard nm-acc-r">${nmH("check", "Problem solving basics", "Har solution ko in 3 sawalon se check karo", 3)}${NM_BASICS.map((x, i) => `<div class="nm-rule"><span class="n">${i + 1}</span><p>${esc(x)}</p></div>`).join("")}</div><p class="note">Agar koi ek jawab "nahi" hai, to solution badlo. Problem ya pointer mein "Basics check" ke chips se mark karo.</p>
+  else if (g === "flow") card = `<div class="dcard nm-acc-y nm-flow">${nmH("target", "Solution ka dhancha", "Problem se seedha action tak. Khud se seedha baat karke likho", NM_FLOW.length)}${NM_FLOW.map(([t, d], i) => `<div class="nm-rule"><span class="n">${String(i + 1).padStart(2, "0")}</span><div><p><b>${esc(t)}</b></p><p class="nm-hint">${esc(d)}</p></div></div>`).join("")}</div><p class="note">Solution ko roz subah padho. "Main khush nahi hoon" lage to ye seedha kaam par bhejta hai. Problem solving roz ki cheez hai, sirf productivity ka tool nahi: isse emotional regulation shuru hota hai.</p>`;
+  else if (g === "sample") card = `<div class="dcard nm-acc-y">${nmH("target", "Sample solution", "Problem: I am not happy. Why?", NM_SAMPLE.length)}${NM_SAMPLE.map((x, i) => `<div class="nm-rule"><span class="n">${String(i + 1).padStart(2, "0")}</span><p>${esc(x)}</p></div>`).join("")}</div><p class="note">Ye random example hai. Apni zindagi ke hisaab se badlo, bas dekho ki problem kaise solve ho raha hai. Pehle 7 pointers soch hain (kyun, kya), baaki kaam hain (kya karna hai). Copy mein wahi fark rakha gaya hai.</p><div class="segs"><button class="seg" data-nmact="sample">Sample ki copy banao (practice ke liye)</button></div>`;
+  else card = `<div class="dcard nm-acc-r">${nmH("check", "Problem solving basics", "Har solution ko in 3 sawalon se check karo", 3)}${NM_BASICS.map((x, i) => `<div class="nm-rule"><span class="n">${i + 1}</span><div><p>${esc(x)}</p><p class="nm-hint">${esc(NM_BH[i])}</p></div></div>`).join("")}</div><p class="note">Agar koi ek jawab "nahi" hai, to solution badlo. Problem ya pointer mein "Basics check" ke chips se mark karo.</p>
   <div class="dcard nm-acc-y">${nmH("book", "Pointers kaise likhein", "Aage padhna aasaan ho jata hai", 2)}<div class="nm-rule"><span class="n">S</span><div><p><b>Soch:</b> kyun aur kya (reasoning). Checkbox nahi, sirf padhne ke liye.</p></div></div><div class="nm-rule"><span class="n">K</span><div><p><b>Kaam:</b> jo karna hai. Checkbox, due date aur progress milta hai.</p></div></div></div>`;
-  return nmChips([["basics", "Basics"], ["sherlock", "Sherlock sawal"], ["sample", "Sample"]], g, "sg") + card;
+  return nmChips([["basics", "Basics"], ["sherlock", "Sherlock sawal"], ["flow", "Dhancha"], ["sample", "Sample"]], g, "sg") + card;
 }
 function solveTab() {
   S.nmo = S.nmo || {}; S.nmd = S.nmd || {}; S.nsv = S.nsv || "probs";
@@ -5347,6 +5445,7 @@ function nmShField(f, v) {
   if (ty === "int") return `<span class="nm-l">${l}</span><div class="nm-chips g5">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `<button class="nm-chip${v[k] === i ? " on" : ""}" data-nmact="shc:${k}:${i}">${i}</button>`).join("")}</div>`;
   if (ty === "ptype") return `<span class="nm-l">${l}</span><div class="nm-chips g2">${[["spec", "Specific (deep dive)"], ["norm", "Normal (kisi bhi type ki)"]].map(([a, b]) => `<button class="nm-tg${(v.type || "spec") === a ? " on" : ""}" data-nmact="shc:type:${a}">${b}</button>`).join("")}</div>`;
   if (ty === "prob") { const ps = n.probs.filter(x => !x.done || x.id === v.pr); return ps.length ? `<span class="nm-l">${l}</span><div class="nm-chips">${ps.map(x => `<button class="nm-tg${v.pr === x.id ? " on" : ""}" data-nmact="shc:pr:${x.id}">${esc(x.name || "Untitled")}</button>`).join("")}</div>` : ""; }
+  if (ty === "img") { const u = /^data:image\//.test(v[k] || "") ? v[k] : ""; return `<span class="nm-l">${l}</span>${u ? `<img class="nm-wimg" src="${u}" alt="">` : ""}<div class="nm-row" style="margin-top:8px"><label class="seg nm-file">${u ? "Photo badlo" : "Photo chuno"}<input type="file" accept="image/*" data-nmimg="${k}" hidden></label>${u ? `<button class="seg" data-nmact="imgx:${k}">Hatao</button>` : ""}</div>`; }
   if (ty === "h") return `<div class="nm-sub">${l}</div>`;
   if (ty === "multi") { const cur = (v[k] || "").split(","); return `<span class="nm-l">${l}</span><div class="nm-chips">${ph.map((o, i) => `<button class="nm-tg${cur.indexOf(o) >= 0 ? " on" : ""}" data-nmact="shc:${k}:${i}">${o}</button>`).join("")}</div>`; }
   if (ty === "opt") return `<span class="nm-l">${l}</span><div class="nm-chips">${ph.map((o, i) => `<button class="nm-tg${v[k] === o ? " on" : ""}" data-nmact="shc:${k}:${i}">${o}</button>`).join("")}</div>`;
@@ -5380,6 +5479,7 @@ function nmMenuRows(s, it) {
   if (s.key === "purpose") r.push(["shtoggle", it.done ? "Dobara active karo" : "Done mark karo", it.done ? "Reopen" : "Goal poora hua"]);
   if (s.key === "viz") { if (u) r.push(["shopen", "Link kholo", nmHost(u)]); r.push(["shtoggle", it.done ? "Dobara active karo" : "Mil gaya mark karo", it.done ? "Reopen" : "Cheez mil gayi"]); }
   if (["learn", "prev", "rules", "doubt"].indexOf(s.key) >= 0) r.push(["shpin", it.pin ? "Pin hatao" : "Pin karo", "Reader mein sabse pehle aayega"]);
+  if (s.key === "log" || s.key === "probs" || s.key === "ps") r.push(["tolearn", "Learning banao", "Pattern ko Learning mein daalo, roz padhne ke liye"]);
   r.push(["shcopy", "Copy karo", "Text clipboard mein"], ["shdup", "Duplicate", "Iski copy bana do"], ["shdel", "Delete karo", "Undo ka mauka milega", 1]);
   return r;
 }
@@ -5400,6 +5500,7 @@ function nmShViewBody(s, it, n, sc) {
     const k = f[0], ty = f[1], v = it[k]; let h = "";
     if (ty === "h") { ph = f[2]; return; }
     if (!v) return;
+    if (ty === "img") { if (/^data:image\//.test(v)) blocks += `<img class="nm-wimg" src="${v}" alt="">`; return; }
     if (ty === "ta") h = `<div class="nm-qa">${rule ? "" : `<span class="nm-l">${f[2]}${f[4] ? ` <em class="nm-tag">${f[4]}</em>` : ""}</span>`}<p class="nm-vt${k === "w" ? " nm-warn" : ""}">${esc(v)}</p></div>`;
     else if (ty === "date") h = `<div class="nm-qa"><span class="nm-l">${f[2]}${f[4] ? ` <em class="nm-tag">${f[4]}</em>` : ""}</span><p class="nm-vt">${esc(v)}${nmDueTxt(it) ? " · " + nmDueTxt(it) : ""}</p></div>`;
     else if (ty === "url") { const u = nmUrl(v); if (u) h = `<div class="nm-qa"><span class="nm-l">${f[2]}${f[4] ? ` <em class="nm-tag">${f[4]}</em>` : ""}</span><p class="nm-vt">${esc(nmHost(u))}</p><a class="nm-open nm-vopen" data-nmopen href="${esc(u)}" target="_blank" rel="noopener noreferrer">Open link</a></div>`; }
@@ -5450,7 +5551,8 @@ function nmShRender() {
     body = nmShViewBody(s, it, n, sc);
     right = `<button class="nm-x" data-nmact="shgear">Settings</button>` + right;
     foot = `<button class="seg" data-nmact="shx">Close</button>` +
-      (s.key === "probs" ? `<button class="seg on" data-nmact="dropfor:${it.id}">+ Drop likho</button>`
+      (s.key === "log" ? `<button class="seg on" data-nmact="tolearn">Learning banao</button>`
+        : s.key === "probs" ? `<button class="seg on" data-nmact="dropfor:${it.id}">+ Drop likho</button>`
         : s.key === "ps" ? `<button class="seg on" data-nmact="rdps:${it.id}">Solution padho</button>`
         : s.key === "purpose" || (s.key === "pst" && it.kind !== "Soch") ? `<button class="seg on" data-nmact="shtoggle">${it.done ? "Reopen" : "Done mark karo"}</button>`
         : "");
@@ -5490,8 +5592,9 @@ function nmShSave() {
     if (s.key === "ps") { it.done = false; it.src = v.src || ""; }
     arr.push(it);
   }
-  sc.f.forEach(([k, ty]) => { if (ty === "int") it[k] = v[k] || 0; else if (ty === "pct") it[k] = Number(v[k]) || 0; else if (ty === "prob" || ty === "pprob") it[k] = v[k] || ""; else if (ty === "ptype" || ty === "h") return; else it[k] = (v[k] || "").trim().slice(0, 2000); });
+  sc.f.forEach(([k, ty]) => { if (ty === "int") it[k] = v[k] || 0; else if (ty === "pct") it[k] = Number(v[k]) || 0; else if (ty === "prob" || ty === "pprob") it[k] = v[k] || ""; else if (ty === "img") it[k] = /^data:image\//.test(v[k] || "") ? v[k] : ""; else if (ty === "ptype" || ty === "h") return; else it[k] = (v[k] || "").trim().slice(0, 2000); });
   if (s.key === "pst" && !it.kind) it.kind = "Kaam";
+  if (s.key === "ps") psHistPush(it);
   const was = !!s.id; save();
   if (was) { s.vals = Object.assign({}, it); s.mode = "view"; s.err = ""; nmShRender(); } else { S.nms = null; nmShRender(); }
   render(); nmToast("Saved");
@@ -5531,6 +5634,7 @@ let nmTx = 0;
 document.addEventListener("touchstart", e => { if (S.rd) nmTx = e.touches[0].clientX; }, { passive: true });
 document.addEventListener("touchend", e => { if (!S.rd) return; const dx = e.changedTouches[0].clientX - nmTx, r = S.rd; if (Math.abs(dx) < 60) return; if (dx < 0 && r.i < r.items.length - 1) { r.i++; nmRd(); } else if (dx > 0 && r.i > 0) { r.i--; nmRd(); } }, { passive: true });
 document.addEventListener("keydown", e => {
+  if (e.key === "Enter" && e.target && (e.target.id === "nm-qh" || e.target.id === "nm-qn")) { e.preventDefault(); const qb = e.target.parentNode.querySelector("button[data-nmact]"); if (qb) qb.click(); return; }
   if (e.key === "Escape" && S.nmw) { nmWzCollect(); if ((S.nmw.vals.name || "").trim()) nmWzSave(); S.nmw = null; nmWz(); return render(); }
   if (e.key === "Escape" && S.nms) { S.nms = null; return nmShRender(); }
   if (S.nmw && e.key === "Enter" && e.target && e.target.tagName === "INPUT" && e.target.type !== "range") { e.preventDefault(); const nb = document.querySelector('#nm-wz [data-nmact="wzn"]'); if (nb) nb.click(); return; }
@@ -5547,6 +5651,16 @@ document.addEventListener("input", e => {
   if (el.classList.contains("nm-ta")) nkFit(el);
 });
 document.addEventListener("change", e => {
+  const fi = e.target;
+  if (fi && fi.dataset && fi.dataset.nmimg && fi.files && fi.files[0]) {
+    const key = fi.dataset.nmimg, fr = new FileReader(); nmShCollect();
+    fr.onload = () => { const im = new Image(); im.onload = () => {
+      const m = 560, r = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      if (S.nms) { S.nms.vals[key] = c.toDataURL("image/jpeg", 0.68); nmShRender(); }
+    }; im.onerror = () => nmToast("Ye photo nahi khuli"); im.src = fr.result; };
+    fr.readAsDataURL(fi.files[0]); return;
+  }
   const el = e.target, k = el && el.dataset && el.dataset.nmf; if (!k) return;
   const p = k.split("|"), n = nm2(), it = (n[p[0]] || []).find(x => x.id === p[1]);
   if (it) { it[p[2]] = el.value.trim().slice(0, 2000); save(); }
@@ -5582,6 +5696,13 @@ document.addEventListener("click", e => {
   if (a === "shtype") { const it0 = n.probs.find(x => x.id === S.nms.id); if (it0) { it0.type = (it0.type || "spec") === "spec" ? "norm" : "spec"; S.nms.vals.type = it0.type; return shBack("Type badal gaya"); } return; }
   if (a === "shopen") { const it0 = n[S.nms.key].find(x => x.id === S.nms.id), u = it0 && nmUrl(it0.link); if (u) window.open(u, "_blank", "noopener,noreferrer"); return; }
   if (a === "shcopy") { const it0 = n[S.nms.key].find(x => x.id === S.nms.id); if (it0) nmCopy(nmItemText(S.nms.key, it0, n)); return; }
+  if (p[0] === "imgx") { nmShCollect(); S.nms.vals[p[1]] = ""; return nmShRender(); }
+  if (p[0] === "pctd") { const it0 = n.ps.find(x => x.id === p[1]); if (!it0) return; it0.pct = Math.max(0, Math.min(100, (it0.pct || 0) + (+p[2]))); psHistPush(it0); save(); S.nms && S.nms.id === it0.id && (S.nms.vals.pct = it0.pct); nmShRender(); return render(); }
+  if (a === "tolearn") {
+    const s0 = S.nms, it0 = n[s0.key].find(x => x.id === s0.id); if (!it0) return;
+    const l = s0.key === "log" ? (it0.obj || it0.what || nmFirst(it0)) : (it0.trig ? "Mera trigger: " + it0.trig + (s0.key === "ps" && it0.avoid ? ". Isse bachne ke liye: " + it0.avoid : "") : it0.name || "");
+    return nmShOpen("learn", "new", { l: String(l).slice(0, 400), w: "Sun bhai, tu ye karta hai. Isse wary reh. " });
+  }
   if (a === "shdup") {
     const s0 = S.nms, arr = n[s0.key], i = arr.findIndex(x => x.id === s0.id); if (i < 0) return;
     const cp = Object.assign({}, arr[i], { id: nmId() });
@@ -5685,9 +5806,10 @@ document.addEventListener("click", e => {
   else if (a === "readtoday") { if (n.read[TD()]) delete n.read[TD()]; else n.read[TD()] = 1; save(); }
   else if (a === "exp") { nmExport(); return; }
   else if (a === "cfgedit") { S.tab = "more"; S.moreTab = "set"; S.modal = null; S.cm = null; window.scrollTo(0, 0); render(); setTimeout(() => { const el = document.getElementById("cfg-newme"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); return; }
-  else if (a === "addqn") {
-    const tx = g("nm-qn"); if (!tx) return; const now = new Date();
-    n.log.push({ id: nmId(), ts: TD() + " " + pad(now.getHours()) + ":" + pad(now.getMinutes()), int: 0, what: tx.slice(0, 300), how: "", anx: "", obj: "", feel: "", tag: "", pr: "" }); delete S.nmd.qn; save();
+  else if (p[0] === "addqn") {
+    const h = p[1] === "h", tx = g(h ? "nm-qh" : "nm-qn"); if (!tx) return; const now = new Date();
+    n.log.push({ id: nmId(), ts: TD() + " " + pad(now.getHours()) + ":" + pad(now.getMinutes()), int: 0, what: tx.slice(0, 300), how: "", anx: "", obj: "", feel: "", tag: "", pr: "" }); delete S.nmd[h ? "qh" : "qn"]; save();
+    if (h) nmToast("Drop save ho gaya");
   }
   else if (p[0] === "done") { const it = (n[p[1]] || []).find(x => x.id === p[2]); if (it) { it.done = !it.done; save(); } }
   // config list editor
@@ -6587,11 +6709,12 @@ html:root[data-planner] .dl-foot span:nth-child(2){color:var(--brand)}
   html:root[data-planner][data-style] .tabs button:active{transform:scale(.92)}
   html:root[data-planner][data-style] .tabs button svg{width:22px !important;height:22px !important;padding:0 !important;border-radius:0 !important;background:none !important;flex:none;stroke-width:1.9;transition:transform .3s cubic-bezier(.3,1.5,.5,1),color .25s}
   html:root[data-planner][data-style] .tabs button span{max-width:0 !important;opacity:0 !important;margin:0 !important;white-space:nowrap;transform:translateX(-4px);text-shadow:none !important;transition:max-width .3s,opacity .2s,margin .25s,transform .3s}
-  html:root[data-planner][data-style] .tabs button.on{flex:2.3 !important;color:#fff !important;font-weight:800 !important;
-    background:linear-gradient(135deg,color-mix(in srgb,var(--brand) 82%,#fff),var(--brand) 55%,color-mix(in srgb,var(--brand) 78%,#000)) !important;
-    box-shadow:0 10px 22px -8px var(--brand),0 0 0 1px color-mix(in srgb,var(--brand) 60%,transparent),inset 0 1px 0 rgba(255,255,255,.38),inset 0 -6px 12px -8px rgba(0,0,0,.35) !important}
+  html:root[data-planner][data-style] .tabs button.on{flex:2.3 !important;color:var(--on-brand,#fff) !important;font-weight:800 !important;
+    background:radial-gradient(120% 150% at 14% -25%,rgba(255,255,255,.36),transparent 55%),linear-gradient(135deg,color-mix(in srgb,var(--brand) 88%,#fff),var(--brand) 50%,color-mix(in srgb,var(--brand) 84%,#000)) !important;
+    box-shadow:0 10px 22px -8px var(--brand),0 0 0 1px color-mix(in srgb,var(--brand) 55%,rgba(0,0,0,.25)),inset 0 1px 0 rgba(255,255,255,.42),inset 0 -6px 12px -8px color-mix(in srgb,var(--brand) 55%,#000) !important}
+  html:root[data-planner][data-style][data-theme="light"] .tabs button.on{box-shadow:0 8px 18px -8px var(--brand),0 0 0 1px color-mix(in srgb,var(--brand) 60%,rgba(0,0,0,.2)),inset 0 1px 0 rgba(255,255,255,.5),inset 0 -6px 12px -8px color-mix(in srgb,var(--brand) 55%,#000) !important}
   html:root[data-planner][data-style] .tabs button.on span{max-width:84px !important;opacity:1 !important;margin-left:8px !important;transform:none;transition-delay:.06s}
-  html:root[data-planner][data-style] .tabs button.on svg{background:none !important;color:#fff !important;stroke-width:2.3;animation:plNavPop .42s cubic-bezier(.3,1.6,.5,1)}
+  html:root[data-planner][data-style] .tabs button.on svg{background:none !important;color:var(--on-brand,#fff) !important;stroke-width:2.3;animation:plNavPop .42s cubic-bezier(.3,1.6,.5,1)}
   @keyframes plNavPop{0%{transform:scale(.7) rotate(-8deg)}100%{transform:none}}
   @media (prefers-reduced-motion:reduce){html:root[data-planner][data-style] .tabs button.on svg{animation:none}}
   html:root[data-planner] .wrap{padding-bottom:118px !important}
