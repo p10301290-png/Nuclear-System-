@@ -21,9 +21,10 @@
 <link rel="apple-touch-icon" sizes="167x167" href="icons/apple-touch-icon-167.png">
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <title>Nuclear System</title>
+<meta name="claude:search" content="A dark Nothing-OS style daily discipline tracker with a 20-point score and weekly goals, plus a New Me tab: a personal rule reader, data-drop log with trigger and time-of-day insights, specific and normal problem tracker, goals, learnings, preventive measures and a wishlist with one-tap links. Similar to a habit tracker or self-improvement journal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Doto:wght@400;700;900&family=Manrope:wght@500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@400;700;900&family=Manrope:wght@500;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Sora:wght@600;700;800&family=Anton&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
   --bg: #090a14;
@@ -1228,8 +1229,8 @@ textarea:focus, input:focus, select:focus {
   }
   .wrap > * { grid-column: 1 / -1; }
   .wrap > .dcard { grid-column: auto; }
-  .wrap.t-set { grid-template-columns: minmax(0, 1fr); max-width: 860px; margin-left: 0; }
-  .wrap.t-set > .dcard { grid-column: 1 / -1; }
+  .wrap.t-set, .wrap.t-more { grid-template-columns: minmax(0, 1fr); max-width: 860px; margin-left: 0; }
+  .wrap.t-set > .dcard, .wrap.t-more > .dcard { grid-column: 1 / -1; }
   .tiles { grid-template-columns: repeat(4, 1fr); gap: 14px; }
   .mg { grid-template-columns: repeat(4, 1fr); gap: 14px; }
   .nbar { font-size: 12px; margin-bottom: 20px; }
@@ -2267,6 +2268,151 @@ html:root[data-amoled] :is(.hero, .nk-hero) {
 html:root[data-style] .nk-hero .nk-clock > div { background: none !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
 .nk-bar i::after { width: 10px; height: 10px; margin-top: -5px; }
 .pz .hi { white-space: nowrap; }
+
+/* ===== NEW ME ===== */
+.nm-stack { padding-bottom: 150px; }
+.pl-layout, .pl-side, .pl-main { display: contents; }
+.mt-bar { z-index: 6; margin-top: 0; }
+.t-more .nm-stack .nm-tabs { top: var(--mt-h, 60px); z-index: 5; }
+.t-more .nm-stack > h1:first-child { margin-top: 4px; }
+.nm-in, .nm-ta { width: 100%; background: var(--fill); color: var(--ink); border: 1px solid var(--line); border-radius: 16px; padding: 11px 13px; font: 500 16px/1.4 'Manrope', system-ui, sans-serif; margin-top: 6px; user-select: text; -webkit-user-select: text; display: block; }
+.nm-ta { resize: none; min-height: 48px; overflow: hidden; }
+.nm-in:focus, .nm-ta:focus { outline: none; border-color: var(--brand); }
+.nm-l { display: block; font: 700 10.5px 'Space Mono', monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); margin-top: 14px; }
+.nm-sub { font: 700 10.5px 'Space Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); margin: 18px 0 4px; }
+.nm-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; } .nm-row .seg { min-width: 0; padding: 10px 14px; }
+.nm-count { margin-left: auto; border: 1px solid var(--line-strong); border-radius: 99px; padding: 3px 10px; font: 700 11px 'Space Mono', monospace; color: var(--mute); }
+.nm-empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 8px; padding: 26px 10px; color: var(--mute); } .nm-empty p { margin: 0; font-size: 13px; line-height: 1.5; }
+.nm-hero { display: flex; gap: 16px; align-items: center; background: linear-gradient(150deg, var(--fill), transparent); }
+.nm-ring { position: relative; width: 84px; height: 84px; flex: none; } .nm-ring svg { width: 84px; height: 84px; }
+.nm-ringc { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.nm-ringc b { font: 700 24px/1 'Space Mono', monospace; } .nm-ringc small { font: 700 8.5px 'Space Mono', monospace; text-transform: uppercase; color: var(--mute); letter-spacing: .08em; margin-top: 3px; }
+.nm-hbody { flex: 1; min-width: 0; } .nm-hbody b { display: block; font-size: 16px; } .nm-hbody small { display: block; color: var(--mute); font-size: 12px; margin-top: 2px; }
+.nm-dots { display: flex; gap: 5px; margin-top: 9px; }
+.nm-dots i { font-style: normal; width: 22px; height: 22px; border-radius: 50%; border: 1px solid var(--line-strong); display: flex; align-items: center; justify-content: center; font: 700 8.5px 'Space Mono', monospace; color: var(--mute); }
+.nm-dots i.on { background: var(--brand); border-color: var(--brand); color: var(--on-brand, #fff); } .nm-dots i.td { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--line-strong); }
+.nm-tabs { margin: 6px 0 10px; padding: 10px 0; position: sticky; top: 0; z-index: 5; background: var(--bg); } .nm-tabs .seg { min-width: 0; padding: 11px 6px; }
+.nm-sc { display: flex; gap: 6px; overflow-x: auto; padding: 2px 0 12px; scrollbar-width: none; } .nm-sc::-webkit-scrollbar { display: none; }
+.nm-tg { flex: none; border: 1px solid var(--line); background: var(--fill); color: var(--ink); border-radius: 99px; padding: 9px 14px; font: 700 11px 'Space Mono', monospace; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
+.nm-tg.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.nm-q { padding: 22px 20px 18px; border-radius: 28px; border: 1px solid var(--line-strong); background: linear-gradient(160deg, var(--fill), transparent); margin-bottom: 14px; }
+.nm-q .k { font: 700 10.5px 'Space Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--brand-ink); }
+.nm-q p { font: 600 20px/1.45 'Manrope', system-ui, sans-serif; margin: 10px 0 12px; user-select: text; }
+.nm-acc-r { border-left: 3px solid var(--brand); } .nm-acc-d { border-left: 3px solid var(--warn); } .nm-acc-l { border-left: 3px solid var(--ink); } .nm-acc-p { border-left: 3px solid var(--bad); } .nm-acc-y { border-left: 3px solid var(--warn); } .nm-acc-b { border-left: 3px solid #3b82f6; }
+.nm-rule { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--line); } .nm-rule:first-of-type { border-top: 0; }
+.button.nm-rule, button.nm-rule { width: 100%; background: transparent; border-width: 1px 0 0 0; border-style: solid; border-color: var(--line); color: var(--ink); text-align: left; font: inherit; cursor: pointer; }
+button.nm-rule:first-of-type { border-top: 0; }
+.nm-vopen { margin-top: 10px; width: 100%; padding: 14px; }
+.nm-rule .n { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--line-strong); display: flex; align-items: center; justify-content: center; font: 700 11px 'Space Mono', monospace; color: var(--mute); }
+.nm-rule.pin .n { background: var(--brand); border-color: var(--brand); color: var(--on-brand, #fff); }
+.nm-rule p { margin: 4px 0 0; font-size: 14.5px; line-height: 1.5; user-select: text; } .nm-warn { color: var(--bad); font-weight: 700; }
+/* rows */
+.nm-r { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); width: 100%; background: transparent; border-left: 0; border-right: 0; border-bottom: 0; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.nm-list > .nm-r:first-child, .nm-list > div:first-child.nm-r { border-top: 0; }
+.nm-r[hidden] { display: none; }
+.nm-rm { flex: 1; min-width: 0; display: block; background: transparent; border: 0; color: inherit; text-align: left; padding: 0; font: inherit; cursor: pointer; }
+.nm-rm .t { display: block; font: 600 14.5px/1.4 'Manrope', system-ui, sans-serif; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+.nm-rm .t.dn { text-decoration: line-through; opacity: .5; }
+.nm-rm .m { display: block; margin-top: 4px; line-height: 1.9; font: 700 10.5px 'Space Mono', monospace; color: var(--mute); text-transform: uppercase; letter-spacing: .04em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nm-rm .w { display: block; margin-top: 4px; font-size: 13px; color: var(--bad); font-weight: 700; line-height: 1.4; }
+.nm-go { color: var(--mute); font-size: 20px; flex: none; }
+.nm-dot { flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--line-strong); } .nm-dot.l { background: var(--ok); } .nm-dot.m { background: var(--warn); } .nm-dot.h { background: var(--bad); }
+.nm-ck { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--line-strong); background: transparent; color: transparent; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.nm-ck.on { background: var(--brand); border-color: var(--brand); color: var(--on-brand, #fff); }
+.nm-ty { display: inline-block; flex: none; border: 1px solid var(--line-strong); border-radius: 99px; padding: 1px 9px; line-height: 1.5; vertical-align: middle; font: 700 9.5px/1.5 'Space Mono', monospace; text-transform: uppercase; color: var(--mute); } .nm-ty.sp { color: var(--bad); border-color: var(--bad); }
+.nm-pill { flex: none; border: 1px solid var(--line-strong); border-radius: 99px; padding: 2px 8px; font: 700 10.5px 'Space Mono', monospace; } .nm-pill.nm-hi { color: var(--bad); border-color: var(--bad); } .nm-pill.nm-mid { color: var(--warn); border-color: var(--warn); }
+.nm-due { font: 700 10.5px 'Space Mono', monospace; text-transform: uppercase; } .nm-due.late { color: var(--bad); }
+.nm-meter { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; margin: 2px 0 12px; } .nm-meter i { display: block; height: 100%; background: var(--brand); }
+/* wishlist */
+.nm-wc { display: flex; align-items: center; gap: 10px; padding: 12px 0; border-top: 1px solid var(--line); } .nm-list > .nm-wc:first-child { border-top: 0; } .nm-wc.done { opacity: .55; }
+.nm-wi { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; background: transparent; border: 0; color: var(--ink); text-align: left; padding: 0; cursor: pointer; font: inherit; }
+.nm-vi { flex: none; width: 40px; height: 40px; border-radius: 14px; background: #3b82f6; color: #fff; display: flex; align-items: center; justify-content: center; font: 700 16px 'Space Mono', monospace; }
+.nm-open { flex: none; display: inline-flex; align-items: center; justify-content: center; border-radius: 99px; padding: 11px 18px; background: var(--ink); color: var(--bg); font: 700 11px 'Space Mono', monospace; text-transform: uppercase; text-decoration: none; letter-spacing: .04em; }
+/* insights */
+.nm-st { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .nm-st .b-stat b { font-size: 18px; } .nm-st .b-stat small { display: block; line-height: 1.3; }
+.nm-chart { display: flex; align-items: flex-end; gap: 5px; height: 78px; margin-top: 12px; }
+.nm-bc { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; gap: 5px; }
+.nm-bar { width: 100%; border-radius: 6px; background: var(--line-strong); min-height: 3px; } .nm-bar.m { background: var(--warn); } .nm-bar.h { background: var(--bad); } .nm-bar.l { background: var(--ok); }
+.nm-bc small { font: 700 9px 'Space Mono', monospace; color: var(--mute); }
+.nm-tod { display: grid; gap: 8px; margin-top: 12px; } .nm-tb { display: flex; align-items: center; gap: 10px; font: 700 10.5px 'Space Mono', monospace; text-transform: uppercase; color: var(--mute); }
+.nm-tb span { width: 64px; flex: none; } .nm-tb u { flex: 1; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; text-decoration: none; } .nm-tb u i { display: block; height: 100%; background: var(--brand); } .nm-tb b { width: 20px; text-align: right; color: var(--ink); }
+.nm-lk { display: flex; gap: 8px; align-items: center; } .nm-lk .nm-in { flex: 1; min-width: 0; }
+.nm-fab { position: fixed; right: 18px; bottom: calc(98px + env(safe-area-inset-bottom, 0px)); width: 58px; height: 58px; border-radius: 50%; border: 0; background: var(--brand); color: var(--on-brand, #fff); font: 400 32px/1 'Manrope', system-ui, sans-serif; cursor: pointer; box-shadow: 0 12px 30px -8px rgba(0, 0, 0, .65); z-index: 20; display: flex; align-items: center; justify-content: center; }
+/* config list editor + shared */
+.nm-item { display: flex; gap: 8px; align-items: flex-start; border-top: 1px solid var(--line); padding-top: 10px; margin-top: 10px; } .nm-item:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+.nm-fields { flex: 1; min-width: 0; } .nm-side { display: flex; flex-direction: column; gap: 6px; padding-top: 6px; } .nm-tools { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.nm-x { min-width: 34px; height: 34px; border: 1px solid var(--line); background: var(--fill); color: var(--mute); border-radius: 99px; padding: 0 12px; font: 700 10.5px 'Space Mono', monospace; text-transform: uppercase; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
+.nm-x.on { background: var(--brand); color: var(--on-brand, #fff); border-color: var(--brand); } .nm-x:disabled { opacity: .35; }
+.nm-add { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line-strong); } .nm-add .seg { margin-top: 10px; width: 100%; }
+.nm-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.nm-chips.g5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; } .nm-chips.g5 .nm-chip { width: 100%; height: 44px; border-radius: 14px; }
+.nm-chips.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .nm-chips.g2 .nm-tg { width: 100%; text-align: center; white-space: normal; line-height: 1.3; padding: 11px 8px; border-radius: 16px; }
+.nm-chip { width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--line); background: var(--fill); color: var(--ink); font: 700 12px 'Space Mono', monospace; cursor: pointer; } .nm-chip.on { background: var(--brand); color: var(--on-brand, #fff); border-color: var(--brand); }
+/* sheet + toast + reader */
+#nm-sh { position: fixed; inset: 0; z-index: 10001; display: flex; align-items: flex-end; justify-content: center; }
+#nm-sh .scrim { position: absolute; inset: 0; background: rgba(0, 0, 0, .62); border: 0; }
+#nm-sh .panel { position: relative; width: 100%; max-width: 520px; max-height: 92vh; display: flex; flex-direction: column; background: var(--bg); color: var(--ink); border: 1px solid var(--line-strong); border-bottom: 0; border-radius: 28px 28px 0 0; }
+#nm-sh .ph { display: flex; align-items: center; justify-content: space-between; padding: 18px 20px 8px; } #nm-sh .ph b { font: 700 14px 'Space Mono', monospace; text-transform: uppercase; letter-spacing: .06em; }
+#nm-sh .pb { overflow-y: auto; padding: 0 20px 14px; -webkit-overflow-scrolling: touch; }
+#nm-sh .pf { display: flex; gap: 10px; padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--line); } #nm-sh .pf .seg { padding: 14px; }
+#nm-sh .ph b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; flex: 1; margin-right: 10px; text-transform: none; font: 700 16px 'Manrope', system-ui, sans-serif; letter-spacing: 0; }
+.nm-hr { display: flex; gap: 8px; flex: none; }
+.nm-vm { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 4px 0 6px; }
+.nm-vs { border: 1px solid var(--line-strong); border-radius: 99px; padding: 1px 10px; font: 700 10px/1.5 'Space Mono', monospace; text-transform: uppercase; color: var(--mute); }
+.nm-vb { margin-top: 6px; } .nm-vt { margin: 6px 0 0; font-size: 15.5px; line-height: 1.6; white-space: pre-wrap; user-select: text; -webkit-user-select: text; }
+.nm-menu { margin-top: 6px; } .nm-menu .nm-r { padding: 16px 0; }
+#nm-sh .err { color: var(--bad); font-size: 13px; margin: 12px 0 0; font-weight: 700; }
+#nm-sh .nm-dl { margin: 4px 0; font-size: 13px; line-height: 1.4; } #nm-sh .nm-dl b { font: 700 10px 'Space Mono', monospace; color: var(--mute); margin-right: 8px; text-transform: uppercase; }
+.nm-ins { border: 1px dashed var(--line-strong); border-radius: 18px; padding: 12px 14px; margin: 12px 0 4px; font-size: 13.5px; line-height: 1.55; } .nm-ins.nm-ok { border: 1px solid var(--ok); } .nm-ins.nm-bad { border: 1px solid var(--bad); }
+#nm-wz { position: fixed; inset: 0; z-index: 10000; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + 16px) 22px calc(env(safe-area-inset-bottom, 0px) + 22px); }
+#nm-wz .top { display: flex; justify-content: space-between; align-items: center; font: 700 11px 'Space Mono', monospace; text-transform: uppercase; color: var(--mute); letter-spacing: .08em; }
+#nm-wz .wz-b { flex: 1; overflow-y: auto; padding: 4px 0 14px; } #nm-wz .kick { font: 700 10.5px 'Space Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--brand-ink); margin: 14px 0 10px; }
+.wz-q { font: 700 23px/1.35 'Manrope', system-ui, sans-serif; text-transform: none; letter-spacing: 0; margin: 0 0 16px; } #nm-wz .err { color: var(--bad); font-weight: 700; font-size: 13px; margin-top: 12px; }
+#nm-wz .btns { display: flex; gap: 10px; } #nm-wz .btns .seg { padding: 15px; }
+/* modern Solve UI */
+@keyframes nmUp { from { transform: translateY(44px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes nmFade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes nmSlide { from { transform: translateX(26px); opacity: 0; } to { transform: none; opacity: 1; } }
+#nm-sh.nm-new .panel { animation: nmUp .34s cubic-bezier(.2, .8, .2, 1); } #nm-sh.nm-new .scrim { animation: nmFade .25s; } #nm-wz.nm-new { animation: nmFade .25s; } #nm-wz .wz-in { animation: nmSlide .3s cubic-bezier(.2, .8, .2, 1); }
+@media (prefers-reduced-motion: reduce) { #nm-sh *, #nm-wz, #nm-wz * { animation: none !important; transition: none !important; } }
+#nm-sh .scrim { backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+#nm-sh .panel::before { content: ""; display: block; width: 42px; height: 4px; border-radius: 4px; background: var(--line-strong); margin: 10px auto 0; flex: none; }
+.nm-qa { background: var(--fill); border: 1px solid var(--line); border-radius: 18px; padding: 12px 14px; margin-top: 10px; } .nm-qa .nm-l { margin-top: 0; } .nm-qa .nm-vt { margin-top: 6px; } .nm-qa .nm-vm { margin: 8px 0 0; }
+.nm-tag { font: 700 9px 'Space Mono', monospace; font-style: normal; text-transform: uppercase; letter-spacing: .06em; color: var(--brand-ink); border: 1px solid var(--brand); border-radius: 99px; padding: 1px 8px; margin-left: 6px; vertical-align: middle; white-space: nowrap; }
+.nm-tag.big { display: inline-block; margin: 0 0 14px; font-size: 11px; padding: 3px 12px; }
+.nm-rng { display: flex; align-items: center; gap: 14px; margin-top: 12px; } .nm-rng.big { flex-direction: column-reverse; align-items: stretch; gap: 14px; margin-top: 18px; }
+.nm-rng input[type=range] { flex: 1; -webkit-appearance: none; appearance: none; height: 8px; border-radius: 99px; background: var(--line-strong); outline: none; margin: 0; }
+.nm-rng input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border-radius: 50%; background: var(--brand); border: 4px solid var(--bg); box-shadow: 0 0 0 1px var(--brand); cursor: pointer; }
+.nm-rng input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border-radius: 50%; background: var(--brand); border: 4px solid var(--bg); cursor: pointer; }
+.nm-rv { min-width: 70px; text-align: right; font: 700 15px 'Space Mono', monospace; } .nm-rng.big .nm-rv { text-align: left; font-size: 40px; }
+.ps-hero { border-radius: 32px; padding: 20px; border: 1px solid var(--line-strong); margin-bottom: 14px; background: linear-gradient(135deg, rgba(255, 40, 60, .16), transparent 60%), var(--fill); background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 22%, transparent), transparent 60%), var(--fill); }
+.ps-hr { display: flex; align-items: center; gap: 18px; } .ps-big { font: 700 46px/1 'Space Mono', monospace; } .ps-cap { color: var(--mute); font-size: 12.5px; margin-top: 6px; }
+.ps-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 18px; }
+.ps-tile { background: var(--bg); border: 1px solid var(--line); border-radius: 18px; padding: 12px 6px; text-align: center; } .ps-tile b { display: block; font: 700 22px/1.1 'Space Mono', monospace; } .ps-tile small { display: block; margin-top: 5px; font: 700 9.5px 'Space Mono', monospace; color: var(--mute); text-transform: uppercase; letter-spacing: .05em; } .ps-tile.warn b { color: var(--bad); }
+.ps-card { display: block; width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 26px; padding: 18px 16px 16px 20px; margin-bottom: 12px; background: linear-gradient(160deg, var(--fill), transparent); color: var(--ink); cursor: pointer; position: relative; overflow: hidden; font: inherit; transition: transform .15s, border-color .15s; }
+.ps-card:active { transform: scale(.985); } .ps-card::before { content: ""; position: absolute; left: 0; top: 18px; bottom: 18px; width: 4px; border-radius: 0 4px 4px 0; background: var(--acc, var(--line-strong)); }
+.ps-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; } .ps-name { font: 700 17px/1.35 'Manrope', system-ui, sans-serif; }
+.ps-imp { flex: none; font: 700 12px 'Space Mono', monospace; border: 1px solid var(--acc); color: var(--acc); border-radius: 99px; padding: 3px 10px; }
+.ps-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .ps-ms { display: grid; gap: 8px; margin-top: 14px; }
+.ps-m { display: flex; align-items: center; gap: 10px; font: 700 10px 'Space Mono', monospace; text-transform: uppercase; color: var(--mute); } .ps-m span { width: 62px; flex: none; }
+.ps-m u { flex: 1; height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; text-decoration: none; } .ps-m u i { display: block; height: 100%; background: var(--acc, var(--brand)); border-radius: 99px; } .ps-m em { font-style: normal; width: 42px; text-align: right; color: var(--ink); }
+.ps-nx { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--line-strong); font-size: 13.5px; line-height: 1.45; } .ps-nx small { display: block; color: var(--mute); font: 700 9.5px 'Space Mono', monospace; text-transform: uppercase; margin-bottom: 4px; letter-spacing: .06em; }
+.ps-grp { border-left: 3px solid var(--acc, var(--line-strong)); } .ps-gh { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; } .ps-gh b { font-size: 15.5px; }
+.ps-tl, .ps-pts { position: relative; } .ps-st, .ps-pt { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; position: relative; }
+.ps-st::before, .ps-pt::before { content: ""; position: absolute; left: 14px; top: 44px; bottom: -8px; width: 2px; background: var(--line); } .ps-st:last-child::before, .ps-pt:last-child::before { display: none; }
+.ps-pt.idea .ps-n { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 1.5px dashed var(--line-strong); display: flex; align-items: center; justify-content: center; font: 700 11px 'Space Mono', monospace; color: var(--mute); }
+.ps-pt.idea .t { color: var(--mute); font-weight: 500; } .ps-nn { color: var(--mute); font-family: 'Space Mono', monospace; font-size: 12px; margin-right: 4px; } .ps-prog span { font: 700 10.5px 'Space Mono', monospace; text-transform: uppercase; color: var(--mute); }
+#nm-wz { background: radial-gradient(120% 55% at 50% 0%, rgba(255, 40, 60, .12), transparent 62%), var(--bg) !important; }
+#nm-wz .wz-sec { display: inline-block; font: 700 10.5px 'Space Mono', monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--brand-ink); border: 1px solid var(--brand); border-radius: 99px; padding: 4px 13px; margin: 16px 0 16px; }
+#nm-wz .wz-h { color: var(--mute); font-size: 14px; line-height: 1.5; margin: 0 0 14px; } #nm-wz .nm-ta { min-height: 150px; font-size: 17px; line-height: 1.5; padding: 14px 16px; } #nm-wz .nm-in { font-size: 18px; padding: 15px 16px; } #nm-wz .nm-tg { padding: 13px 16px; font-size: 12px; }
+#nm-toast { position: fixed; left: 50%; bottom: calc(100px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 20px); opacity: 0; pointer-events: none; z-index: 10002; display: flex; align-items: center; gap: 14px; background: var(--ink); color: var(--bg); border-radius: 99px; padding: 12px 18px; font: 700 12px 'Space Mono', monospace; text-transform: uppercase; transition: opacity .2s, transform .2s; }
+#nm-toast.show { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; } #nm-toast button { background: transparent; border: 0; color: var(--brand); font: inherit; text-decoration: underline; cursor: pointer; padding: 0; }
+#nm-rd { position: fixed; inset: 0; z-index: 10000; background: var(--bg); color: var(--ink); display: flex; flex-direction: column; padding: calc(env(safe-area-inset-top, 0px) + 16px) 22px calc(env(safe-area-inset-bottom, 0px) + 22px); }
+#nm-rd .top { display: flex; justify-content: space-between; align-items: center; font: 700 11px 'Space Mono', monospace; text-transform: uppercase; color: var(--mute); letter-spacing: .08em; }
+.nm-prog { display: flex; gap: 4px; margin: 14px 0; } .nm-prog i { flex: 1; height: 3px; border-radius: 2px; background: var(--line-strong); } .nm-prog i.on { background: var(--brand); }
+#nm-rd .txt { flex: 1; display: flex; align-items: center; justify-content: center; text-align: center; font: 600 clamp(20px, 5.6vw, 26px)/1.5 'Manrope', system-ui, sans-serif; overflow-y: auto; padding: 12px 0; user-select: text; }
+#nm-rd .kick { font: 700 10.5px 'Space Mono', monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--brand-ink); margin-bottom: 14px; } #nm-rd .sub2 { margin-top: 18px; font: 700 15px/1.45 'Manrope', system-ui, sans-serif; color: var(--bad); }
+#nm-rd .btns { display: flex; gap: 10px; } #nm-rd .btns .seg { padding: 15px; }
 </style>
 </head>
 <body>
@@ -2288,8 +2434,8 @@ html:root[data-style] .nk-hero .nk-clock > div { background: none !important; bo
   <button data-tab="plan" class="on" data-tip="Today" aria-label="Today"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></svg><span class="lbl">Today</span></button>
   <button data-tab="dash" data-tip="Dashboard" aria-label="Dashboard"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg><span class="lbl">Dashboard</span></button>
   <button data-tab="review" data-tip="Review" aria-label="Review"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span class="lbl">Review</span></button>
-  <div class="grp">Personal</div>
-  <button data-tab="set" data-tip="Config" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span class="lbl">Config</span></button>
+  <div class="grp">More</div>
+  <button data-tab="more" data-tip="More" aria-label="More"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="18" cy="12" r="2.2" fill="currentColor"/></svg><span class="lbl">More</span></button>
   <div class="foot"><small>Your daily rhythm</small><b>Small wins, every day.</b></div>
 </aside>
 <div class="tip" id="tip" role="tooltip"></div>
@@ -2299,7 +2445,7 @@ html:root[data-style] .nk-hero .nk-clock > div { background: none !important; bo
   <button data-tab="plan" class="on" aria-label="Today"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/></svg><span>Today</span></button>
   <button data-tab="dash" aria-label="Dashboard"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg><span>Dash</span></button>
   <button data-tab="review" aria-label="Review"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>Review</span></button>
-  <button data-tab="set" aria-label="Settings"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Config</span></button>
+  <button data-tab="more" aria-label="More"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="12" r="2.2" fill="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/><circle cx="18" cy="12" r="2.2" fill="currentColor"/></svg><span>More</span></button>
 </nav>
 
 <script>
@@ -2313,6 +2459,7 @@ let GOAL = 50, MAX = 20;
 const _tfc = new Map(), _tpc = new Map();   // per-date caches (cleared whenever tasks/config are rebuilt)
 const MN = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const DN = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
 const KEY = "nuclear-system-v2";
 
 const pad = n => String(n).padStart(2, "0");
@@ -2644,22 +2791,25 @@ const lookPal = () => {
   const c = S.cfg;
   return c.pal && (c.pal === "custom" || PL.some(p => p.id === c.pal)) ? c.pal : (c.ac && c.ac.toLowerCase() !== "#eb0028" ? "custom" : "nuclear");
 };
+const PAC = { Orange: "#ff5416", Pink: "#ff4f9a", Blue: "#4f86ff", Green: "#2fd67b", Purple: "#9b6bff", Red: "#ff3b4e", Teal: "#12c2b5", Gold: "#e8a100" };
+const PLAN_SW = c => `<div class="pl-sw">${Object.entries(PAC).map(([n, h]) => `<button data-act="pac:${n}" class="${(c.pac || "Orange") === n ? "on" : ""}" aria-pressed="${(c.pac || "Orange") === n}"><i style="background:${h}"></i>${n}</button>`).join("")}</div><p class="note ap-desc">Planner mode uses its own near-black / warm-white surfaces. Pick the accent colour here.</p>`;
 const HFX = [["glass", "Glass"], ["aurora", "Aurora"], ["spotlight", "Spotlight"], ["grid", "Grid"], ["bold", "Bold"], ["minimal", "Minimal"], ["prism", "Prism"], ["mesh", "Mesh"], ["halftone", "Halftone"], ["stripes", "Stripes"], ["horizon", "Horizon"], ["radar", "Radar"], ["neon", "Neon"], ["frost", "Frost"], ["obsidian", "Obsidian"], ["titanium", "Titanium"], ["holo", "Holo Foil"], ["carbon", "Carbon"], ["royal", "Royal Gold"], ["silk", "Silk"]];
 function applyLook() {
   const r = document.documentElement, c = S.cfg, st = r.style;
   const pref = ["auto", "dark", "light"].includes(c.theme) ? c.theme : "dark";
   const sysDark = !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches);
   const dark = pref === "auto" ? sysDark : pref === "dark";
-  const sty = ["nothing", "modern", "blend"].includes(c.style) ? c.style : "nothing";
-  const nothing = sty === "nothing", modern = !nothing;
+  const sty0 = c.style === "blend" ? "modern" : c.style, sty = ["nothing", "modern", "planner"].includes(sty0) ? sty0 : "nothing";
+  const nothing = sty === "nothing", modern = !nothing, planner = sty === "planner";
   r.setAttribute("data-theme", dark ? "dark" : "light");
   r.setAttribute("data-style", modern ? "modern" : "nothing");
   if (sty === "blend") r.setAttribute("data-blend", "1"); else r.removeAttribute("data-blend");
+  if (planner) r.setAttribute("data-planner", "1"); else r.removeAttribute("data-planner");
   r.setAttribute("data-hfx", HFX.some(q => q[0] === c.hfx) ? c.hfx : "glass");
   if (c.classic) r.setAttribute("data-classic", ""); else r.removeAttribute("data-classic");
-  if (c.amoled && dark && modern) r.setAttribute("data-amoled", ""); else r.removeAttribute("data-amoled");
+  if (c.amoled && dark && modern && !planner) r.setAttribute("data-amoled", ""); else r.removeAttribute("data-amoled");
 
-  const pal = nothing ? "nuclear" : lookPal(), P = PL.find(q => q.id === pal);
+  const pal = (nothing || planner) ? "nuclear" : lookPal(), P = PL.find(q => q.id === pal);
   if (pal === "custom") c.ac = /^#[0-9a-f]{6}$/i.test(c.ac || "") ? c.ac : "#14b8a6";
   const cc = c.pal;           // cpalBuild reads cfg.pal/cfg.ac, so make sure they agree for the migrated case
   if (pal === "custom" && cc !== "custom" && !nothing) { c.pal = "custom"; }
@@ -2669,13 +2819,14 @@ function applyLook() {
   else r.removeAttribute("data-pal");
 
   let hex = dark ? "#eb0028" : "#d71921";
-  if (!nothing) hex = pal === "custom" ? c.ac : (P ? (dark ? P.d.ac : P.l.ac) : hex);
+  if (planner) hex = PAC[c.pac] || PAC.Orange;
+  else if (!nothing) hex = pal === "custom" ? c.ac : (P ? (dark ? P.d.ac : P.l.ac) : hex);
   let rgb = hexRgb(hex), L = lum(rgb);
   if (dark && L < 0.02) rgb = hexRgb("#f5f5f5");
   if (!dark && L > 0.6) rgb = hexRgb("#16171c");
   L = lum(rgb);
   let rgb2 = rgb;
-  if (modern) {
+  if (modern && !planner) {
     if (P && pal !== "custom" && pal !== "nuclear") rgb2 = hexRgb(dark ? P.d.ac2 : P.l.ac2);
     else {
       const [h, s2, l2] = rgb2hsl(rgb);
@@ -2697,7 +2848,7 @@ function applyLook() {
   // companion hues: close neighbours of the accent (analogous scheme) so the page stays harmonious, not rainbow
   const neutralAc = s3 < 0.12, bsat = neutralAc ? 0.1 : Math.max(0.55, Math.min(0.85, s3)), blt = dark ? 0.64 : 0.46;
   [[30, "--c1"], [-30, "--c2"], [52, "--c3"], [-52, "--c4"]].forEach(([dh, k]) => {
-    const cc = hsl2rgb(h + dh, bsat, blt);
+    const cc = planner ? rgb : hsl2rgb(h + dh, bsat, blt);
     st.setProperty(k, toHex(cc));
     st.setProperty(k + "-glow", `rgba(${cc.join(",")},.36)`);
   });
@@ -2799,11 +2950,11 @@ function ccCard(pal) {
   ${saved}</div>`;
 }
 function appearBody() {
-  const c = S.cfg, st = ["nothing", "modern", "blend"].includes(c.style) ? c.style : "nothing";
+  const c = S.cfg, st0 = c.style === "blend" ? "modern" : c.style, st = ["nothing", "modern", "planner"].includes(st0) ? st0 : "nothing";
   const nt = st === "nothing", pref = ["auto", "dark", "light"].includes(c.theme) ? c.theme : "dark", pal = lookPal();
   const desc = {
     modern: "Glass cards and gradient accents.",
-    blend: "Modern glass UI plus Nothing OS details: dot-matrix numbers, red LED dot, dotted rings and a clock widget.",
+    planner: "Not Another Planner look: Anton headlines, mono labels, accent-glow cards, a full-width bottom bar and a single accent colour (8 to pick from).",
     nothing: "Nothing OS, refined: dot-matrix type, hairline surfaces and a single red LED accent."
   }[st];
   const open = S.lookSub;
@@ -2818,17 +2969,17 @@ function appearBody() {
         <button class="lv-o ${cls ? "sel" : ""}" data-act="look:classic" aria-pressed="${cls}"><i class="lv-pv" data-v="classic"><u class="hf-tx"><em>Nuclear System Protocol</em><b>Customization</b></u></i><span>Classic · original look${cls ? " ✓" : ""}</span></button>
       </div>
       <p class="note ap-desc">Classic brings back the original look everywhere: gradient nav pill, glow orb and dot texture on cards, solid icon badges and the Customization header in Config.</p>`)}
-    ${sec("sty", "Interface style", { modern: "Modern", blend: "Blend", nothing: "Nothing" }[st], `
-      <div class="segs">${[["modern", "Modern"], ["blend", "Blend"], ["nothing", "Nothing"]].map(([v, l]) => `<button class="seg ${st === v ? "on" : ""}" data-sty="${v}">${l}</button>`).join("")}</div>
+    ${sec("sty", "Interface style", { modern: "Modern", planner: "Planner", nothing: "Nothing" }[st], `
+      <div class="segs">${[["modern", "Modern"], ["planner", "Planner"], ["nothing", "Nothing"]].map(([v, l]) => `<button class="seg ${st === v ? "on" : ""}" data-sty="${v}">${l}</button>`).join("")}</div>
       <p class="note ap-desc">${desc}</p>`)}
     ${sec("mode", "Mode", { auto: "Auto", dark: "Dark", light: "Light" }[pref], `
       <div class="segs">${[["auto", "Auto"], ["dark", "Dark"], ["light", "Light"]].map(([v, l]) => `<button class="seg ${pref === v ? "on" : ""}" data-act="theme:${v}">${l}</button>`).join("")}</div>
-      ${nt ? "" : `<div class="setrow"><div><b>AMOLED black</b><small>True black background for OLED screens. Applies in dark mode.</small></div><button class="tg ${c.amoled ? "on" : ""}" data-act="amoled" role="switch" aria-checked="${!!c.amoled}" aria-label="AMOLED black"></button></div>`}`)}
+      ${nt || st === "planner" ? "" : `<div class="setrow"><div><b>AMOLED black</b><small>True black background for OLED screens. Applies in dark mode.</small></div><button class="tg ${c.amoled ? "on" : ""}" data-act="amoled" role="switch" aria-checked="${!!c.amoled}" aria-label="AMOLED black"></button></div>`}`)}
     ${sec("hero", "Hero card effect", (HFX.find(q => q[0] === hf) || [0, "Glass"])[1], `
       <div class="hf-pg">${HFX.map(([v, l]) => `<button class="hf-o ${hf === v ? "sel" : ""}" data-act="hfx:${v}" aria-pressed="${hf === v}"><i class="hf-pv" data-v="${v}"></i><span>${l}</span></button>`).join("")}</div>
-      ${nt ? `<p class="note ap-desc">Hero effects show in Modern and Blend styles.</p>` : ""}
+      ${nt ? `<p class="note ap-desc">Hero effects show in Modern and Planner styles.</p>` : ""}
       ${cls ? `<p class="note ap-desc">Hero effects belong to the New look. Switch App look to New to use them.</p>` : ""}`)}
-    ${sec("col", "Colour theme", nt ? "Fixed" : palName, nt ? `<p class="note">The Nothing style uses its own black, white and red colours. Switch to Modern or Blend to pick a colour theme.</p>` : `
+    ${st === "planner" ? sec("col", "Accent colour", c.pac || "Orange", PLAN_SW(c)) : sec("col", "Colour theme", nt ? "Fixed" : palName, nt ? `<p class="note">The Nothing style uses its own black, white and red colours. Switch to Modern or Blend to pick a colour theme.</p>` : `
       <div class="ap-pg">${PL.map(p => `<button class="ap-sw ${pal === p.id ? "sel" : ""}" data-act="pal:${p.id}" style="background:${p.d.card};border-color:${pal === p.id ? p.d.ac2 : "transparent"}"><i style="background:linear-gradient(180deg,${p.g[0]},${p.g[1]} 52%,${p.g[2]})"></i><span>${p.n}</span></button>`).join("")}</div>
       ${ccCard(pal)}`)}
   </div>`;
@@ -3138,14 +3289,19 @@ function smoothRing(p, sz) {
 }
 
 function ring(p, sz) {
-  return (S.cfg.style || "nothing") === "modern" ? smoothRing(p, sz) : dotRing(p, sz);
+  return ["modern", "planner"].includes(S.cfg.style || "nothing") ? smoothRing(p, sz) : dotRing(p, sz);
 }
 
 function nbar() {
   const d = new Date();
-  const bar = `<div class="nbar"><span class="led"></span><b>NUCLEAR SYSTEM</b><em>${DN[d.getDay()].toUpperCase()} ${d.getDate()} ${MN[d.getMonth()].slice(0, 3).toUpperCase()} ${d.getFullYear()}</em></div>`;
-  if (S.cfg.style !== "blend") return bar;
-  return bar + `<div class="clk"><b id="clkb">${pad(d.getHours())}:${pad(d.getMinutes())}</b><small><i></i>LOCAL TIME</small></div>`;
+  let plTh = "";
+  if (S.cfg.style === "planner") {
+    const dk = document.documentElement.getAttribute("data-theme") !== "light", pc = S.cfg.pac || "Orange";
+    plTh = `<button class="pl-theme" title="Theme" data-act="pltp" aria-label="Theme" aria-expanded="${!!S.plTp}"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r=".5"/><circle cx="17.5" cy="10.5" r=".5"/><circle cx="8.5" cy="7.5" r=".5"/><circle cx="6.5" cy="12.5" r=".5"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.4-.4-.8-.1-1.3.3-.5.8-.6 1.3-.6H17a5 5 0 0 0 5-5C22 6 17.5 2 12 2z"/></svg></button>` +
+      (S.plTp ? `<div class="pl-tp"><div class="m"><button data-act="theme:dark" class="${dk ? "on" : ""}">Dark</button><button data-act="theme:light" class="${dk ? "" : "on"}">Light</button></div><div class="c">${Object.entries(PAC).map(([n, h]) => `<button data-act="pac:${n}" class="${pc === n ? "on" : ""}"><i style="background:${h}"></i>${n}</button>`).join("")}</div></div>` : "");
+  }
+  const bar = `<div class="nbar"><span class="led"></span><b>NUCLEAR SYSTEM</b><em>${DN[d.getDay()].toUpperCase()} ${d.getDate()} ${MN[d.getMonth()].slice(0, 3).toUpperCase()} ${d.getFullYear()}</em>${plTh}</div>`;
+  return bar;
 }
 
 function plan() {
@@ -3157,13 +3313,18 @@ function plan() {
   const w = agg(wk, true), streak = calcStreak(), currentCats = cats();
   const isRevision = dow === 0;
   let h = `
-  <div class="hero">
+  ${S.cfg.style === "planner" ? `<div class="hero pl-hero">
+    <div class="pl-top"><div><div class="pl-dow">${WD[dt.getDay()]}</div><div class="pl-date">${MN[dt.getMonth()].slice(0, 3).toUpperCase()} <b>${dt.getDate()}</b></div></div>${ring(isRevision ? w.p : pct, 93)}</div>
+    <div class="pl-greet"><button class="pl-gh" data-act="plname">${plGreet()}</button><p>${isRevision ? "Sunday · weekly revision day" : `${point}/20 points ${k === TD() ? "today" : "that day"}`}${streak > 0 ? ` · ${streak} day streak` : ""}</p></div>
+    <div class="pl-foot"><span>${isRevision ? "Revision day" : `Week ${n1(w.s)}/${w.d} pts`}</span><span>${MN[dt.getMonth()]} ${dt.getFullYear()}</span></div>
+    <div class="pl-bar"><i style="width:${Math.max(0, Math.min(100, Math.round(isRevision ? (w.p || 0) : pct)))}%"></i></div>
+  </div>` : `  <div class="hero">
     <div><div class="hi">${DN[dow]}, ${dt.getDate()} ${MN[dt.getMonth()]} ${dt.getFullYear()}</div>
       <div class="big">${isRevision ? "REV" : point}<small>${isRevision ? "ISION" : "/20"}</small></div>
       <div class="hs">${isRevision ? "Sunday · Weekly Revision Day" : `Daily points · week ${n1(w.s)}/${w.d} pts (${Math.round(w.p || 0)}%)`}</div>
       ${streak > 0 ? `<span class="chip">${ic("flame",13)} ${streak} DAY STREAK</span>` : ""}
     </div>${ring(isRevision ? w.p : pct, 96)}
-  </div>
+  </div>`}
   <div class="dcard">
     <div class="chd"><span class="cic">${ic("target",20)}</span><div><b>NUCLEAR SYSTEM</b><small>20 points per working day · up to 120 points Mon–Sat</small></div></div>
     <ul style="margin:8px 0 0;padding-left:20px;color:var(--mute);font-size:12px;line-height:1.8">
@@ -3211,7 +3372,7 @@ function plan() {
 
 function monthBars(monthData) {
   const y = p => 150 - (p || 0) * 1.2;
-  const isModern = S.cfg.style === "modern";
+  const isModern = S.cfg.style === "modern" || S.cfg.style === "planner";
   let g = `<defs><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--brand)"/><stop offset="1" style="stop-color:var(--brand2)"/></linearGradient></defs>
            <line x1="12" x2="330" y1="${y(GOAL)}" y2="${y(GOAL)}" stroke="var(--ok)" stroke-dasharray="4 3"/>`;
   monthData.forEach((mObj, i) => {
@@ -3226,7 +3387,7 @@ function monthBars(monthData) {
 
 function weekChart(ws) {
   if (!ws.length) return `<p class="note">No data yet.</p>`;
-  const step = 26, W = Math.max(310, ws.length * step + 44), modern = S.cfg.style === "modern";
+  const step = 26, W = Math.max(310, ws.length * step + 44), modern = S.cfg.style === "modern" || S.cfg.style === "planner";
   const gy = 140 - GOAL * 1.2;
   let b = `<line x1="26" x2="${W}" y1="${gy}" y2="${gy}" stroke="var(--ok)" stroke-dasharray="4 3"/>
            <text x="0" y="${gy + 3}" fill="var(--mute)" font-size="9">${GOAL}</text>
@@ -3744,6 +3905,7 @@ function settings() {
   </div>
 
   ${cl ? "" : `<div class="cfg-grp">Content</div>`}
+  ${nmCfg()}
   <div class="dcard acc ${S.tasksOpen ? "open" : ""}" id="cfg-tasks">
     <button class="acc-hd" data-act="tgl:tasks" aria-expanded="${!!S.tasksOpen}" aria-controls="tasks-body">
       <span class="cic">${ic("edit", 20)}</span>
@@ -3982,9 +4144,10 @@ function doRestore(v) {
       nc.cats = cfgIn.cats.map(c => { if (!isObj(c) || typeof c.n !== "string") throw new Error("cat"); const r = { n:c.n.slice(0,100), ic:ICONS[c.ic] ? c.ic : "star" }; if (c.pts != null && Number.isFinite(Number(c.pts))) r.pts = Math.max(0, Math.min(20, Number(c.pts))); return r; });
     }
     nc.catPts = !!nc.catPts;
-    nc.nuke = nkClean(cfgIn.nuke);
+    nc.nuke = nkClean(cfgIn.nuke) || nkDefault();
     nc.theme = ["auto", "dark", "light"].includes(nc.theme) ? nc.theme : "dark";
-    nc.style = ["modern", "blend", "nothing"].includes(nc.style) ? nc.style : "nothing";
+    if (nc.style === "blend") nc.style = "modern"; nc.style = ["modern", "planner", "nothing"].includes(nc.style) ? nc.style : "nothing";
+    nc.pac = PAC[nc.pac] ? nc.pac : "Orange";
     nc.pal = typeof nc.pal === "string" && (nc.pal === "custom" || PL.some(q => q.id === nc.pal)) ? nc.pal : "";
     nc.amoled = !!nc.amoled;
     nc.hfx = HFX.some(q => q[0] === nc.hfx) ? nc.hfx : "glass";
@@ -4037,6 +4200,8 @@ function setFrac(id, f) {
   save(); render();
 }
 function act(a) {
+  if (a === "plname") { const v = prompt("Tumhara naam kya hai?", S.cfg.name || "Sagar"); if (v && v.trim()) { S.cfg.name = v.trim().slice(0, 30); save(); render(); } return; }
+  if (a === "pltp") { S.plTp = !S.plTp; return render(); }
   if (a === "cmno") { S.cm = null; return render(); }
   if (a === "cmyes") { const y = S.cm && S.cm.yes; S.cm = null; render(); if (y) act(y); return; }
   if (a.startsWith("nk")) return nkAct(a);
@@ -4128,6 +4293,7 @@ function act(a) {
     if (PL.some(q => q.id === id)) { S.cfg.pal = id; save(); applyLook(); return render(); }
     return;
   }
+  if (a.startsWith("pac:")) { const n = a.slice(4); if (PAC[n]) { S.cfg.pac = n; save(); applyLook(); return render(); } return; }
   if (a === "ccopen") { S.ccOpen = !S.ccOpen; return render(); }
   if (a === "look:classic" || a === "look:new") { S.cfg.classic = a === "look:classic"; save(); applyLook(); return render(); }
   if (a.startsWith("hfx:")) { const v = a.slice(4); if (HFX.some(q => q[0] === v)) { S.cfg.hfx = v; save(); applyLook(); return render(); } return; }
@@ -4181,6 +4347,8 @@ function act(a) {
     if (a === "jump:look" && !S.lookOpen) { S.lookOpen = true; render(); }
     if (a === "jump:data" && !S.dataOpen) { S.dataOpen = true; render(); }
     if (a === "jump:prefs" && !S.prefsOpen) { S.prefsOpen = true; render(); }
+    if (a === "jump:newme") { S.tab = "more"; S.moreTab = "newme"; S.nmv = "read"; S.modal = null; S.cm = null; window.scrollTo(0, 0); return render(); }
+    if (a === "jump:solve") { S.tab = "more"; S.moreTab = "solve"; S.nsv = "guide"; S.modal = null; S.cm = null; window.scrollTo(0, 0); return render(); }
     const el = document.getElementById("cfg-" + a.slice(5));
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
     return;
@@ -4364,7 +4532,7 @@ let LASTVIEW = "";
    Every time the screen "step" changes (tab, month view, expanded task, opened Config section...)
    we remember the step we left, including scroll position. Back restores exactly that step. */
 const NAV = { stack: [], prev: null, sy: 0, restoring: false };
-const NAV_EXTRA = ["pd", "y", "nkd"];                       // restored, but never create a step on their own
+const NAV_EXTRA = ["pd", "y", "nkd", "moreTab", "nmv", "nsv"];                       // restored, but never create a step on their own
 const navKeys = () => Object.keys(S).filter(k => /(Open|Sub)$/.test(k));
 function navSig(o) {
   const ks = new Set(navKeys().concat(Object.keys(o).filter(k => /(Open|Sub)$/.test(k))));
@@ -4480,6 +4648,30 @@ function nkEnsure(k) {
   if (changed) save();
   return changed;
 }
+
+/* ---- Planner-mode home hero (big date, ring, greeting, bar) ---- */
+const plGreet = () => { const h = new Date().getHours(); return (h < 5 ? "Good night" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + ", " + esc((S.cfg.name || "Sagar")) + "."; };
+function plNukeHero(n, L) {
+  const dl = new Date(n.dl + "T00:00:00");
+  const pc = Math.round(L.pct);
+  return `<div class="dcard nk-hero pl-hero pl-dl ${L.over ? "over" : ""}">
+    <div class="dl-top"><span class="dl-eye"><i class="dl-pip"></i>DEADLINE</span><span class="dl-date">${WD[dl.getDay()].slice(0, 3).toUpperCase()} · ${nkFmt(n.dl).toUpperCase()}</span><span class="dl-tag">${L.over ? "OVERDUE" : "ACTIVE"}</span></div>
+    <div class="dl-mid">
+      <div class="dl-lb">${L.over ? "SINCE DEADLINE" : "TIME REMAINING"}</div>
+      <div class="dl-clock" role="timer" aria-label="Deadline countdown">
+        <div class="dl-u dl-d"><b id="nk-days">${L.over ? "-" : ""}${L.d}</b><small>DAYS</small></div><i>:</i>
+        <div class="dl-u"><b id="nk-h">${pad(L.h)}</b><small>HRS</small></div><i>:</i>
+        <div class="dl-u"><b id="nk-m">${pad(L.m)}</b><small>MIN</small></div><i>:</i>
+        <div class="dl-u dl-s"><b id="nk-s">${pad(L.s)}</b><small>SEC</small></div>
+      </div>
+      <span id="nk-dunit" hidden>${L.over ? "days over" : L.d === 1 ? "day left" : "days left"}</span>
+    </div>
+    <div class="dl-bot">
+      <div class="dl-fuse"><i id="nk-bf" style="width:${Math.max(2, pc)}%"></i></div>
+      <div class="dl-foot"><span>${nkFmt(n.st).toUpperCase()}</span><span id="nk-pct">${pc}% TIME USED</span><span>${nkFmt(n.dl).toUpperCase()}</span></div>
+    </div>
+  </div>`;
+}
 function nkLeft() {
   const n = nk(), now = Date.now();
   const end = new Date(n.dl + "T23:59:59").getTime(), st = new Date(n.st + "T00:00:00").getTime();
@@ -4512,7 +4704,7 @@ function nuke() {
   const tasks = n.tasks.filter(t => t.d === k).sort((a, b) => (a.from || "99:99").localeCompare(b.from || "99:99"));
   const done = tasks.filter(t => t.st === "dn").length, alarms = tasks.filter(t => t.al).length;
   const planned = n.tm.length > 0 || n.tasks.some(t => t.d === tmr);
-  const dlDt = new Date(n.dl + "T00:00:00"), WD = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  const dlDt = new Date(n.dl + "T00:00:00");
 
   const ST_SHORT = { ns: "To do", ip: "In progress", dn: "Done", un: "Not done" };
   const taskCard = t => {
@@ -4555,14 +4747,14 @@ function nuke() {
       </div>` : ""}
     </div>`;
   };
-  const qa = (key, q) => `<div class="dcard">
+  const qa = (key, q) => `<div class="dcard nk-qa">
     <h2 class="nk-q">${q}</h2>
     <div class="cat" style="margin:10px 0 0">Answer</div>
     <textarea class="mn ${(n.ans[key] || "").trim() ? "" : "nk-empty"}" rows="2" data-nka="${key}" placeholder="Answer khali nahi chhod sakte. Alarm lagao.">${esc(n.ans[key] || "")}</textarea>
   </div>`;
 
   return `
-  <div class="dcard nk-hero ${L.over ? "over" : ""}">
+  ${S.cfg.style === "planner" ? plNukeHero(n, L) : `<div class="dcard nk-hero ${L.over ? "over" : ""}">
     <div class="nk-eye"><span class="nk-pip"></span>DEADLINE<span class="nk-dd">${WD[dlDt.getDay()].slice(0, 3).toUpperCase()} · ${nkFmt(n.dl).toUpperCase()}</span><span class="nk-tag ${L.over ? "bad" : ""}">${L.over ? "OVERDUE" : "ACTIVE"}</span></div>
 
     <div class="nk-main">
@@ -4581,7 +4773,7 @@ function nuke() {
 
     <div class="nk-bar"><i id="nk-bf" style="width:${Math.max(2, Math.round(L.pct))}%"></i></div>
     <div class="nk-note"><span>${nkFmt(n.st).toUpperCase()}</span><span id="nk-pct">${Math.round(L.pct)}% TIME USED</span><span>${nkFmt(n.dl).toUpperCase()}</span></div>
-  </div>
+  </div>`}
 
   <div class="dcard nk-mis">
     <div class="nk-goalbox">
@@ -4603,7 +4795,7 @@ function nuke() {
   ${listAcc("w", "WHAT WORKS (DO MORE)", "jo kaam kar raha hai", "up", n.works, "Kya kaam kar raha hai?")}
   ${listAcc("f", "WHAT DOESN'T WORK (CHANGE IT)", "jo badalna hai", "swap", n.fails, "Kya kaam nahi kar raha?")}
 
-  <div class="dcard">
+  <div class="dcard nk-tasks">
     <div class="chd"><span class="cic">${ic("cal", 20)}</span><div><b>${k === today ? "TASKS TODAY" : "TASKS · " + nkFmt(k).toUpperCase()}</b><small>${done}/${tasks.length} done · ${alarms} alarm${alarms === 1 ? "" : "s"} set</small></div><span class="nk-tag" style="margin-left:auto">${pctDone}%</span></div>
     <div class="tk-prog"><i style="width:${pctDone}%"></i></div>
     <div class="dnav">
@@ -4621,7 +4813,7 @@ function nuke() {
   ${qa("when", "When are you going to do this next?")}
   ${qa("what", "What are you going to do next?")}
 
-  <div class="dcard">
+  <div class="dcard nk-tm">
     <div class="chd"><span class="cic">${ic("up", 20)}</span><div><b>TOMORROW</b><small>${nkFmt(tmr)} · ${n.tm.length} task${n.tm.length === 1 ? "" : "s"}</small></div></div>
     <div style="margin-top:10px">
       ${n.tm.map(i => `<div class="trow"><input class="inp" data-nkm="${i.id}" value="${esc(i.t)}" aria-label="Tomorrow task"><button class="x" data-act="nkdel:m:${i.id}" aria-label="Delete">${ic("x", 16)}</button></div>`).join("")}
@@ -4630,7 +4822,7 @@ function nuke() {
     ${n.tm.length ? `<div class="segs" style="margin-top:10px"><button class="seg on" data-act="nkpush">Move to tasks · ${nkFmt(tmr)}</button></div>` : ""}
   </div>
 
-  <div class="dcard">
+  <div class="dcard nk-ins">
     <div class="chd"><span class="cic">${ic("bolt", 20)}</span><div><b>INSTRUCTIONS</b><small>Wheel of success</small></div></div>
     <ul class="nk-ul">
       <li>Put an <span class="nk-hl">alarm clock</span> on the answer. This creates a circle that you cannot quit.</li>
@@ -4645,7 +4837,7 @@ function nkAct(a) {
   clickAudio(); haptic(10);
   const n = nk(), p = a.split(":"), cmd = p[0];
   const listOf = c => c === "w" ? n.works : c === "f" ? n.fails : c === "m" ? n.tm : c === "t" ? n.tasks : c === "r" ? n.rec : null;
-  if (cmd === "nkcfg") { S.tab = "set"; S.nukeOpen = true; S.open = null; window.scrollTo(0, 0); return render(); }
+  if (cmd === "nkcfg") { S.tab = "more"; S.moreTab = "set"; S.nukeOpen = true; S.open = null; window.scrollTo(0, 0); return render(); }
   if (cmd === "nktgl") { const key = "nk" + p[1]; S[key] = S[key] === false; return render(); }
   if (cmd === "nkd") { S.nkd = p[1] === "today" ? TD() : addDays(S.nkd || TD(), +p[1] || 0); return render(); }
   if (cmd === "nkadd") {
@@ -4665,7 +4857,7 @@ function nkAct(a) {
     S.cm = { title: p[1] === "r" ? "Delete this routine?" : p[1] === "t" ? "Delete this task?" : "Delete this point?", msg: "\u201C" + (label || (isT ? "Task" : "Point")) + "\u201D will be removed" + (p[1] === "r" ? " from your daily routine. Tasks already created stay." : ". This can\u2019t be undone."), yes: "nkdelgo:" + p[1] + ":" + p[2] };
     return render();
   }
-  if (cmd === "nkdel" || cmd === "nkdelgo") {
+  if (cmd === "nkdelgo") {
     const L = listOf(p[1]), i = L ? L.findIndex(x => x.id === p[2]) : -1;
     if (i >= 0) { L.splice(i, 1); save(); }
     return render();
@@ -4724,12 +4916,17 @@ function nkChange(t) {
   if (d.nkst != null) { if (nkDateOk(t.value)) { n.st = t.value; save(); } render(); return true; }
   if (d.nkdate != null) { if (nkDateOk(t.value)) S.nkd = t.value; render(); return true; }
   if (d.nkl != null) {
-    const [c, id] = d.nkl.split(":"), it = (c === "w" ? n.works : n.fails).find(x => x.id === id);
-    if (it) { it.t = t.value.trim().slice(0, 300); save(); }
+    const parts = String(d.nkl).split(":");
+    if (parts.length >= 2) {
+      const c = parts[0], id = parts.slice(1).join(":");
+      const list = c === "w" ? n.works : c === "f" ? n.fails : null;
+      const it = list && list.find(x => x.id === id);
+      if (it) { it.t = t.value.trim().slice(0, 300); save(); }
+    }
     return true;
   }
   if (d.nkr != null) {
-    const i0 = d.nkr.indexOf(":"), f0 = d.nkr.slice(0, i0), rr = n.rec.find(x => x.id === d.nkr.slice(i0 + 1));
+    const i0 = String(d.nkr).indexOf(":"), f0 = i0 >= 0 ? d.nkr.slice(0, i0) : "", rr = n.rec.find(x => x.id === (i0 >= 0 ? d.nkr.slice(i0 + 1) : d.nkr));
     if (rr) {
       if (f0 === "n") rr.n = t.value.trim().slice(0, 300);
       else if (f0 === "from" || f0 === "to") rr[f0] = nkTimeOk(t.value) ? t.value : "";
@@ -4742,19 +4939,785 @@ function nkChange(t) {
     if (it) { it.t = t.value.trim().slice(0, 300); save(); }
     return true;
   }
-  const i = d.nkt.indexOf(":"), f = d.nkt.slice(0, i), id = d.nkt.slice(i + 1), it = n.tasks.find(x => x.id === id);
-  if (!it) return true;
-  if (f === "n") { it.n = t.value.trim().slice(0, 300); save(); return true; }
-  if (f === "d") { if (nkDateOk(t.value)) it.d = t.value; }
-  else if (f === "from" || f === "to") it[f] = nkTimeOk(t.value) ? t.value : "";
-  else if (f === "st" && NK_ST.some(q => q[0] === t.value)) it.st = t.value;
-  save(); render();
+  if (d.nkt != null) {
+    const i = String(d.nkt).indexOf(":");
+    if (i < 0) return true;
+    const f = d.nkt.slice(0, i), id = d.nkt.slice(i + 1), it = n.tasks.find(x => x.id === id);
+    if (!it) return true;
+    if (f === "n") { it.n = t.value.trim().slice(0, 300); save(); return true; }
+    if (f === "d") { if (nkDateOk(t.value)) it.d = t.value; }
+    else if (f === "from" || f === "to") it[f] = nkTimeOk(t.value) ? t.value : "";
+    else if (f === "st" && NK_ST.some(q => q[0] === t.value)) it.st = t.value;
+    save(); render();
+    return true;
+  }
   return true;
 }
 
 function nkFit(el) { el.style.height = "auto"; el.style.height = el.scrollHeight + 2 + "px"; }
 document.addEventListener("input", e => { if (e.target.classList && e.target.classList.contains("nk-ta")) nkFit(e.target); });
 document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.classList && e.target.classList.contains("nk-ta")) { e.preventDefault(); e.target.blur(); } });
+// ---------- NEW ME ----------
+const NM_RULES = [
+  "Failures are data points to learn from. Learn. Apply. Adapt immediately. Pivot.",
+  "Most of your doubts are temporary noise. If you ignore them, you will forget they even came.",
+  "Self-doubts may be triggered by certain stressors: sad music, a certain kind of reels or videos at a certain time of the day.",
+  "These are not real problems. They are shadows and fears everyone has. If you try to solve each one, you will only overthink. Let them pass. Once they do, do not look back.",
+  "You will be discouraged. It is normal.",
+  "Dropout rate is highest at the beginning, and frustration is highest too. It is normal."
+];
+const NM_DOUBT = [
+  "Time will solve the emotions of your problems.",
+  "You waste a lot of time believing you can solve everything by problem-solving alone. It also causes frustration when results do not come immediately.",
+  "Often all you need is a conclusion: \"I don't need this\", or \"this will happen once X is achieved\". The brain will still bring it up. Then get extremely busy: what you choose to put in the foreground pushes the rest to the background.",
+  "If you have a solution or conclusion, stick with it. It may take 3 months to apply. Impatience to make it happen instantly makes it 3 years.",
+  "Be a train that has set off to its destination. There is no point stopping once you know what you know.",
+  "One of the best ways to end overthinking is staying busy. Decide what to do and do exactly that.",
+  "Your moods and ideas may swing back like a pendulum. Allow it. Feeling something does not mean it reveals a grand truth. Missing someone does not mean they were the one. It is temporary, there is no revelation, no need to overthink: stick to your plan, and in time it will stop."
+];
+const NM_F = { rules: [{ f: "t", ph: "Naya rule" }], doubt: [{ f: "t", ph: "Naya rule" }] };
+const NM_V = [["read", "Read"], ["drops", "Drops"], ["probs", "Problems"], ["plan", "Plan"]];
+const NM_SCH = {
+  log: { t: "Data drop", f: [
+    ["what", "ta", "Kya ho raha hai (word by word)", "Kya hua, kab, kahan"],
+    ["how", "ta", "Mujh par kya asar pad raha hai", "Kaise affect kar raha hai"],
+    ["anx", "ta", "Kaunsi specific cheez se anxiety hui", "Moment, event, log, jagah"],
+    ["obj", "ta", "Objective data (jo actually hua)", "Sirf facts"],
+    ["feel", "ta", "Mujhe lagta hai (ye fact nahi, sirf feeling)", "Jo lag raha hai par pakka nahi hai"],
+    ["tag", "in", "Trigger tag (comma se alag)", "reels, raat, crush"],
+    ["pr", "prob", "Kis problem se juda hai (optional)"],
+    ["int", "int", "Kitna intense (1-10)"]] },
+  purpose: { t: "Goal", f: [["t", "ta", "Goal", "6 mahine mein ye skill seekhni hai / itna paisa ghar bhejna hai..."], ["by", "date", "Kab tak"]] },
+  learn: { t: "Learning", f: [["l", "ta", "Kya pata chala (self-destructive pattern)", "Action, phir wahi pattern repeat hota hai"], ["w", "ta", "Warning to self", "Sun bhai, tu ye karta hai. Isse wary reh. Be cautious."]] },
+  prev: { t: "Preventive measure", f: [["p", "ta", "Destructive pattern", "Jo cheez mujhe nuksaan karti hai"], ["m", "ta", "Us waqt kaise rokun", "Us moment mein kya karunga"]] },
+  ps: { t: "Problem", f: [
+    ["name", "in", "Problem ka naam", "Ex: Main khush nahi hoon"],
+    ["story", "ta", "Problem yahan likho", "Jaise bhi hai, poora likh do. Phir niche pointers mein todna."],
+    ["nature", "multi", "Problem ki nature", ["Emotional", "Financial", "Family", "House abuse", "Spouse / Partner", "Relationship", "Health", "Career", "Other"]],
+    ["pct", "pct", "Emotional impact (%)"],
+    ["h1", "h", "1. Kya galat ho raha hai"],
+    ["wrong", "ta", "Main kya galat kar raha hoon?", "Wo galat cheez kya hai"],
+    ["trig", "ta", "Wo trigger kya hai jo mujhse ye karwata hai?", "Kya cheez, kab, kahan"],
+    ["pat", "opt", "Kya ye pattern main roz karta hoon?", ["Roz", "Kabhi kabhi", "Pehli baar"]],
+    ["avoid", "ta", "Trigger se bachne ke liye mujhe kya badalna hai?", "Kya badlunga"],
+    ["once", "ta", "Galat cheez shuru karne ke baad main kya karta hoon?", "Us waqt ka behaviour"],
+    ["harm", "ta", "Ye long term mein meri life ko kaise nuksaan pahuncha raha hai?", "Poora hisaab likho", "Computation"],
+    ["instead", "ta", "Mujhe iski jagah kya karna chahiye?", "Ise capitalize karo", "Realization → Capitalize"],
+    ["benefit", "ta", "Isse mujhe kya fayda hoga?", "Kya milega", "Incentive"],
+    ["h2", "h", "2. Asar aur sambhalna"],
+    ["tools", "multi", "Emotional disturbance sambhalne ke liye main kya karta hoon?", ["Appropriately grieve karta hoon", "Meditate karta hoon", "Problem solving karta hoon", "Cognitive exercises", "Actions ki list hai", "Koi strategy nahi"]],
+    ["strat", "ta", "Meri strategy aur actions ki list", "Asar kam karne ke liye jin steps ko follow karunga"],
+    ["h3", "h", "3. Power aur control"],
+    ["power", "opt", "Kya ise solve karne ki power mere paas hai?", ["Haan, mujh par depend", "Partly", "Nahi, external authority"]],
+    ["cando", "ta", "Mere paas kya karne aur badalne ki power hai?", "Jo main badal sakta hoon"],
+    ["outcome", "ta", "Isse main long term mein is problem se kaise bahar aaunga?", "Long term result"],
+    ["h4", "h", "4. Solution check (basics)"],
+    ["chk", "multi", "Mera solution kin sawalon par pass hota hai?", ["Long-term khushi", "Practical hai", "Long-term chalega"]]] },
+  pst: { t: "Pointer", f: [
+    ["pid", "pprob", "Kis problem ka pointer"],
+    ["kind", "opt", "Type", ["Kaam", "Soch"]],
+    ["t", "ta", "Pointer (ek line)", "Kaam ya soch, ek pointer mein likho"],
+    ["by", "date", "Kab tak (optional)"],
+    ["chk", "multi", "Basics check", ["Long-term khushi", "Practical hai", "Long-term chalega"]],
+    ["note", "ta", "Notes (optional)", ""]] },
+  rules: { t: "Rule", f: [["t", "ta", "Rule", "Rule likho"]] },
+  doubt: { t: "Rule (shak ke waqt)", f: [["t", "ta", "Rule", "Rule likho"]] },
+  viz: { t: "Wishlist item", f: [["t", "ta", "Kya chahiye", "Car, house, phone..."], ["link", "url", "Link (optional)", "https://..."]] }
+};
+function nmSchema() {
+  const s = S.nms; if (!s) return null;
+  if (s.key !== "probs") return NM_SCH[s.key];
+  const sp = (s.vals.type || "spec") === "spec";
+  const f = [];
+  if (!s.id) f.push(["ptype", "ptype", "Type"]);
+  f.push(["name", "in", "Problem ka naam", "Naam"]);
+  if (sp) f.push(["ext", "int", "Extent (1-10)"], ["trig", "ta", "Triggers", "Kya cheez ise shuru karti hai (specific moments, log, jagah)"], ["roots", "ta", "Roots", "Asli jad kya hai"], ["extent", "ta", "Extent ka detail (kitna asar karta hai)", "Kitna bada hai, kitna asar karta hai"], ["past", "ta", "Past mein kitni baar repeat kiya hai", "Kab kab, kitni baar"], ["sim", "ta", "Past aur abhi ke experiences mein similarities", "Kya common hai"], ["obj", "ta", "Objective data", "Sirf facts"], ["feel", "ta", "Mujhe lagta hai (ye fact nahi)", "Jo lag raha hai par pakka nahi hai"]);
+  else f.push(["notes", "ta", "Notes", "Problem kya hai, kab hoti hai, kaisa lagta hai"], ["step", "ta", "Agla step", "Isko solve karne ke liye ek chhota kaam"]);
+  return { t: sp ? "Specific problem" : "Normal problem", f };
+}
+const nmId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const nmH = (n, t, s, c) => `<div class="chd"><span class="cic">${ic(n, 20)}</span><div><b>${t}</b><small>${s}</small></div>${c != null ? `<span class="nm-count">${c}</span>` : ""}</div>`;
+const nmEmpty = m => `<div class="nm-empty">${ic("book", 22)}<p>${m}</p></div>`;
+const nmLt = it => it.l || it.t || "";
+function nmUrl(u) { u = (u || "").trim(); if (!u) return ""; if (!/^https?:\/\//i.test(u)) u = "https://" + u; try { const x = new URL(u); return /^https?:$/.test(x.protocol) && x.hostname.indexOf(".") > 0 ? x.href : ""; } catch (e) { return ""; } }
+function nmHost(u) { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } }
+function nmDueTxt(it) { const d = Math.round((new Date(it.by + "T00:00:00") - new Date(TD() + "T00:00:00")) / 864e5); if (isNaN(d)) return ""; return it.done ? "Done" : d === 0 ? "Aaj" : d < 0 ? Math.abs(d) + " din late" : d + " din baaki"; }
+function nm2() {
+  const c = S.cfg;
+  if (!c.nm2 || typeof c.nm2 !== "object" || Array.isArray(c.nm2)) c.nm2 = {};
+  const n = c.nm2;
+  if (!Array.isArray(n.rules)) n.rules = NM_RULES.map(t => ({ id: nmId(), t }));
+  if (!Array.isArray(n.doubt)) n.doubt = NM_DOUBT.map(t => ({ id: nmId(), t }));
+  ["learn", "prev", "log", "probs", "purpose", "viz", "ps", "pst"].forEach(k => { if (!Array.isArray(n[k])) n[k] = []; });
+  if (!n.read || typeof n.read !== "object" || Array.isArray(n.read)) n.read = {};
+  return n;
+}
+const nmDay = d => ks(d.getFullYear(), d.getMonth(), d.getDate());
+function nmStreak(n) { const d = new Date(); if (!n.read[TD()]) d.setDate(d.getDate() - 1); let c = 0; while (n.read[nmDay(d)]) { c++; d.setDate(d.getDate() - 1); } return c; }
+function nmBest(n) { const k = Object.keys(n.read).sort(); let b = 0, r = 0, pv = null; k.forEach(x => { const d = new Date(x + "T00:00:00"); r = pv && Math.round((d - pv) / 864e5) === 1 ? r + 1 : 1; if (r > b) b = r; pv = d; }); return b; }
+const nmPin = a => a.slice().sort((x, y) => (y.pin ? 1 : 0) - (x.pin ? 1 : 0));
+const nmOrder = a => a.filter(x => x.t).slice().sort((x, y) => (y.pin ? 1 : 0) - (x.pin ? 1 : 0));
+const nmDoy = () => { const d = new Date(); return Math.floor((d - new Date(d.getFullYear(), 0, 0)) / 864e5); };
+function nmFmt(ts) { const m = /^(\d{4})-(\d\d)-(\d\d)(?: (\d\d:\d\d))?/.exec(ts || ""); return m ? (+m[3]) + " " + MN[+m[2] - 1].slice(0, 3) + (m[4] ? " " + m[4] : "") : ""; }
+const nmPn = (n, id) => id ? ((n.probs.find(y => y.id === id) || {}).name || "") : "";
+const nmFirst = x => x.what || x.obj || x.feel || x.how || x.anx || "";
+const nmCls = i => i >= 7 ? "h" : i >= 4 ? "m" : i ? "l" : "";
+function nmChips(items, cur, act) { return `<div class="nm-sc">${items.map(([k, l, c]) => `<button class="nm-tg${cur === k ? " on" : ""}" data-nmact="${act}:${k}">${l}${c != null ? " " + c : ""}</button>`).join("")}</div>`; }
+// ---- shared form bits (also used by the Config editor) ----
+function nmCtl(attr, v, x) { return `<textarea class="nm-ta" rows="1" ${attr} placeholder="${esc(x.ph || "")}">${esc(v || "")}</textarea>`; }
+function nmAddForm(key) {
+  return `<div class="nm-add">${NM_F[key].map(x => nmCtl(`id="nma-${key}-${x.f}" data-nmd="add:${key}:${x.f}"`, S.nmd["add:" + key + ":" + x.f], x)).join("")}<button class="seg on" data-nmact="add:${key}">+ Add</button></div>`;
+}
+function nmCfgList(key, title, sub) {
+  const arr = nm2()[key];
+  const items = arr.map((it, i) => `<div class="nm-item" style="display:block">
+    ${nmCtl(`data-nmf="${key}|${it.id}|t"`, it.t, { ph: "Rule" })}
+    <div class="nm-tools">
+      <button class="nm-x${it.pin ? " on" : ""}" data-nmact="pin:${key}:${it.id}">${it.pin ? "Pinned" : "Pin"}</button>
+      <button class="nm-x" data-nmact="mv:${key}:${it.id}:-1" ${i === 0 ? "disabled" : ""}>Up</button>
+      <button class="nm-x" data-nmact="mv:${key}:${it.id}:1" ${i === arr.length - 1 ? "disabled" : ""}>Down</button>
+      <button class="nm-x" data-nmact="del:${key}:${it.id}">${S.nmdel === key + ":" + it.id ? "Sure? Delete" : "Delete"}</button>
+    </div></div>`).join("");
+  return `<div class="nm-sub" style="margin-top:6px">${title}</div><p class="note" style="margin:0">${sub}</p>${items || `<p class="note">Koi rule nahi hai.</p>`}${nmAddForm(key)}
+    <div class="nm-row"><button class="seg" data-nmact="rst:${key}">${S.nmdel === "rst:" + key ? "Sure? Restore defaults" : "Restore defaults"}</button></div>`;
+}
+function nmCfg() {
+  S.nmo = S.nmo || {}; S.nmd = S.nmd || {};
+  const o = !!S.nmo.cfg;
+  return `<div class="dcard acc ${o ? "open" : ""}" id="cfg-newme">
+    <button class="acc-hd" data-nmact="tgl:cfg" aria-expanded="${o}"><span class="cic">${ic("book", 20)}</span><div><b>New Me rules</b><small>Read everyday aur Read when in doubt edit karo</small></div><span class="acc-ch">${ic(o ? "chevu" : "chevd", 18)}</span></button>
+    ${o ? `<div class="acc-body">${nmCfgList("rules", "Read everyday", "Roz padhne wale rules. Pin karoge to sabse upar aur reader mein pehle aayenge.")}<div style="height:18px"></div>${nmCfgList("doubt", "Read when in doubt", "Shak ya overthinking ke waqt padhne wale rules.")}
+      <div class="nm-sub">Backup</div><div class="nm-row" style="margin-top:6px"><button class="seg" data-nmact="exp">Download New Me (.txt)</button></div></div>` : ""}</div>`;
+}
+// ---- Read ----
+function nmHero(n) {
+  const st = nmStreak(n), td = !!n.read[TD()];
+  let w = 0; const d = new Date(), dl = [];
+  for (let i = 0; i < 7; i++) { const r = !!n.read[nmDay(d)]; if (r) w++; dl.unshift(`<i class="${r ? "on" : ""}${i === 0 ? " td" : ""}">${"SMTWTFS"[d.getDay()]}</i>`); d.setDate(d.getDate() - 1); }
+  const C = 2 * Math.PI * 36, off = C * (1 - w / 7);
+  return `<div class="dcard nm-hero"><div class="nm-ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="42" cy="42" r="36" fill="none" stroke="var(--brand)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 42 42)"/></svg><div class="nm-ringc"><b>${st}</b><small>streak</small></div></div>
+    <div class="nm-hbody"><b>${td ? "Aaj padh liya" : "Aaj ka read baaki hai"}</b><small>${w}/7 din · best ${Math.max(nmBest(n), st)}</small><div class="nm-dots">${dl.join("")}</div>
+      <div class="nm-row" style="margin-top:12px"><button class="seg on" data-nmact="rd:rules">Start reading</button><button class="seg" data-nmact="rd:doubt">Shak hai?</button></div></div></div>`;
+}
+const nmRuleList = (a, key) => { const r = nmOrder(a); return r.length ? r.map((x, i) => `<button class="nm-rule${x.pin ? " pin" : ""}" data-nmact="sh:${key}:${x.id}"><span class="n">${x.pin ? "★" : String(i + 1).padStart(2, "0")}</span><p>${esc(x.t)}</p></button>`).join("") : nmEmpty("Koi rule nahi hai. Config mein jodo."); };
+const nmLrnList = a => { const r = nmPin(a.filter(x => nmLt(x) || x.w)); return r.length ? r.map((x, i) => `<button class="nm-rule${x.pin ? " pin" : ""}" data-nmact="sh:learn:${x.id}"><span class="n">${x.pin ? "★" : String(i + 1).padStart(2, "0")}</span><div><p>${esc(nmLt(x))}</p>${x.w ? `<p class="nm-warn">${esc(x.w)}</p>` : ""}</div></button>`).join("") : nmEmpty("Plan tab mein learnings jodo."); };
+const nmPrevList = a => { const r = nmPin(a.filter(x => x.p || x.m)); return r.length ? r.map(x => `<button class="nm-rule${x.pin ? " pin" : ""}" data-nmact="sh:prev:${x.id}"><span class="n">${x.pin ? "★" : "!"}</span><div>${x.p ? `<p class="nm-warn">${esc(x.p)}</p>` : ""}<p>${esc(x.m || "")}</p></div></button>`).join("") : ""; };
+function nmRead(n) {
+  const td = !!n.read[TD()], pool = nmOrder(n.rules), q = pool.length ? pool[(nmDoy() + (S.nmrot || 0)) % pool.length] : null, sr = S.nmr || "ev";
+  let card;
+  if (sr === "lr") card = `<div class="dcard nm-acc-l">${nmH("target", "Learnings about you", "Read everyday: jo cheezein tumhe expose karti hain", n.learn.length)}${nmLrnList(n.learn)}</div>`;
+  else if (sr === "db") card = `<div class="dcard nm-acc-d">${nmH("alert", "Read when in doubt", "Jab shak ya overthinking ho", n.doubt.length)}${nmRuleList(n.doubt, "doubt")}</div>${n.prev.some(x => x.p || x.m) ? `<div class="dcard nm-acc-p">${nmH("alert", "Us waqt kya karna hai", "Preventive measures", n.prev.length)}${nmPrevList(n.prev)}</div>` : ""}`;
+  else card = `<div class="dcard nm-acc-r">${nmH("book", "Read everyday", "Default codes jo yaad rakhne hain", n.rules.length)}${nmRuleList(n.rules, "rules")}</div>`;
+  return `${q ? `<div class="nm-q"><span class="k">Rule of the day</span><p>${esc(q.t)}</p><button class="nm-x" data-nmact="rot">Next rule</button></div>` : ""}
+  ${nmChips([["ev", "Everyday", n.rules.length], ["lr", "Learnings", n.learn.length], ["db", "In doubt", n.doubt.length]], sr, "sr")}
+  ${card}
+  <div class="segs"><button class="seg${td ? " on" : ""}" data-nmact="readtoday">${td ? "Aaj padh liya" : "Mark aaj padh liya"}</button><button class="seg" data-nmact="cfgedit">Rules edit (Config)</button></div>`;
+}
+// ---- Drops ----
+function nmDrops(n) {
+  const D = S.nmd, dk = x => (x.ts || "").slice(0, 10);
+  const a = new Date(); a.setDate(a.getDate() - 6); const k7 = nmDay(a); a.setDate(a.getDate() - 7); const k14 = nmDay(a);
+  const tw = n.log.filter(x => dk(x) >= k7), lw = n.log.filter(x => dk(x) >= k14 && dk(x) < k7);
+  const av = r => { const w = r.filter(x => x.int); return w.length ? w.reduce((s, x) => s + x.int, 0) / w.length : 0; };
+  const diff = tw.length - lw.length;
+  const tags = {}; n.log.forEach(x => (x.tag || "").split(",").map(s => s.trim().toLowerCase()).filter(Boolean).forEach(s => { tags[s] = (tags[s] || 0) + 1; }));
+  const top = Object.entries(tags).sort((x, y) => y[1] - x[1]);
+  const stats = `<div class="dcard"><div class="nm-st"><div class="b-stat"><b>${tw.length}</b><small>Is hafte${lw.length || tw.length ? `<br>${diff > 0 ? "+" : ""}${diff} vs pichla` : ""}</small></div><div class="b-stat"><b>${av(tw) ? av(tw).toFixed(1) : "-"}</b><small>Avg intensity</small></div><div class="b-stat"><b style="font-size:14px;line-height:1.5">${top[0] ? esc(top[0][0]) : "-"}</b><small>Top trigger</small></div></div></div>`;
+  const days = [], d = new Date(); d.setDate(d.getDate() - 13);
+  for (let i = 0; i < 14; i++) { const k = nmDay(d), es = n.log.filter(x => dk(x) === k); days.push({ l: "SMTWTFS"[d.getDay()], mx: es.reduce((m, x) => Math.max(m, x.int || 1), 0) }); d.setDate(d.getDate() + 1); }
+  const B = [["Subah", 5, 11], ["Dopahar", 12, 16], ["Shaam", 17, 20], ["Raat", 21, 28]], bc = B.map(() => 0);
+  n.log.forEach(x => { let h = parseInt((x.ts || "").slice(11, 13), 10); if (isNaN(h)) return; if (h < 5) h += 24; B.forEach((b, i) => { if (h >= b[1] && h <= b[2]) bc[i]++; }); });
+  const bm = Math.max(1, ...bc);
+  const insight = `<div class="dcard">${nmH("target", "Pattern", "Pichle 14 din aur din ka kaunsa waqt")}
+    <div class="nm-chart">${days.map(x => `<div class="nm-bc"><div class="nm-bar ${nmCls(x.mx)}" style="height:${x.mx ? x.mx * 10 : 4}%"></div><small>${x.l}</small></div>`).join("")}</div>
+    <div class="nm-tod">${B.map((b, i) => `<div class="nm-tb"><span>${b[0]}</span><u><i style="width:${Math.round(bc[i] / bm * 100)}%"></i></u><b>${bc[i]}</b></div>`).join("")}</div>
+    ${top.length ? `<div class="nm-sub">Triggers</div><div class="nm-chips" style="margin-top:2px">${top.slice(0, 6).map(([k, c]) => `<span class="chip" style="margin-top:0">${esc(k)} · ${c}</span>`).join("")}</div>` : `<p class="note" style="margin:12px 0 0">Drop mein trigger tag likhoge to yahan pattern dikhega.</p>`}</div>`;
+  const quick = `<div class="dcard nm-acc-l">${nmH("check", "Quick note", "Ek line mein jo abhi notice kiya")}<div class="nm-lk"><input class="nm-in" id="nm-qn" data-nmd="qn" maxlength="300" placeholder="Jo notice kiya..." value="${esc(D.qn || "")}"><button class="seg on" data-nmact="addqn" style="flex:none;min-width:0;margin-top:6px">Add</button></div></div>`;
+  const q = (D.q || "").toLowerCase(), fp = S.nmfp || "";
+  const rows = n.log.slice().reverse().map(x => {
+    const blob = [x.what, x.how, x.anx, x.obj, x.feel, x.tag, nmPn(n, x.pr)].join(" ").toLowerCase();
+    if (fp && x.pr !== fp) return "";
+    if (q && blob.indexOf(q) < 0) return "";
+    const pn = nmPn(n, x.pr);
+    return `<button class="nm-r" data-nmact="sh:log:${x.id}" data-nms="${esc(blob)}"><span class="nm-dot ${nmCls(x.int)}"></span><span class="nm-rm"><span class="t">${esc(nmFirst(x))}</span><span class="m">${nmFmt(x.ts)}${x.int ? " · " + x.int + "/10" : ""}${pn ? " · " + esc(pn) : ""}${x.tag ? " · " + esc(x.tag) : ""}</span></span><span class="nm-go">›</span></button>`;
+  }).join("");
+  const pf = n.probs.length ? nmChips([["", "All"]].concat(n.probs.map(x => [x.id, esc(x.name || "Untitled")])), fp, "fp") : "";
+  const list = `<div class="dcard">${nmH("check", "Entries", "Tap karke edit karo", n.log.length)}
+    ${n.log.length ? `<input class="nm-in" style="margin-bottom:10px" id="nm-q" data-nmd="q" placeholder="Search entries" value="${esc(D.q || "")}">${pf}` : ""}
+    <div class="nm-list" id="nm-rows">${rows || nmEmpty(n.log.length ? "Kuch match nahi hua." : "Abhi koi entry nahi hai. + dabake pehli drop likho.")}</div></div>`;
+  return stats + insight + quick + list;
+}
+// ---- Problems ----
+function nmProbs(n) {
+  const pf = S.nmpf || "act", ty = x => x.type || "spec";
+  const drops = x => n.log.filter(y => y.pr === x.id);
+  const arr = n.probs.filter(x => pf === "sol" ? x.done : !x.done).sort((a, b) => (ty(a) === "spec" ? 0 : 1) - (ty(b) === "spec" ? 0 : 1) || (b.ext || 0) - (a.ext || 0));
+  const rows = arr.map(x => {
+    const sp = ty(x) === "spec", dr = drops(x), wi = dr.filter(y => y.int), avg = wi.length ? (wi.reduce((s, y) => s + y.int, 0) / wi.length).toFixed(1) : "";
+    return `<button class="nm-r" data-nmact="sh:probs:${x.id}"><span class="nm-rm"><span class="t">${esc(x.name || "Untitled")}</span><span class="m"><span class="nm-ty${sp ? " sp" : ""}" style="margin-right:6px">${sp ? "Specific" : "Normal"}</span>${dr.length} drops${avg ? " · avg " + avg : ""}${dr.length ? " · last " + nmFmt(dr[dr.length - 1].ts).split(" ").slice(0, 2).join(" ") : ""}</span></span>${x.ext ? `<span class="nm-pill ${nmCls(x.ext) === "h" ? "nm-hi" : nmCls(x.ext) === "m" ? "nm-mid" : ""}">${x.ext}/10</span>` : ""}<span class="nm-go">›</span></button>`;
+  }).join("");
+  const na = n.probs.filter(x => !x.done).length, ns = n.probs.length - na;
+  return `${nmChips([["act", "Active", na], ["sol", "Solved", ns]], pf, "pf")}
+  <div class="dcard nm-acc-p">${nmH("alert", pf === "sol" ? "Solved" : "Problems", "Specific = deep dive. Normal = notes + agla step", arr.length)}
+    <div class="nm-list">${rows || nmEmpty(pf === "sol" ? "Abhi koi solved problem nahi hai." : "Abhi koi active problem nahi hai. + dabake add karo.")}</div></div>`;
+}
+// ---- Plan ----
+function nmPlan(n) {
+  const sp = S.nmp || "goal";
+  const tabs = nmChips([["goal", "Goals", n.purpose.length], ["learn", "Learnings", n.learn.length], ["prev", "Prevent", n.prev.length], ["wish", "Wishlist", n.viz.length]], sp, "sp");
+  let card;
+  if (sp === "learn") card = `<div class="dcard nm-acc-l">${nmH("book", "Learnings about you", "Roz padhne wali, tumhe expose karne wali cheezein", n.learn.length)}<div class="nm-list">${nmPin(n.learn).map(x => `<button class="nm-r" data-nmact="sh:learn:${x.id}"><span class="nm-rm"><span class="t">${x.pin ? "★ " : ""}${esc(nmLt(x))}</span>${x.w ? `<span class="w">${esc(x.w)}</span>` : ""}</span><span class="nm-go">›</span></button>`).join("") || nmEmpty("Khud ke baare mein jo pata chale, yahan likho. + dabao.")}</div></div>`;
+  else if (sp === "prev") card = `<div class="dcard nm-acc-l">${nmH("alert", "Preventive measures", "Destructive pattern ko us waqt kaise rokun", n.prev.length)}<div class="nm-list">${nmPin(n.prev).map(x => `<button class="nm-r" data-nmact="sh:prev:${x.id}"><span class="nm-rm">${x.pin ? `<span class="w" style="margin:0 0 4px;color:var(--ink)">★ Pinned</span>` : ""}${x.p ? `<span class="w" style="margin:0 0 4px">${esc(x.p)}</span>` : ""}<span class="t">${esc(x.m || "")}</span></span><span class="nm-go">›</span></button>`).join("") || nmEmpty("Jo cheez nuksaan karti hai aur use us waqt kaise rokna hai, yahan likho.")}</div></div>`;
+  else if (sp === "wish") card = `<div class="dcard nm-acc-b">${nmH("target", "Wishlist", "Jo cheezein chahiye, link ke saath", n.viz.length)}<div class="nm-list">${n.viz.map(x => { const u = nmUrl(x.link); return `<div class="nm-wc${x.done ? " done" : ""}"><button class="nm-wi" data-nmact="sh:viz:${x.id}"><span class="nm-vi">${esc((x.t || "?").trim().charAt(0).toUpperCase() || "?")}</span><span class="nm-rm"><span class="t">${esc(x.t || "Untitled")}</span><span class="m">${u ? esc(nmHost(u)) : "Link nahi"}</span></span></button>${u ? `<a class="nm-open" data-nmopen href="${esc(u)}" target="_blank" rel="noopener noreferrer">Open</a>` : ""}<button class="nm-ck${x.done ? " on" : ""}" data-nmact="done:viz:${x.id}" aria-label="Mil gaya">${ic("check", 14)}</button></div>`; }).join("") || nmEmpty("Car, house, phone... jo chahiye uska naam aur link jodo.")}</div></div>`;
+  else {
+    const dn = n.purpose.filter(x => x.done).length, tt = n.purpose.length;
+    card = `<div class="dcard nm-acc-y">${nmH("target", "My purpose", "Kya karna hai, kab tak", tt ? dn + "/" + tt : 0)}${tt ? `<div class="nm-meter"><i style="width:${Math.round(dn / tt * 100)}%"></i></div>` : ""}
+      <div class="nm-list">${n.purpose.map(x => `<div class="nm-r"><button class="nm-ck${x.done ? " on" : ""}" data-nmact="done:purpose:${x.id}" aria-label="Done">${ic("check", 14)}</button><button class="nm-rm" data-nmact="sh:purpose:${x.id}"><span class="t${x.done ? " dn" : ""}">${esc(x.t || "Untitled")}</span>${x.by ? `<span class="m ${!x.done && nmDueTxt(x).indexOf("late") > 0 ? "nm-due late" : ""}">${nmDueTxt(x)}</span>` : ""}</button></div>`).join("") || nmEmpty("Apne goals likho. + dabao.")}</div></div>`;
+  }
+  return tabs + card;
+}
+function newme() {
+  S.nmo = S.nmo || {}; S.nmd = S.nmd || {}; S.nmv = S.nmv || "read";
+  const n = nm2();
+  const body = S.nmv === "drops" ? nmDrops(n) : S.nmv === "probs" ? nmProbs(n) : S.nmv === "plan" ? nmPlan(n) : nmRead(n);
+  const cnt = { drops: n.log.length, probs: n.probs.filter(x => !x.done).length };
+  return `<div class="nm-stack"><h1>New Me</h1><p class="sub">Apna rulebook, data drop aur plan. Khud bharo, roz padho.</p>
+  <div class="pl-layout"><div class="pl-side">${nmHero(n)}
+  <div class="segs nm-tabs">${NM_V.map(([k, l]) => `<button class="seg${S.nmv === k ? " on" : ""}" data-nmact="view:${k}">${l}${cnt[k] ? " " + cnt[k] : ""}</button>`).join("")}</div></div><div class="pl-main">${body}</div></div>
+  </div>`;
+}
+function nmSync() {
+  let f = document.getElementById("nm-fab");
+  const inMore = S.tab === "more", show = (inMore && S.moreTab === "newme" && S.nmv && S.nmv !== "read" || inMore && S.moreTab === "solve" && S.nsv !== "guide") && !S.nms && !S.rd && !S.nmw;
+  if (!show) { if (f) f.remove(); return; }
+  if (!f) { f = document.createElement("button"); f.id = "nm-fab"; f.className = "nm-fab"; f.setAttribute("data-nmact", "fab"); f.setAttribute("aria-label", "Add"); f.textContent = "+"; document.body.appendChild(f); }
+}
+const nmRender0 = render; render = function () { nmRender0.apply(this, arguments); nmSync(); };
+// ---- Problem Solving ----
+const NM_BASICS = ["Kya isse mujhe long term satisfaction ya khushi milti hai?", "Kya ye solution apply karna practical hai?", "Kya ye solution long term mein bhi apply hota rahega?"];
+const NM_SHQ = [
+  ["1. Behaviour (Sherlock Holmes)", ["Main kya galat kar raha hoon?", "Wo trigger kya hai jo mujhse ye karwata hai?", "Kya ye pattern main roz karta hoon?", "Trigger se bachne ke liye mujhe kya badalna hai?", "Galat cheez shuru karne ke baad main kya karta hoon?", "Ye long term mein meri life ko kaise nuksaan pahuncha raha hai? (computation)", "Mujhe iski jagah kya karna chahiye? (realization, capitalize)", "Isse mujhe kya fayda hoga? (incentive)"]],
+  ["2. Asar aur sambhalna", ["Problem ki nature kya hai? (Emotional, Financial, Family, Relationship...)", "Emotional impact kitne % hai? (ex: 50% mujhe emotionally hila deta hai)", "Emotional disturbance sambhalne ki meri strategy hai? (grieve, meditate, problem solving, cognitive exercises, actions ki list)"]],
+  ["3. Power aur control", ["Kya ise solve karne ki power mere paas hai? (haan, mujh par depend / nahi, external authority)", "Mere paas kya karne aur badalne ki power hai?", "Isse main long term mein is problem se kaise bahar aaunga?"]]
+];
+const NM_SAMPLE = [
+  "I am not doing anything that will make me happy.",
+  "I should be doing xyz (skill, upgrading, exams, business), earning close to lakhs, inching closer to crores.",
+  "That money will give me hope, power, strength, purpose, motivation and freedom: a good house, driving lessons, a car and more (you fill it).",
+  "In 3 months, if I go all in, I will have zero worries. Weight, workouts and looks will stop being a problem.",
+  "I feel better just writing this. Money is the remote control for much of what I want right now.",
+  "I might even go to therapy for xyz problem.",
+  "This problem stops me from taking initiative. Without it, I want to be learning and doing everything. That gives me a dangerous advantage.",
+  "The second I step into my home, I list my next steps and do them one by one, non-stop.",
+  "Create a system. Get disciplined like a machine and aim to finish or sell xyz.",
+  "The moment I achieve it, start the next thing (Goal A leads to Goal B).",
+  "Fix my skin completely. Get muscular and fit. Hire a trainer too.",
+  "Every single day I do not do the above, I go through overthinking and pointless fights with myself and others.",
+  "Get in total attunement with my philosophy. Find inner peace. Meditate, and start reading philosophy.",
+  "Start the artistic, creative or physical thing I wanted to do as well.",
+  "Every single day, do so much that the world feels it."
+];
+const NM_WQ = (() => { const q = []; let sec = "Shuruaat"; NM_SCH.ps.f.forEach(f => { if (f[1] === "h") { sec = f[2]; return; } q.push({ f, sec }); }); return q; })();
+const PS_TOTAL = NM_WQ.length - 1;
+const psAns = (it, k) => { const v = it[k]; return v !== undefined && v !== null && v !== 0 && String(v).trim() !== ""; };
+const psCount = it => NM_WQ.slice(1).filter(q => psAns(it, q.f[0])).length;
+function psSuggest(it, n) {
+  const have = n.pst.filter(x => x.pid === it.id).map(x => x.t);
+  return [["avoid", "Trigger se bacho: "], ["instead", "Iski jagah: "], ["cando", "Jo mere control mein hai: "], ["strat", "Emotional strategy: "]]
+    .filter(([k]) => psAns(it, k)).map(([k, pre]) => pre + String(it[k]).trim().replace(/\s+/g, " ").slice(0, 280)).filter(t => have.indexOf(t) < 0);
+}
+function psInsight(it, n) {
+  const c = (it.chk || "").split(",").filter(Boolean), all = ["Long-term khushi", "Practical hai", "Long-term chalega"], miss = all.filter(x => c.indexOf(x) < 0), k = psCount(it);
+  const verdict = !c.length ? `<div class="nm-ins"><b>Basics check baaki</b><br>Edit mein dekho ki solution teeno basics par pass hota hai ya nahi.</div>`
+    : c.length === 3 ? `<div class="nm-ins nm-ok"><b>Solution strong: 3/3 basics pass</b></div>`
+    : `<div class="nm-ins nm-bad"><b>${c.length}/3 basics pass</b><br>Ye missing hai: ${miss.join(", ")}. Solution badlo ya improve karo.</div>`;
+  const tips = [];
+  if (it.power === "Nahi, external authority") tips.push("Ye control ke bahar hai: emotional strategy aur 'kya badal sakta hoon' par focus karo.");
+  else if (it.power === "Partly") tips.push("Sirf wahi pakdo jo control mein hai ('Mere paas kya karne ki power hai').");
+  else if (it.power === "Haan, mujh par depend") tips.push("Ye tumhare control mein hai. Ab steps par kaam karo.");
+  if (it.pct >= 70) tips.push("Emotional impact " + it.pct + "% hai: pehle sambhalne ki strategy (grieve, meditate) pakki karo.");
+  const tp = tips.length ? `<div class="nm-ins"><b>Insight</b>${tips.map(x => `<br>• ${esc(x)}`).join("")}</div>` : "";
+  const comp = `<div class="nm-qa"><span class="nm-l">Template ${k}/${PS_TOTAL}</span><div class="nm-meter" style="margin:8px 0"><i style="width:${Math.round(k / PS_TOTAL * 100)}%"></i></div>${k < PS_TOTAL ? `<button class="seg" data-nmact="wz:${it.id}" style="width:100%">Baaki sawal guided mode mein bharo</button>` : ""}</div>`;
+  return verdict + tp + comp;
+}
+function nmWzCollect() { const w = S.nmw; if (!w) return; document.querySelectorAll("#nm-wz [data-wzf]").forEach(el => { w.vals[el.dataset.wzf] = el.value; }); }
+function nmWzSave() {
+  const w = S.nmw, n = nm2(), v = w.vals; if (!(v.name || "").trim()) return false;
+  let it = w.id ? n.ps.find(x => x.id === w.id) : null;
+  if (!it) { it = { id: nmId(), done: false, src: v.src || "" }; n.ps.push(it); w.id = it.id; }
+  NM_WQ.forEach(q => { const k = q.f[0], ty = q.f[1]; it[k] = ty === "pct" ? (Number(v[k]) || 0) : String(v[k] || "").trim().slice(0, 2000); });
+  //
+  save(); return true;
+}
+function nmWzOpen(id, pre) {
+  const n = nm2(); let vals = {}, i = 0;
+  if (id) { const it = n.ps.find(x => x.id === id); if (!it) return; vals = Object.assign({}, it); const j = NM_WQ.findIndex((q, ix) => ix > 0 && !psAns(it, q.f[0])); i = j < 0 ? NM_WQ.length : j; } else vals = Object.assign({}, pre || {});
+  S.nms = null; nmShRender(); S.nmw = { id: id || null, i, vals, err: "" }; nmWz();
+}
+function nmWz() {
+  let el = document.getElementById("nm-wz"); const w = S.nmw;
+  if (!w) { if (el) el.remove(); document.body.style.overflow = ""; nmSync(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "nm-wz"; el.className = "nm-new"; setTimeout(() => el.classList.remove("nm-new"), 500); el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); document.body.appendChild(el); }
+  const q = NM_WQ, n = nm2(), i = w.i, v = w.vals, last = i >= q.length, an = w.anim ? " wz-in" : ""; w.anim = 0;
+  const prog = `<div class="nm-prog">${q.map((_, j) => `<i class="${j < i || last ? "on" : ""}"></i>`).join("")}</div>`;
+  let body, foot;
+  if (!last) {
+    const [k, ty, l, ph, tag] = q[i].f; let ctl = "", hint = "";
+    if (ty === "in") ctl = `<input class="nm-in" data-wzf="${k}" maxlength="120" placeholder="${esc(ph || "")}" value="${esc(v[k] || "")}">`;
+    else if (ty === "ta") { hint = ph ? `<p class="wz-h">${esc(ph)}</p>` : ""; ctl = `<textarea class="nm-ta" rows="5" data-wzf="${k}" placeholder="Yahan likho...">${esc(v[k] || "")}</textarea>`; }
+    else if (ty === "multi") { const cur = (v[k] || "").split(","); hint = `<p class="wz-h">Ek ya zyada chuno</p>`; ctl = `<div class="nm-chips">${ph.map((o, x) => `<button class="nm-tg${cur.indexOf(o) >= 0 ? " on" : ""}" data-nmact="wzc:${k}:${x}">${o}</button>`).join("")}</div>`; }
+    else if (ty === "opt") ctl = `<div class="nm-chips">${ph.map((o, x) => `<button class="nm-tg${v[k] === o ? " on" : ""}" data-nmact="wzc:${k}:${x}">${o}</button>`).join("")}</div>`;
+    else if (ty === "pct") { const pv = Number(v[k]) || 0; hint = `<p class="wz-h">Ex: 50% matlab ye mujhe emotionally kaafi hila deta hai.</p>`; ctl = `<div class="nm-rng big"><b class="nm-rv">${pv ? pv + "%" : "Set nahi"}</b><input type="range" min="0" max="100" step="5" value="${pv}" data-wzf="${k}"></div>`; }
+    body = `<div class="wz-body${an}"><span class="wz-sec">${esc(q[i].sec)} · ${i + 1}/${q.length}</span><h2 class="wz-q">${l}</h2>${tag ? `<span class="nm-tag big">${tag}</span>` : ""}${hint}${ctl}${w.err ? `<p class="err">${esc(w.err)}</p>` : ""}${i === 0 ? `<button class="nm-x" data-nmact="wzform" style="margin-top:22px">Poora form chahiye?</button>` : ""}</div>`;
+    foot = `<button class="seg" data-nmact="wzp" ${i === 0 ? "disabled" : ""}>Back</button><button class="seg on" data-nmact="wzn">${i === q.length - 1 ? "Khatam" : "Next"}</button>`;
+  } else {
+    const it = w.id && n.ps.find(x => x.id === w.id), k = it ? psCount(it) : 0, sug = it ? psSuggest(it, n).length : 0;
+    body = `<div class="wz-body${an}"><span class="wz-sec">Ho gaya</span><h2 class="wz-q">${esc(v.name || "")}</h2><div class="nm-meter" style="margin:4px 0 12px"><i style="width:${Math.round(k / PS_TOTAL * 100)}%"></i></div><p class="wz-h">Template ${k}/${PS_TOTAL} bhara. ${sug ? "Tumhare jawabon se " + sug + " kaam ban sakte hain." : "Ab apne pointers jodo."}</p></div>`;
+    foot = `${sug ? `<button class="seg on" data-nmact="wzsteps">${sug} kaam banao</button>` : ""}<button class="seg${sug ? "" : " on"}" data-nmact="wzdone">Preview kholo</button>`;
+  }
+  el.innerHTML = `<div class="top"><span>Problem Solving · Guided</span><div class="nm-hr">${!last && i > 0 ? `<button class="nm-x" data-nmact="wzs">Skip</button>` : ""}<button class="nm-x" data-nmact="wzx" aria-label="Close">${ic("x", 14)}</button></div></div>${prog}<div class="wz-b">${body}</div><div class="btns">${foot}</div>`;
+  el.querySelectorAll(".nm-ta").forEach(nkFit); document.body.style.overflow = "hidden"; nmSync();
+  const f0 = el.querySelector("[data-wzf]:not([type=range])"); if (f0 && !f0.value) setTimeout(() => f0.focus(), 60);
+}
+function nmGoTab(tab) { if (tab === "newme" || tab === "solve" || tab === "set") { S.tab = "more"; S.moreTab = tab; if (tab === "newme") S.nmv = S.nmv || "read"; if (tab === "solve") S.nsv = S.nsv || "probs"; S.open = null; render(); return; } const b = document.querySelector('nav.tabs button[data-tab="' + tab + '"]'); if (b) b.click(); else { S.tab = tab; render(); } }
+const psStale = (x, n) => !x.done && (x.story || n.pst.some(y => y.pid === x.id)) && psDays(x.seen) >= 7;
+const psAcc = p => p >= 70 ? "var(--bad)" : p >= 40 ? "#f59e0b" : "#22c55e";
+function solveHero(n, act) {
+  const ids = {}; act.forEach(x => { ids[x.id] = 1; });
+  const st = n.pst.filter(x => ids[x.pid] && psAct(x)), d = st.filter(x => x.done).length, pcn = st.length ? Math.round(d / st.length * 100) : 0;
+  const C = 2 * Math.PI * 36, off = C * (1 - pcn / 100), open = st.filter(x => !x.done), late = open.filter(x => x.by && x.by < TD()).length, stale = act.filter(x => psStale(x, n)).length;
+  const nx = open.slice().sort((a, b) => (a.by || "9999").localeCompare(b.by || "9999"))[0], np = nx && n.ps.find(x => x.id === nx.pid);
+  return `<div class="ps-hero"><div class="ps-hr"><div class="nm-ring"><svg viewBox="0 0 84 84" aria-hidden="true"><circle cx="42" cy="42" r="36" fill="none" stroke="var(--line)" stroke-width="7"/><circle cx="42" cy="42" r="36" fill="none" stroke="var(--brand)" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" transform="rotate(-90 42 42)"/></svg><div class="nm-ringc"><b style="font-size:20px">${pcn}%</b><small>kaam</small></div></div>
+    <div><div class="ps-big">${act.length}</div><div class="ps-cap">active problem${act.length === 1 ? "" : "s"} · ${n.ps.filter(x => x.done).length} solved</div></div></div>
+    <div class="ps-tiles"><div class="ps-tile"><b>${open.length}</b><small>Kaam baaki</small></div><div class="ps-tile${late ? " warn" : ""}"><b>${late}</b><small>Late</small></div><div class="ps-tile${stale ? " warn" : ""}"><b>${stale}</b><small>Dobara padho</small></div></div>
+    <div class="nm-row"><button class="seg on" data-nmact="fab">+ Problem</button><button class="seg" data-nmact="svw:guide">Guide</button></div></div>
+  ${nx ? `<div class="nm-q"><span class="k">Agla kaam${nx.by ? " · " + nmDueTxt(nx) : ""}</span><p style="font-size:18px">${esc(nx.t)}</p><div class="nm-row" style="margin-top:0"><button class="nm-x" data-nmact="stdone:${nx.id}">Done</button><button class="nm-x" data-nmact="sh:pst:${nx.id}">Open</button><span class="nm-vs" style="align-self:center">${esc((np && np.name) || "")}</span></div></div>` : ""}`;
+}
+function solveProbs(n) {
+  const f = S.nspf || "act", arr = n.ps.filter(x => f === "sol" ? x.done : !x.done).sort((a, b) => (b.pct || 0) - (a.pct || 0));
+  const na = n.ps.filter(x => !x.done).length;
+  const cards = arr.map(x => {
+    const all = n.pst.filter(y => y.pid === x.id), st = all.filter(psAct), d = st.filter(y => y.done).length, c = psCount(x);
+    const nat = (x.nature || "").split(",").filter(Boolean).slice(0, 3), nx = st.filter(y => !y.done).sort((a, b) => (a.by || "9999").localeCompare(b.by || "9999"))[0], bc = (x.chk || "").split(",").filter(Boolean).length;
+    return `<button class="ps-card" style="--acc:${psAcc(x.pct || 0)}" data-nmact="sh:ps:${x.id}">
+      <div class="ps-top"><b class="ps-name">${esc(x.name || "Untitled")}</b>${x.pct ? `<span class="ps-imp">${x.pct}%</span>` : ""}</div>
+      <div class="ps-chips">${nat.map(t => `<span class="nm-vs">${esc(t)}</span>`).join("")}${bc ? `<span class="nm-vs">${bc}/3 basics</span>` : ""}${psStale(x, n) ? `<span class="nm-vs" style="color:var(--bad);border-color:var(--bad)">Dobara padho</span>` : ""}</div>
+      <div class="ps-ms"><div class="ps-m"><span>Template</span><u><i style="width:${Math.round(c / PS_TOTAL * 100)}%"></i></u><em>${c}/${PS_TOTAL}</em></div>${st.length ? `<div class="ps-m"><span>Kaam</span><u><i style="width:${Math.round(d / st.length * 100)}%"></i></u><em>${d}/${st.length}</em></div>` : ""}</div>
+      ${nx ? `<div class="ps-nx"><small>Agla kaam${nx.by ? " · " + nmDueTxt(nx) : ""}</small>${esc(nx.t)}</div>` : ""}</button>`;
+  }).join("");
+  return `${nmChips([["act", "Active", na], ["sol", "Solved", n.ps.length - na]], f, "spf")}
+  ${cards || `<div class="dcard nm-acc-p">${nmEmpty(f === "sol" ? "Abhi koi solved problem nahi hai." : "Abhi koi problem nahi hai. + dabake guided template se shuru karo.")}</div>`}`;
+}
+function solveSteps(n) {
+  const f = S.nssf || "open", td = TD(), by = x => x.by || "9999";
+  const keep = x => f === "all" ? true : f === "done" ? x.done : f === "late" ? !x.done && x.by && x.by < td : !x.done;
+  const acts = n.pst.filter(psAct);
+  const groups = n.ps.map(p => ({ p, st: acts.filter(x => x.pid === p.id && keep(x)).sort((a, b) => by(a).localeCompare(by(b))), all: acts.filter(x => x.pid === p.id) })).filter(g => g.st.length);
+  const no = acts.filter(x => !x.done).length, nl = acts.filter(x => !x.done && x.by && x.by < td).length;
+  return `${nmChips([["open", "Baaki", no], ["late", "Late", nl], ["done", "Done", acts.length - no], ["all", "Sab", acts.length]], f, "ssf")}
+  ${groups.map(g => { const dn = g.all.filter(x => x.done).length; return `<div class="dcard ps-grp" style="--acc:${psAcc(g.p.pct || 0)}"><div class="ps-gh"><b>${esc(g.p.name || "Untitled")}</b><span class="nm-vs">${dn}/${g.all.length}</span></div><div class="nm-meter" style="margin:0 0 6px"><i style="width:${Math.round(dn / g.all.length * 100)}%"></i></div>
+    <div class="ps-tl">${g.st.map(x => `<div class="ps-st"><button class="nm-ck${x.done ? " on" : ""}" data-nmact="stdone:${x.id}" aria-label="Done">${ic("check", 14)}</button><button class="nm-rm" data-nmact="sh:pst:${x.id}"><span class="t${x.done ? " dn" : ""}">${esc(x.t || "")}</span>${psFlags(x)}</button></div>`).join("")}</div></div>`; }).join("") || `<div class="dcard">${nmEmpty(acts.length ? "Is filter mein koi kaam nahi hai." : "Abhi koi kaam nahi hai. Problem kholke pointers jodo, ya + dabao.")}</div>`}`;
+}
+function solveGuide(n) {
+  const g = S.nsg || "basics";
+  let card;
+  if (g === "sherlock") card = NM_SHQ.map(([h, q]) => `<div class="dcard nm-acc-l"><div class="nm-sub" style="margin-top:0">${h}</div>${q.map((x, i) => `<div class="nm-rule"><span class="n">${String(i + 1).padStart(2, "0")}</span><p>${esc(x)}</p></div>`).join("")}</div>`).join("") + `<div class="segs"><button class="seg on" data-nmact="wz:new">Guided mode mein shuru karo</button></div>`;
+  else if (g === "sample") card = `<div class="dcard nm-acc-y">${nmH("target", "Sample solution", "Problem: I am not happy. Why?", NM_SAMPLE.length)}${NM_SAMPLE.map((x, i) => `<div class="nm-rule"><span class="n">${String(i + 1).padStart(2, "0")}</span><p>${esc(x)}</p></div>`).join("")}</div><p class="note">Pehle 7 pointers soch hain (kyun, kya), baaki kaam hain (kya karna hai). Copy mein wahi fark rakha gaya hai.</p><div class="segs"><button class="seg" data-nmact="sample">Sample ki copy banao (practice ke liye)</button></div>`;
+  else card = `<div class="dcard nm-acc-r">${nmH("check", "Problem solving basics", "Har solution ko in 3 sawalon se check karo", 3)}${NM_BASICS.map((x, i) => `<div class="nm-rule"><span class="n">${i + 1}</span><p>${esc(x)}</p></div>`).join("")}</div><p class="note">Agar koi ek jawab "nahi" hai, to solution badlo. Problem ya pointer mein "Basics check" ke chips se mark karo.</p>
+  <div class="dcard nm-acc-y">${nmH("book", "Pointers kaise likhein", "Aage padhna aasaan ho jata hai", 2)}<div class="nm-rule"><span class="n">S</span><div><p><b>Soch:</b> kyun aur kya (reasoning). Checkbox nahi, sirf padhne ke liye.</p></div></div><div class="nm-rule"><span class="n">K</span><div><p><b>Kaam:</b> jo karna hai. Checkbox, due date aur progress milta hai.</p></div></div></div>`;
+  return nmChips([["basics", "Basics"], ["sherlock", "Sherlock sawal"], ["sample", "Sample"]], g, "sg") + card;
+}
+function solveTab() {
+  S.nmo = S.nmo || {}; S.nmd = S.nmd || {}; S.nsv = S.nsv || "probs";
+  const n = nm2(), act = n.ps.filter(x => !x.done), ids = {}; act.forEach(x => { ids[x.id] = 1; });
+  const open = n.pst.filter(x => ids[x.pid] && psAct(x) && !x.done).length;
+  const body = S.nsv === "steps" ? solveSteps(n) : S.nsv === "guide" ? solveGuide(n) : solveProbs(n);
+  const T = [["probs", "Problems", act.length], ["steps", "Kaam", open], ["guide", "Guide", 0]];
+  return `<div class="nm-stack"><h1>Solve</h1><p class="sub">Problem ko Sherlock ki tarah todo, phir pointers mein solve karo.</p>
+  <div class="pl-layout"><div class="pl-side">${solveHero(n, act)}
+  <div class="segs nm-tabs">${T.map(([k, l, c]) => `<button class="seg${S.nsv === k ? " on" : ""}" data-nmact="svw:${k}">${l}${c ? " " + c : ""}</button>`).join("")}</div></div><div class="pl-main">${body}</div></div></div>`;
+}
+// ---- Sheet (add / edit) ----
+function nmShField(f, v) {
+  const [k, ty, l0, ph, tag] = f, n = nm2(), l = l0 + (tag ? ` <em class="nm-tag">${tag}</em>` : "");
+  if (ty === "ta") return `<span class="nm-l">${l}</span><textarea class="nm-ta" rows="2" data-shf="${k}" placeholder="${esc(ph || "")}">${esc(v[k] || "")}</textarea>`;
+  if (ty === "in") return `<span class="nm-l">${l}</span><input class="nm-in" data-shf="${k}" maxlength="${k === "tag" ? 80 : 120}" placeholder="${esc(ph || "")}" value="${esc(v[k] || "")}">`;
+  if (ty === "url") return `<span class="nm-l">${l}</span><input class="nm-in" data-shf="${k}" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${esc(ph || "")}" value="${esc(v[k] || "")}">`;
+  if (ty === "date") return `<span class="nm-l">${l}</span><input class="nm-in" type="date" data-shf="${k}" value="${esc(v[k] || "")}">`;
+  if (ty === "int") return `<span class="nm-l">${l}</span><div class="nm-chips g5">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(i => `<button class="nm-chip${v[k] === i ? " on" : ""}" data-nmact="shc:${k}:${i}">${i}</button>`).join("")}</div>`;
+  if (ty === "ptype") return `<span class="nm-l">${l}</span><div class="nm-chips g2">${[["spec", "Specific (deep dive)"], ["norm", "Normal (kisi bhi type ki)"]].map(([a, b]) => `<button class="nm-tg${(v.type || "spec") === a ? " on" : ""}" data-nmact="shc:type:${a}">${b}</button>`).join("")}</div>`;
+  if (ty === "prob") { const ps = n.probs.filter(x => !x.done || x.id === v.pr); return ps.length ? `<span class="nm-l">${l}</span><div class="nm-chips">${ps.map(x => `<button class="nm-tg${v.pr === x.id ? " on" : ""}" data-nmact="shc:pr:${x.id}">${esc(x.name || "Untitled")}</button>`).join("")}</div>` : ""; }
+  if (ty === "h") return `<div class="nm-sub">${l}</div>`;
+  if (ty === "multi") { const cur = (v[k] || "").split(","); return `<span class="nm-l">${l}</span><div class="nm-chips">${ph.map((o, i) => `<button class="nm-tg${cur.indexOf(o) >= 0 ? " on" : ""}" data-nmact="shc:${k}:${i}">${o}</button>`).join("")}</div>`; }
+  if (ty === "opt") return `<span class="nm-l">${l}</span><div class="nm-chips">${ph.map((o, i) => `<button class="nm-tg${v[k] === o ? " on" : ""}" data-nmact="shc:${k}:${i}">${o}</button>`).join("")}</div>`;
+  if (ty === "pct") { const pv = Number(v[k]) || 0; return `<span class="nm-l">${l}</span><div class="nm-rng"><input type="range" min="0" max="100" step="5" value="${pv}" data-shf="${k}"><b class="nm-rv">${pv ? pv + "%" : "Set nahi"}</b></div>`; }
+  if (ty === "pprob") { const ps = n.ps.filter(x => !x.done || x.id === v.pid); return `<span class="nm-l">${l}</span>${ps.length ? `<div class="nm-chips">${ps.map(x => `<button class="nm-tg${v.pid === x.id ? " on" : ""}" data-nmact="shc:${k}:${x.id}">${esc(x.name || "Untitled")}</button>`).join("")}</div>` : `<p class="note" style="margin:6px 0 0">Pehle Problems tab se ek problem banao.</p>`}`; }
+  return "";
+}
+function nmShCollect() { if (!S.nms) return; document.querySelectorAll("#nm-sh [data-shf]").forEach(el => { S.nms.vals[el.dataset.shf] = el.value; }); }
+const nmKeyLabel = { ps: "Problem", pst: "Step", rules: "Rule", doubt: "Rule", learn: "Learning", prev: "Prevent", purpose: "Goal", viz: "Wishlist", probs: "Problem", log: "Drop" };
+function nmItemText(key, it, n) {
+  const sc = nmSchema(), L = [];
+  if (key === "probs" || key === "ps") L.push(it.name || ""); else if (key === "log") L.push("Drop " + nmFmt(it.ts));
+  sc.f.forEach(f => {
+    const v = it[f[0]], ty = f[1], lab = key === "rules" || key === "doubt" ? "" : f[2] + ": ";
+    if (ty === "h") { L.push("", "# " + f[2]); return; }
+    if (!v) return;
+    if (["ta", "url", "date", "opt", "multi"].indexOf(ty) >= 0) L.push(lab + v); else if (ty === "pct") L.push(lab + v + "%");
+  });
+  if (key === "ps") { const st = n.pst.filter(x => x.pid === it.id); if (st.length) { L.push("", "# Solution pointers"); st.forEach((x, i) => L.push((i + 1) + ". " + (x.kind === "Soch" ? "" : x.done ? "[x] " : "[ ] ") + x.t)); } }
+  return L.filter((x, i) => x !== "" || i > 0).join("\n");
+}
+function nmCopy(txt) {
+  const ok = () => nmToast("Copied"), fb = () => { const t = document.createElement("textarea"); t.value = txt; t.style.cssText = "position:fixed;opacity:0"; document.body.appendChild(t); t.select(); let r = false; try { r = document.execCommand("copy"); } catch (e) { } t.remove(); r ? ok() : nmToast("Copy nahi hua"); };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, fb); else fb();
+}
+function nmMenuRows(s, it) {
+  const r = [["shedit", "Edit karo", "Fields badlo"]], u = nmUrl(it.link);
+  if (s.key === "probs") { r.push(["shsolve", it.done ? "Dobara active karo" : "Solved mark karo", it.done ? "Reopen" : "Problem solve ho gayi"]); r.push(["shtype", (it.type || "spec") === "spec" ? "Normal mein badlo" : "Specific mein badlo", "Type switch, data safe rehta hai"]); r.push(["shtosolve", "Problem Solving mein kholo", "Sherlock template se solve karo"]); }
+  if (s.key === "ps") r.push(["shsolve", it.done ? "Dobara active karo" : "Solved mark karo", it.done ? "Reopen" : "Problem solve ho gayi"]);
+  if (s.key === "pst") { if (it.kind !== "Soch") r.push(["shtoggle", it.done ? "Dobara active karo" : "Done mark karo", it.done ? "Reopen" : "Kaam poora hua"]); r.push(["shmv:-1", "Upar le jao", "Order badlo"], ["shmv:1", "Neeche le jao", "Order badlo"]); }
+  if (s.key === "purpose") r.push(["shtoggle", it.done ? "Dobara active karo" : "Done mark karo", it.done ? "Reopen" : "Goal poora hua"]);
+  if (s.key === "viz") { if (u) r.push(["shopen", "Link kholo", nmHost(u)]); r.push(["shtoggle", it.done ? "Dobara active karo" : "Mil gaya mark karo", it.done ? "Reopen" : "Cheez mil gayi"]); }
+  if (["learn", "prev", "rules", "doubt"].indexOf(s.key) >= 0) r.push(["shpin", it.pin ? "Pin hatao" : "Pin karo", "Reader mein sabse pehle aayega"]);
+  r.push(["shcopy", "Copy karo", "Text clipboard mein"], ["shdup", "Duplicate", "Iski copy bana do"], ["shdel", "Delete karo", "Undo ka mauka milega", 1]);
+  return r;
+}
+const psAct = x => x.kind !== "Soch";
+const psDays = d => d ? Math.round((new Date(TD() + "T00:00:00") - new Date(d + "T00:00:00")) / 864e5) : 999;
+const psFlags = x => { const c = (x.chk || "").split(",").filter(Boolean).length, d = x.by ? nmDueTxt(x) : "", late = !x.done && d.indexOf("late") > 0; return c || d ? `<span class="m${late ? " nm-due late" : ""}">${[d, c ? c + "/3 check" : ""].filter(Boolean).join(" · ")}</span>` : ""; };
+function nmShViewBody(s, it, n, sc) {
+  const pc = i => nmCls(i) === "h" ? "nm-hi" : nmCls(i) === "m" ? "nm-mid" : "", rule = s.key === "rules" || s.key === "doubt";
+  let meta = "";
+  if (s.key === "probs") { const sp = (it.type || "spec") === "spec"; meta = `<span class="nm-ty${sp ? " sp" : ""}">${sp ? "Specific" : "Normal"}</span><span class="nm-vs">${it.done ? "Solved" : "Active"}</span>${it.ext ? `<span class="nm-pill ${pc(it.ext)}">${it.ext}/10</span>` : ""}`; }
+  else if (s.key === "log") meta = `${it.int ? `<span class="nm-pill ${pc(it.int)}">${it.int}/10</span>` : ""}${nmPn(n, it.pr) ? `<span class="nm-ty">${esc(nmPn(n, it.pr))}</span>` : ""}${(it.tag || "").split(",").map(x => x.trim()).filter(Boolean).map(x => `<span class="nm-vs">${esc(x)}</span>`).join("")}`;
+  else if (s.key === "purpose" || s.key === "viz") meta = `<span class="nm-vs">${it.done ? (s.key === "viz" ? "Mil gaya" : "Done") : "Active"}</span>`;
+  else if (s.key === "ps") { const st = n.pst.filter(x => x.pid === it.id && psAct(x)), d = st.filter(x => x.done).length; meta = `<span class="nm-vs">${it.done ? "Solved" : "Active"}</span>${st.length ? `<span class="nm-vs">${d}/${st.length} steps</span>` : ""}${it.pct ? `<span class="nm-pill ${pc(Math.round(it.pct / 10))}">${it.pct}%</span>` : ""}`; }
+  else if (s.key === "pst") { const p0 = n.ps.find(x => x.id === it.pid); meta = `<span class="nm-vs">${it.kind === "Soch" ? "Soch" : it.done ? "Done" : "Baaki"}</span>${p0 ? `<span class="nm-ty">${esc(p0.name || "")}</span>` : ""}`; }
+  else meta = it.pin ? `<span class="nm-vs">★ Pinned</span>` : "";
+  let blocks = "", ph = "";
+  sc.f.forEach(f => {
+    const k = f[0], ty = f[1], v = it[k]; let h = "";
+    if (ty === "h") { ph = f[2]; return; }
+    if (!v) return;
+    if (ty === "ta") h = `<div class="nm-qa">${rule ? "" : `<span class="nm-l">${f[2]}${f[4] ? ` <em class="nm-tag">${f[4]}</em>` : ""}</span>`}<p class="nm-vt${k === "w" ? " nm-warn" : ""}">${esc(v)}</p></div>`;
+    else if (ty === "date") h = `<div class="nm-qa"><span class="nm-l">${f[2]}${f[4] ? ` <em class="nm-tag">${f[4]}</em>` : ""}</span><p class="nm-vt">${esc(v)}${nmDueTxt(it) ? " · " + nmDueTxt(it) : ""}</p></div>`;
+    else if (ty === "url") { const u = nmUrl(v); if (u) h = `<div class="nm-qa"><span class="nm-l">${f[2]}${f[4] ? ` <em class="nm-tag">${f[4]}</em>` : ""}</span><p class="nm-vt">${esc(nmHost(u))}</p><a class="nm-open nm-vopen" data-nmopen href="${esc(u)}" target="_blank" rel="noopener noreferrer">Open link</a></div>`; }
+    else if (ty === "opt") h = `<div class="nm-qa"><span class="nm-l">${f[2]}${f[4] ? ` <em class="nm-tag">${f[4]}</em>` : ""}</span><div class="nm-vm"><span class="nm-vs">${esc(v)}</span></div></div>`;
+    else if (ty === "multi") h = `<div class="nm-qa"><span class="nm-l">${f[2]}${f[4] ? ` <em class="nm-tag">${f[4]}</em>` : ""}</span><div class="nm-vm">${String(v).split(",").filter(Boolean).map(x => `<span class="nm-vs">${esc(x)}</span>`).join("")}</div></div>`;
+    else if (ty === "pct") h = `<div class="nm-qa"><span class="nm-l">${f[2]}${f[4] ? ` <em class="nm-tag">${f[4]}</em>` : ""}</span><div class="nm-meter" style="margin:8px 0 4px"><i style="width:${v}%"></i></div><p class="nm-vt" style="margin:0">${v}%</p></div>`;
+    if (!h) return;
+    if (ph) { blocks += `<div class="nm-sub">${esc(ph)}</div>`; ph = ""; }
+    blocks += h;
+  });
+  let extra = "";
+  if (s.key === "probs") {
+    const dr = n.log.filter(y => y.pr === it.id), wi = dr.filter(y => y.int), avg = wi.length ? (wi.reduce((x, y) => x + y.int, 0) / wi.length).toFixed(1) : "";
+    extra = `<div class="nm-sub">Is problem ke drops${dr.length ? " · " + dr.length : ""}${avg ? " · avg " + avg : ""}</div>` + (dr.length
+      ? dr.slice(-5).reverse().map(y => `<button class="nm-r" data-nmact="sh:log:${y.id}"><span class="nm-dot ${nmCls(y.int)}"></span><span class="nm-rm"><span class="t">${esc(nmFirst(y))}</span><span class="m">${nmFmt(y.ts)}${y.int ? " · " + y.int + "/10" : ""}</span></span><span class="nm-go">›</span></button>`).join("")
+      : `<p class="note" style="margin:0">Abhi koi drop is problem se nahi jura.</p>`);
+    const sp = n.ps.find(x => x.src === it.id);
+    if (sp) { const st = n.pst.filter(x => x.pid === sp.id && psAct(x)); extra += `<div class="nm-sub">Problem Solving</div><button class="nm-r" data-nmact="gops:${sp.id}"><span class="nm-rm"><span class="t">${esc(sp.name || "Untitled")}</span><span class="m">${st.filter(x => x.done).length}/${st.length} steps</span></span><span class="nm-go">›</span></button>`; }
+  }
+  if (s.key === "ps") {
+    const all = n.pst.filter(x => x.pid === it.id), acts = all.filter(psAct), d = acts.filter(x => x.done).length, qk = S.nmqk || "Kaam";
+    extra = `<div class="nm-sub">Solution pointers${all.length ? " · " + all.length : ""}</div>${acts.length ? `<div class="ps-prog"><span>${d}/${acts.length} kaam poore</span><div class="nm-meter" style="margin:6px 0 4px"><i style="width:${Math.round(d / acts.length * 100)}%"></i></div></div>` : ""}`
+      + `<div class="ps-pts">${all.map((x, i) => x.kind === "Soch"
+        ? `<div class="ps-pt idea"><span class="ps-n">${i + 1}</span><button class="nm-rm" data-nmact="sh:pst:${x.id}"><span class="t">${esc(x.t || "")}</span><span class="m">Soch</span></button></div>`
+        : `<div class="ps-pt"><button class="nm-ck${x.done ? " on" : ""}" data-nmact="stdone:${x.id}" aria-label="Done">${ic("check", 14)}</button><button class="nm-rm" data-nmact="sh:pst:${x.id}"><span class="t${x.done ? " dn" : ""}"><b class="ps-nn">${i + 1}.</b> ${esc(x.t || "")}</span>${psFlags(x)}</button></div>`).join("")}</div>`
+      + `<div class="nm-sc" style="padding:12px 0 2px"><button class="nm-tg${qk === "Kaam" ? " on" : ""}" data-nmact="qk:Kaam">Kaam</button><button class="nm-tg${qk === "Soch" ? " on" : ""}" data-nmact="qk:Soch">Soch</button></div>`
+      + `<div class="nm-lk"><input class="nm-in" id="nm-qs" data-nmd="qs" maxlength="300" placeholder="${qk === "Soch" ? "Soch ya reasoning ka pointer" : "Kaam ka pointer"}" value="${esc(S.nmd.qs || "")}"><button class="seg on" data-nmact="stadd:${it.id}" style="flex:none;min-width:0;margin-top:6px">Add</button></div>`
+      + (psSuggest(it, n).length ? `<button class="seg" data-nmact="stfrom:${it.id}" style="margin-top:10px;width:100%">Answers se ${psSuggest(it, n).length} kaam banao</button>` : "");
+    const sr = it.src && n.probs.find(x => x.id === it.src);
+    if (sr) extra += `<div class="nm-sub">New Me se jura</div><button class="nm-r" data-nmact="gonm:${sr.id}"><span class="nm-rm"><span class="t">${esc(sr.name || "Untitled")}</span><span class="m">New Me problem</span></span><span class="nm-go">›</span></button>`;
+  }
+  if (s.key === "ps") return `${meta ? `<div class="nm-vm">${meta}</div>` : ""}${psInsight(it, n)}${extra}${blocks ? `<div class="nm-sub" style="margin-top:24px">Template ke jawab</div>${blocks}` : ""}`;
+  return `${meta ? `<div class="nm-vm">${meta}</div>` : ""}${blocks || (extra && (s.key === "ps") ? "" : `<p class="note" style="margin-top:14px">Abhi kuch likha nahi hai. Settings se Edit karke bharo.</p>`)}${extra}`;
+}
+function nmShRender() {
+  let el = document.getElementById("nm-sh");
+  const s = S.nms;
+  if (!s) { if (el) el.remove(); document.body.style.overflow = ""; nmSync(); return; }
+  const sc = nmSchema(), n = nm2(), editing = !!s.id, it = editing ? n[s.key].find(x => x.id === s.id) : null;
+  const mode = s.mode || "edit";
+  const old = el && el.querySelector(".pb"), st = old && s.lm === mode ? old.scrollTop : 0; s.lm = mode;
+  if (!el) { el = document.createElement("div"); el.id = "nm-sh"; el.className = "nm-new"; setTimeout(() => el.classList.remove("nm-new"), 500); el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); document.body.appendChild(el); }
+  const kl = nmKeyLabel[s.key] || "";
+  const vt = !it ? "" : s.key === "probs" || s.key === "ps" ? (it.name || "Untitled") : s.key === "log" ? "Drop · " + nmFmt(it.ts) : s.key === "viz" ? (it.t || "Wishlist") : kl;
+  const title = !editing ? "Naya · " + sc.t : mode === "edit" ? "Edit · " + sc.t : mode === "menu" ? "Settings" : vt;
+  let body = "", foot = "", right = `<button class="nm-x" data-nmact="shx" aria-label="Close">${ic("x", 14)}</button>`;
+  if (mode === "view" && it) {
+    body = nmShViewBody(s, it, n, sc);
+    right = `<button class="nm-x" data-nmact="shgear">Settings</button>` + right;
+    foot = `<button class="seg" data-nmact="shx">Close</button>` +
+      (s.key === "probs" ? `<button class="seg on" data-nmact="dropfor:${it.id}">+ Drop likho</button>`
+        : s.key === "ps" ? `<button class="seg on" data-nmact="rdps:${it.id}">Solution padho</button>`
+        : s.key === "purpose" || (s.key === "pst" && it.kind !== "Soch") ? `<button class="seg on" data-nmact="shtoggle">${it.done ? "Reopen" : "Done mark karo"}</button>`
+        : "");
+  } else if (mode === "menu" && it) {
+    body = `<div class="nm-menu">${nmMenuRows(s, it).map(r => `<button class="nm-r" data-nmact="${r[0]}"><span class="nm-rm"><span class="t"${r[3] ? ' style="color:var(--bad)"' : ""}>${r[1]}</span><span class="m">${esc(r[2] || "")}</span></span><span class="nm-go">›</span></button>`).join("")}</div>`;
+    foot = `<button class="seg" data-nmact="shview">Back</button>`;
+  } else {
+    body = sc.f.map(f => nmShField(f, s.vals)).join("") + (s.err ? `<p class="err">${esc(s.err)}</p>` : "");
+    foot = `<button class="seg on" data-nmact="shsave">Save</button>` + (editing ? `<button class="seg" data-nmact="shview">Cancel</button>` : "");
+  }
+  el.innerHTML = `<button class="scrim" data-nmact="shx" aria-label="Close"></button>
+  <div class="panel"><div class="ph"><b>${esc(title)}</b><div class="nm-hr">${right}</div></div><div class="pb">${body}</div><div class="pf">${foot}</div></div>`;
+  el.querySelector(".pb").scrollTop = st;
+  el.querySelectorAll(".nm-ta").forEach(nkFit);
+  document.body.style.overflow = "hidden"; nmSync();
+}
+function nmShOpen(key, id, pre) {
+  const n = nm2(); let vals = {};
+  if (id && id !== "new") { const it = n[key].find(x => x.id === id); if (!it) return; vals = Object.assign({}, it); } else { id = null; vals = Object.assign({ type: "spec" }, pre || {}); }
+  S.nms = { key, id, vals, err: "", mode: id ? "view" : "edit" };
+  const tt = document.getElementById("nm-toast"); if (tt) tt.className = "";
+  nmShRender();
+  const f = document.querySelector("#nm-sh [data-shf]"); if (f && !id) setTimeout(() => f.focus(), 60);
+}
+function nmShSave() {
+  const s = S.nms; if (!s) return; nmShCollect();
+  const sc = nmSchema(), v = s.vals, n = nm2(), arr = n[s.key], T = k => (v[k] || "").trim();
+  const ok = { log: ["what", "how", "anx", "obj", "feel"].some(T), probs: !!T("name"), purpose: !!T("t"), viz: !!T("t"), learn: !!(T("l") || T("w")), prev: !!(T("p") || T("m")), rules: !!T("t"), doubt: !!T("t"), ps: !!T("name"), pst: !!T("t") }[s.key];
+  if (!ok) { s.err = s.key === "probs" || s.key === "ps" ? "Problem ka naam likho." : "Kuch to likho."; return nmShRender(); }
+  if (s.key === "pst" && !v.pid) { s.err = "Pehle problem chuno."; return nmShRender(); }
+  let it = s.id ? arr.find(x => x.id === s.id) : null;
+  if (!it) {
+    it = { id: nmId() };
+    if (s.key === "log") { const now = new Date(); it.ts = TD() + " " + pad(now.getHours()) + ":" + pad(now.getMinutes()); }
+    if (s.key === "probs") { it.type = v.type || "spec"; it.done = false; }
+    if (s.key === "purpose" || s.key === "viz" || s.key === "pst") it.done = false;
+    if (s.key === "ps") { it.done = false; it.src = v.src || ""; }
+    arr.push(it);
+  }
+  sc.f.forEach(([k, ty]) => { if (ty === "int") it[k] = v[k] || 0; else if (ty === "pct") it[k] = Number(v[k]) || 0; else if (ty === "prob" || ty === "pprob") it[k] = v[k] || ""; else if (ty === "ptype" || ty === "h") return; else it[k] = (v[k] || "").trim().slice(0, 2000); });
+  if (s.key === "pst" && !it.kind) it.kind = "Kaam";
+  const was = !!s.id; save();
+  if (was) { s.vals = Object.assign({}, it); s.mode = "view"; s.err = ""; nmShRender(); } else { S.nms = null; nmShRender(); }
+  render(); nmToast("Saved");
+}
+function nmToast(m, undo) {
+  let el = document.getElementById("nm-toast");
+  if (!el) { el = document.createElement("div"); el.id = "nm-toast"; document.body.appendChild(el); }
+  el.innerHTML = `<span>${esc(m)}</span>${undo ? `<button data-nmact="undo">Undo</button>` : ""}`; el.className = "show";
+  clearTimeout(nmToast.t); nmToast.t = setTimeout(() => { el.className = ""; }, 5000);
+}
+function nmExport() {
+  const n = nm2(), L = ["NEW ME"], sec = (t, a) => { L.push("", "== " + t + " =="); a.forEach(x => L.push("- " + x)); };
+  sec("Read everyday", n.rules.map(x => x.t)); sec("Read when in doubt", n.doubt.map(x => x.t));
+  sec("Learnings", n.learn.map(x => nmLt(x) + (x.w ? "  [WARNING: " + x.w + "]" : ""))); sec("Preventive measures", n.prev.map(x => (x.p || "") + " -> " + (x.m || "")));
+  sec("Problems", n.probs.map(x => (x.type === "norm" ? "Normal" : "Specific") + ": " + x.name + (x.done ? " (solved)" : "")));
+  sec("Problem solving", n.ps.map(x => x.name + (x.done ? " (solved)" : "") + (x.story ? "\n     " + x.story : "") + n.pst.filter(y => y.pid === x.id).map((y, i) => "\n     " + (i + 1) + ". " + (y.kind === "Soch" ? "" : y.done ? "[x] " : "[ ] ") + y.t).join("")));
+  sec("Purpose", n.purpose.map(x => (x.done ? "[x] " : "[ ] ") + x.t + (x.by ? " (" + x.by + ")" : ""))); sec("Wishlist", n.viz.map(x => x.t + (x.link ? " - " + x.link : "")));
+  sec("Data drops", n.log.map(x => x.ts + " [" + (x.int || "-") + "/10] " + [x.what, x.how, x.anx, x.obj, x.feel].filter(Boolean).join(" | ")));
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([L.join("\n")], { type: "text/plain" })); a.download = "new-me.txt";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+// ---- Reader ----
+function nmRd() {
+  let el = document.getElementById("nm-rd"); const r = S.rd;
+  if (!r) { if (el) el.remove(); document.body.style.overflow = ""; nmSync(); return; }
+  if (!el) { el = document.createElement("div"); el.id = "nm-rd"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); document.body.appendChild(el); }
+  const it = r.items[r.i], last = r.i === r.items.length - 1, title = r.title || (r.kind === "doubt" ? "Read when in doubt" : "Read everyday");
+  el.innerHTML = `<div class="top"><span>${title}${it ? " · " + (r.i + 1) + "/" + r.items.length : ""}</span><button class="nm-x" data-nmact="rdclose" aria-label="Close">${ic("x", 14)}</button></div>
+    ${it ? `<div class="nm-prog">${r.items.map((_, i) => `<i class="${i <= r.i ? "on" : ""}"></i>`).join("")}</div>
+    <div class="txt"><div>${it.k ? `<div class="kick">${esc(it.k)}</div>` : ""}<span>${esc(it.t)}</span>${it.s ? `<div class="sub2">${esc(it.s)}</div>` : ""}</div></div>
+    <div class="btns"><button class="seg" data-nmact="rdprev" ${r.i === 0 ? "disabled" : ""}>Back</button><button class="seg on" data-nmact="${last ? "rddone" : "rdnext"}">${last ? "Done" : "Next"}</button></div>`
+    : `<div class="txt"><span>Is list mein abhi koi rule nahi hai. Config mein jodo.</span></div><div class="btns"><button class="seg on" data-nmact="rdclose">Close</button></div>`}`;
+  document.body.style.overflow = "hidden";
+}
+// ---- Events ----
+let nmTx = 0;
+document.addEventListener("touchstart", e => { if (S.rd) nmTx = e.touches[0].clientX; }, { passive: true });
+document.addEventListener("touchend", e => { if (!S.rd) return; const dx = e.changedTouches[0].clientX - nmTx, r = S.rd; if (Math.abs(dx) < 60) return; if (dx < 0 && r.i < r.items.length - 1) { r.i++; nmRd(); } else if (dx > 0 && r.i > 0) { r.i--; nmRd(); } }, { passive: true });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && S.nmw) { nmWzCollect(); if ((S.nmw.vals.name || "").trim()) nmWzSave(); S.nmw = null; nmWz(); return render(); }
+  if (e.key === "Escape" && S.nms) { S.nms = null; return nmShRender(); }
+  if (S.nmw && e.key === "Enter" && e.target && e.target.tagName === "INPUT" && e.target.type !== "range") { e.preventDefault(); const nb = document.querySelector('#nm-wz [data-nmact="wzn"]'); if (nb) nb.click(); return; }
+  if (!S.rd) return; const r = S.rd;
+  if (e.key === "Escape") { S.rd = null; nmRd(); } else if (e.key === "ArrowRight" && r.i < r.items.length - 1) { r.i++; nmRd(); } else if (e.key === "ArrowLeft" && r.i > 0) { r.i--; nmRd(); }
+});
+document.addEventListener("input", e => {
+  const el = e.target; if (!el || !el.classList) return;
+  if (el.dataset && el.dataset.nmd) {
+    S.nmd = S.nmd || {}; S.nmd[el.dataset.nmd] = el.value;
+    if (el.dataset.nmd === "q") { const q = el.value.toLowerCase(); document.querySelectorAll("#nm-rows [data-nms]").forEach(r => { r.hidden = !!q && r.dataset.nms.indexOf(q) < 0; }); }
+  }
+  if (el.type === "range") { const o = el.parentNode.querySelector(".nm-rv"); if (o) o.textContent = +el.value ? el.value + "%" : "Set nahi"; }
+  if (el.classList.contains("nm-ta")) nkFit(el);
+});
+document.addEventListener("change", e => {
+  const el = e.target, k = el && el.dataset && el.dataset.nmf; if (!k) return;
+  const p = k.split("|"), n = nm2(), it = (n[p[0]] || []).find(x => x.id === p[1]);
+  if (it) { it[p[2]] = el.value.trim().slice(0, 2000); save(); }
+});
+document.addEventListener("click", e => {
+  const a = e.target.closest("a[data-nmopen]");
+  if (a) { e.preventDefault(); e.stopPropagation(); const h = a.getAttribute("href"); if (h && h !== "#") window.open(h, "_blank", "noopener,noreferrer"); }
+}, true);
+document.addEventListener("click", e => {
+  const b = e.target.closest("button[data-nmact]");
+  if (!b || b.disabled) return;
+  S.nmo = S.nmo || {}; S.nmd = S.nmd || {};
+  const a = b.dataset.nmact, n = nm2(), p = a.split(":");
+  const g = id => { const x = document.getElementById(id); return x ? x.value.trim().slice(0, 2000) : ""; };
+  // reader
+  if (a === "rdclose") { S.rd = null; return nmRd(); }
+  if (a === "rdnext") { S.rd.i++; return nmRd(); }
+  if (a === "rdprev") { S.rd.i = Math.max(0, S.rd.i - 1); return nmRd(); }
+  if (a === "rddone") { const pid = S.rd.psid; if (pid) { const p0 = n.ps.find(x => x.id === pid); if (p0) p0.seen = TD(); } else n.read[TD()] = 1; save(); S.rd = null; nmRd(); return render(); }
+  if (p[0] === "rd") {
+    const items = p[1] === "doubt"
+      ? nmOrder(n.doubt).map(x => ({ t: x.t, k: "Doubt" })).concat(nmPin(n.prev).filter(x => x.p || x.m).map(x => ({ t: x.m || x.p, s: x.p && x.m ? "Pattern: " + x.p : "", k: "Prevent" })))
+      : nmOrder(n.rules).map(x => ({ t: x.t, k: "Rule" })).concat(nmPin(n.learn).filter(x => nmLt(x)).map(x => ({ t: nmLt(x), s: x.w, k: "Learning" })));
+    S.rd = { kind: p[1], items, i: 0 }; return nmRd();
+  }
+  // sheet
+  if (a === "shgear") { nmShCollect(); S.nms.mode = "menu"; return nmShRender(); }
+  if (a === "shedit") { S.nms.mode = "edit"; return nmShRender(); }
+  if (a === "shview") { const it0 = n[S.nms.key].find(x => x.id === S.nms.id); if (it0) S.nms.vals = Object.assign({}, it0); S.nms.mode = "view"; S.nms.err = ""; return nmShRender(); }
+  const shBack = msg => { const s0 = S.nms, it0 = n[s0.key].find(x => x.id === s0.id); if (it0) s0.vals = Object.assign({}, it0); s0.mode = "view"; save(); nmShRender(); render(); if (msg) nmToast(msg); };
+  if (a === "shtoggle") { const it0 = n[S.nms.key].find(x => x.id === S.nms.id); if (it0) { it0.done = !it0.done; return shBack(it0.done ? "Done" : "Reopened"); } return; }
+  if (a === "shpin") { const it0 = n[S.nms.key].find(x => x.id === S.nms.id); if (it0) { it0.pin = !it0.pin; return shBack(it0.pin ? "Pinned" : "Unpinned"); } return; }
+  if (a === "shtype") { const it0 = n.probs.find(x => x.id === S.nms.id); if (it0) { it0.type = (it0.type || "spec") === "spec" ? "norm" : "spec"; S.nms.vals.type = it0.type; return shBack("Type badal gaya"); } return; }
+  if (a === "shopen") { const it0 = n[S.nms.key].find(x => x.id === S.nms.id), u = it0 && nmUrl(it0.link); if (u) window.open(u, "_blank", "noopener,noreferrer"); return; }
+  if (a === "shcopy") { const it0 = n[S.nms.key].find(x => x.id === S.nms.id); if (it0) nmCopy(nmItemText(S.nms.key, it0, n)); return; }
+  if (a === "shdup") {
+    const s0 = S.nms, arr = n[s0.key], i = arr.findIndex(x => x.id === s0.id); if (i < 0) return;
+    const cp = Object.assign({}, arr[i], { id: nmId() });
+    if (s0.key === "log") { const nw = new Date(); cp.ts = TD() + " " + pad(nw.getHours()) + ":" + pad(nw.getMinutes()); }
+    else if (s0.key === "probs") { cp.name = (cp.name || "") + " (copy)"; cp.done = false; }
+    else if (s0.key === "purpose" || s0.key === "viz") { cp.t = (cp.t || "") + " (copy)"; cp.done = false; }
+    if (s0.key === "ps") { cp.name = (cp.name || "") + " (copy)"; cp.done = false; cp.src = ""; n.pst.filter(x => x.pid === s0.id).forEach(x => n.pst.push(Object.assign({}, x, { id: nmId(), pid: cp.id, done: false }))); }
+    if (s0.key === "pst") cp.done = false;
+    arr.splice(i + 1, 0, cp); save(); S.nms = null; nmShRender(); render(); return nmToast("Duplicate ban gaya");
+  }
+  if (p[0] === "svw") { S.nsv = p[1]; window.scrollTo(0, 0); return render(); }
+  if (p[0] === "spf") { S.nspf = p[1]; return render(); }
+  if (p[0] === "ssf") { S.nssf = p[1]; return render(); }
+  if (p[0] === "sg") { S.nsg = p[1]; return render(); }
+  if (p[0] === "stdone") { const it0 = n.pst.find(x => x.id === p[1]); if (it0) { it0.done = !it0.done; save(); } if (S.nms) nmShRender(); return render(); }
+  if (p[0] === "stadd") { const tx = g("nm-qs"); if (!tx) return; n.pst.push({ id: nmId(), pid: p[1], t: tx.slice(0, 300), done: false, chk: "", note: "", kind: S.nmqk || "Kaam" }); delete S.nmd.qs; save(); nmShRender(); render(); const q0 = document.getElementById("nm-qs"); if (q0) q0.focus(); return; }
+  if (p[0] === "shmv") {
+    const s0 = S.nms, i = n.pst.findIndex(x => x.id === s0.id), d = +p[1]; if (i < 0) return;
+    let j = i + d; while (j >= 0 && j < n.pst.length && n.pst[j].pid !== n.pst[i].pid) j += d;
+    if (j < 0 || j >= n.pst.length) return nmToast("Aur aage nahi ja sakta");
+    const t0 = n.pst[i]; n.pst[i] = n.pst[j]; n.pst[j] = t0; return shBack("Order badla");
+  }
+  if (a === "sample") {
+    const id = nmId(); n.ps.push({ id, name: "Main khush nahi hoon (sample)", done: false, src: "", nature: "Emotional", pct: 50 });
+    NM_SAMPLE.forEach((t, i) => n.pst.push({ id: nmId(), pid: id, t, done: false, chk: "", note: "", kind: i < 7 ? "Soch" : "Kaam" }));
+    save(); S.nsv = "probs"; S.nspf = "act"; render(); return nmShOpen("ps", id);
+  }
+  if (a === "shtosolve") {
+    const it0 = n.probs.find(x => x.id === S.nms.id); if (!it0) return;
+    const ex = n.ps.find(x => x.src === it0.id); S.nms = null; nmShRender(); nmGoTab("solve"); S.nsv = "probs"; render(); window.scrollTo(0, 0);
+    return ex ? nmShOpen("ps", ex.id) : nmWzOpen(null, { name: it0.name || "", trig: it0.trig || "", wrong: it0.notes || "", src: it0.id });
+  }
+  if (p[0] === "gops") { S.nms = null; nmShRender(); nmGoTab("solve"); S.nsv = "probs"; render(); window.scrollTo(0, 0); return nmShOpen("ps", p[1]); }
+  if (p[0] === "gonm") { S.nms = null; nmShRender(); nmGoTab("newme"); S.nmv = "probs"; render(); window.scrollTo(0, 0); return nmShOpen("probs", p[1]); }
+  if (p[0] === "rdps") {
+    const it0 = n.ps.find(x => x.id === p[1]); if (!it0) return;
+    const items = [{ k: "Problem", t: it0.story || it0.name || "" }];
+    n.pst.filter(x => x.pid === it0.id).forEach((x, i) => items.push({ k: (x.kind === "Soch" ? "Soch " : "Kaam ") + (i + 1), t: x.t, s: x.note || "" }));
+    if (it0.outcome) items.push({ k: "Long term", t: it0.outcome });
+    S.nms = null; nmShRender(); S.rd = { kind: "ps", title: it0.name || "Solution", psid: it0.id, items, i: 0 }; return nmRd();
+  }
+  if (p[0] === "qk") { S.nmqk = p[1]; nmShRender(); const q0 = document.getElementById("nm-qs"); if (q0) q0.focus(); return; }
+  if (p[0] === "wz") return nmWzOpen(p[1] === "new" ? null : p[1]);
+  if (a === "wzx") { nmWzCollect(); if ((S.nmw.vals.name || "").trim()) nmWzSave(); S.nmw = null; nmWz(); return render(); }
+  if (a === "wzn" || a === "wzs") {
+    nmWzCollect(); const w = S.nmw;
+    if (w.i === 0 && !(w.vals.name || "").trim()) { w.err = "Problem ka naam likho."; return nmWz(); }
+    w.err = ""; nmWzSave(); w.i++; w.anim = 1; return nmWz();
+  }
+  if (a === "wzp") { nmWzCollect(); const w = S.nmw; if ((w.vals.name || "").trim()) nmWzSave(); w.i = Math.max(0, w.i - 1); w.anim = 1; return nmWz(); }
+  if (p[0] === "wzc") {
+    nmWzCollect(); const v = S.nmw.vals, f = NM_SCH.ps.f.find(x => x[0] === p[1]), val = p[2];
+    if (f[1] === "multi") { const o = f[3][+val], cur = (v[p[1]] || "").split(",").filter(Boolean), i = cur.indexOf(o); if (i >= 0) cur.splice(i, 1); else cur.push(o); v[p[1]] = cur.join(","); }
+    else if (f[1] === "opt") { const o = f[3][+val]; v[p[1]] = v[p[1]] === o ? "" : o; }
+    else if (f[1] === "pct") v[p[1]] = v[p[1]] === +val ? 0 : +val;
+    return nmWz();
+  }
+  if (a === "wzsteps" || p[0] === "stfrom") {
+    const id = a === "wzsteps" ? S.nmw.id : p[1], it0 = n.ps.find(x => x.id === id); if (!it0) return;
+    const sg = psSuggest(it0, n); sg.forEach(t => n.pst.push({ id: nmId(), pid: it0.id, t, done: false, chk: "", note: "", by: "", kind: "Kaam" })); save();
+    if (a === "wzsteps") { S.nmw = null; nmWz(); render(); return nmShOpen("ps", id); }
+    nmShRender(); render(); return nmToast(sg.length + " kaam ban gaye");
+  }
+  if (a === "wzdone") { const id = S.nmw.id; S.nmw = null; nmWz(); render(); return id ? nmShOpen("ps", id) : undefined; }
+  if (a === "wzform") {
+    nmWzCollect(); const w = S.nmw, vals = Object.assign({}, w.vals); if ((vals.name || "").trim()) nmWzSave(); const id = w.id; S.nmw = null; nmWz(); render();
+    if (id) { nmShOpen("ps", id); S.nms.mode = "edit"; return nmShRender(); } return nmShOpen("ps", "new", vals);
+  }
+  if (a === "shx") { S.nms = null; return nmShRender(); }
+  if (a === "shsave") return nmShSave();
+  if (p[0] === "sh") return nmShOpen(p[1], p[2]);
+  if (p[0] === "shc") {
+    nmShCollect(); const v = S.nms.vals, val = p[2], fd = nmSchema().f.find(x => x[0] === p[1]), fty = fd && fd[1];
+    if (fty === "multi") { const o = fd[3][+val], cur = (v[p[1]] || "").split(",").filter(Boolean), i = cur.indexOf(o); if (i >= 0) cur.splice(i, 1); else cur.push(o); v[p[1]] = cur.join(","); }
+    else if (fty === "opt") { const o = fd[3][+val]; v[p[1]] = v[p[1]] === o ? "" : o; }
+    else if (fty === "pct") v[p[1]] = v[p[1]] === +val ? 0 : +val;
+    else if (fty === "pprob") v[p[1]] = v[p[1]] === val ? "" : val;
+    else if (p[1] === "int" || p[1] === "ext") v[p[1]] = v[p[1]] === +val ? 0 : +val;
+    else if (p[1] === "pr") v.pr = v.pr === val ? "" : val;
+    else v[p[1]] = val;
+    return nmShRender();
+  }
+  if (a === "shdel") {
+    const s = S.nms, arr = n[s.key], i = arr.findIndex(x => x.id === s.id);
+    if (i >= 0) { const u = { key: s.key, item: arr[i], idx: i }; if (s.key === "ps") { u.steps = n.pst.filter(x => x.pid === s.id); n.pst = n.pst.filter(x => x.pid !== s.id); } S.nmundo = u; arr.splice(i, 1); save(); }
+    S.nms = null; nmShRender(); render(); return nmToast("Deleted", true);
+  }
+  if (a === "shsolve") { nmShCollect(); const s = S.nms, it = n[s.key].find(x => x.id === s.id); if (it) { it.done = !it.done; save(); } S.nms = null; nmShRender(); return render(); }
+  if (a === "undo") { const u = S.nmundo; if (u && n[u.key]) { n[u.key].splice(Math.min(u.idx, n[u.key].length), 0, u.item); if (u.steps) n.pst = n.pst.concat(u.steps); S.nmundo = null; save(); const t = document.getElementById("nm-toast"); if (t) t.className = ""; render(); } return; }
+  if (a === "fab" && S.tab === "more" && S.moreTab === "solve") { if (S.nsv === "steps" && !n.ps.some(x => !x.done)) return nmToast("Pehle ek problem banao"); if (S.nsv === "steps") return nmShOpen("pst", "new"); return nmWzOpen(null); }
+  if (a === "fab") { const m = { drops: "log", probs: "probs" }[S.nmv] || { goal: "purpose", learn: "learn", prev: "prev", wish: "viz" }[S.nmp || "goal"]; return nmShOpen(m, "new"); }
+  if (p[0] === "dropfor") { S.nms = null; nmShRender(); S.nmv = "drops"; render(); window.scrollTo(0, 0); return nmShOpen("log", "new", { pr: p[1] }); }
+  // navigation / state
+  if (p[0] === "view") { S.nmv = p[1]; window.scrollTo(0, 0); }
+  else if (p[0] === "sr") S.nmr = p[1];
+  else if (p[0] === "sp") S.nmp = p[1];
+  else if (p[0] === "pf") S.nmpf = p[1];
+  else if (p[0] === "fp") S.nmfp = p[1];
+  else if (a === "tgl:cfg") S.nmo.cfg = !S.nmo.cfg;
+  else if (a === "rot") S.nmrot = (S.nmrot || 0) + 1;
+  else if (a === "readtoday") { if (n.read[TD()]) delete n.read[TD()]; else n.read[TD()] = 1; save(); }
+  else if (a === "exp") { nmExport(); return; }
+  else if (a === "cfgedit") { S.tab = "more"; S.moreTab = "set"; S.modal = null; S.cm = null; window.scrollTo(0, 0); render(); setTimeout(() => { const el = document.getElementById("cfg-newme"); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 60); return; }
+  else if (a === "addqn") {
+    const tx = g("nm-qn"); if (!tx) return; const now = new Date();
+    n.log.push({ id: nmId(), ts: TD() + " " + pad(now.getHours()) + ":" + pad(now.getMinutes()), int: 0, what: tx.slice(0, 300), how: "", anx: "", obj: "", feel: "", tag: "", pr: "" }); delete S.nmd.qn; save();
+  }
+  else if (p[0] === "done") { const it = (n[p[1]] || []).find(x => x.id === p[2]); if (it) { it.done = !it.done; save(); } }
+  // config list editor
+  else if (p[0] === "pin") { const it = n[p[1]].find(x => x.id === p[2]); if (it) { it.pin = !it.pin; save(); } }
+  else if (p[0] === "mv") { const arr = n[p[1]], i = arr.findIndex(x => x.id === p[2]), j = i + (+p[3]); if (i >= 0 && j >= 0 && j < arr.length) { const t0 = arr[i]; arr[i] = arr[j]; arr[j] = t0; save(); } }
+  else if (p[0] === "rst") { if (S.nmdel !== "rst:" + p[1]) S.nmdel = "rst:" + p[1]; else { n[p[1]] = (p[1] === "rules" ? NM_RULES : NM_DOUBT).map(t => ({ id: nmId(), t })); S.nmdel = null; save(); } }
+  else if (p[0] === "add" && NM_F[p[1]]) {
+    const key = p[1], it = { id: nmId() }; NM_F[key].forEach(x => { it[x.f] = g(`nma-${key}-${x.f}`); });
+    if (!it.t) return; n[key].push(it); NM_F[key].forEach(x => { delete S.nmd["add:" + key + ":" + x.f]; }); save();
+  }
+  else if (p[0] === "del") { const tag = p[1] + ":" + p[2]; if (S.nmdel !== tag) S.nmdel = tag; else { n[p[1]] = (n[p[1]] || []).filter(x => x.id !== p[2]); S.nmdel = null; save(); } }
+  else return;
+  render();
+});
+
+function moreTab() {
+  const sub = S.moreTab = S.moreTab || "newme";
+  const tabs = [["newme","New Me"],["solve","Solve"],["set","Config"]];
+  const icons = {
+    newme: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5"/></svg>',
+    solve: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>',
+    set: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>'
+  };
+  const inner = sub === "solve" ? solveTab() : sub === "set" ? settings() : newme();
+  const head = '<div class="dcard mt-head" style="margin-bottom:6px"><div class="hi" style="margin-bottom:4px">MORE</div><h1 style="margin:4px 0 6px">Tools & settings</h1><p class="sub" style="margin:0">New Me, Solve, aur app settings — sab yahin.</p></div>';
+  const bar = '<div class="segs nm-tabs mt-bar">' + tabs.map(([k,l])=>'<button class="seg'+(sub===k?' on':'')+'" data-moretab="'+k+'">'+(icons[k]||'')+'<span style="margin-left:6px">'+l+'</span></button>').join('') + '</div>';
+  const top = head + bar;
+  return top + inner;
+}
+
 function render() {
   try {
     const app = document.getElementById("app");
@@ -4766,9 +5729,11 @@ function render() {
     const sy = window.scrollY;
     LASTVIEW = view;
     app.className = "wrap t-" + S.tab + (animate ? "" : " noanim");
-    app.innerHTML = nbar() + (S.storageError && S.tab !== "set" ? `<div class="dcard" style="border:1px solid var(--bad)"><b style="color:var(--bad)">Storage warning</b><p class="note">${esc(S.storageMessage)}</p></div>` : "") + (S.tab === "nuke" ? nuke() : S.tab === "plan" ? plan() : S.tab === "review" ? review() : S.tab === "set" ? settings() : dash());
+    app.innerHTML = nbar() + (S.storageError && S.tab !== "set" && !(S.tab === "more" && S.moreTab === "set") ? `<div class="dcard" style="border:1px solid var(--bad)"><b style="color:var(--bad)">Storage warning</b><p class="note">${esc(S.storageMessage)}</p></div>` : "") + (S.tab === "more" ? moreTab() : S.tab === "nuke" ? nuke() : S.tab === "plan" ? plan() : S.tab === "review" ? review() : S.tab === "set" ? settings() : dash());
     document.querySelectorAll(".tabs button, .side [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === S.tab));
+    const mtb = document.querySelector(".mt-bar"); if (mtb) document.documentElement.style.setProperty("--mt-h", mtb.offsetHeight + "px");
     document.querySelectorAll(".nk-ta").forEach(nkFit);
+    document.querySelectorAll(".nm-ta").forEach(nkFit);
     document.querySelectorAll(".chart-scroll").forEach(el => { el.scrollLeft = el.scrollWidth; });
     if (!animate) window.scrollTo(0, sy);
     renderModal();
@@ -4780,9 +5745,18 @@ function render() {
 
 document.addEventListener("click", e => {
   if (S.rngOpen && !e.target.closest(".pz-dd")) { S.rngOpen = false; render(); }
+  if (S.plTp && !e.target.closest(".pl-tp,.pl-theme")) { S.plTp = false; render(); }
   const t = e.target.closest("button");
   if (!t) return;
 
+  if (t.dataset.moretab) {
+    clickAudio(); haptic(10);
+    S.moreTab = t.dataset.moretab;
+    if (S.moreTab === "newme") { S.nmv = S.nmv || "read"; }
+    if (S.moreTab === "solve") { S.nsv = S.nsv || "guide"; }
+    window.scrollTo(0, 0);
+    return render();
+  }
   if (t.dataset.tab) {
     clickAudio();
     haptic(10);
@@ -4793,6 +5767,7 @@ document.addEventListener("click", e => {
     S.tmsg = "";
     S.bk = "";
     S.undo = null; S.rmsg = ""; S.se = null; S.modal = null; S.cm = null;
+    if (S.tab === "more" && !S.moreTab) S.moreTab = "newme";
     window.scrollTo(0, 0);
     // paint the nav feedback first, then build the page on the next frame (keeps the tap instant)
     document.querySelectorAll(".tabs button, .side [data-tab]").forEach(b => b.classList.toggle("on", b.dataset.tab === S.tab));
@@ -5055,7 +6030,7 @@ document.addEventListener("input", e => {
   }
 });
 
-Object.assign(S, { nkd: TD(), nkw: true, nkf: true, delArm: null, se: null, nts: null, ntName: "", ntc: 0, modal: null, undo: null, rmsg: "" });
+Object.assign(S, { nkd: TD(), nkw: true, nkf: true, delArm: null, se: null, nts: null, ntName: "", ntc: 0, modal: null, undo: null, rmsg: "", moreTab: "newme" });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && (S.modal || S.cm)) { S.modal = null; S.cm = null; render(); } });
 document.addEventListener("keydown", e => {
   if (e.key !== "Enter" || e.isComposing) return;
@@ -5289,6 +6264,370 @@ html:root[data-amoled] :is(.hero, .nk-hero) {
 .nk-hero .nk-bar i::after { width: 12px; height: 12px; margin-top: -6px; right: -5px; box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 35%, transparent); }
 .nk-hero .nk-note { margin-top: 11px; font-size: 8.5px; }
 .nk-hero .nk-note span:nth-child(2) { padding: 4px 10px; }
+
+/* ============ PLANNER MODE (Not Another Planner look) ============ */
+html:root[data-planner]{--pl-fg:#fff;--pl-base:#0a0908}
+html:root[data-planner][data-theme="light"]{--pl-fg:#15110f;--pl-base:#fdfbf9}
+html:root[data-planner]{
+  --bg:var(--pl-base);
+  --card:color-mix(in srgb,var(--pl-fg) 4%,var(--pl-base));
+  --solid:color-mix(in srgb,var(--pl-fg) 6%,var(--pl-base));
+  --fill:color-mix(in srgb,var(--pl-fg) 6%,var(--pl-base));
+  --fill-hover:color-mix(in srgb,var(--pl-fg) 10%,var(--pl-base));
+  --ink:var(--pl-fg);
+  --mute:color-mix(in srgb,var(--pl-fg) 53%,var(--pl-base));
+  --line:color-mix(in srgb,var(--pl-fg) 11%,var(--pl-base));
+  --line-strong:color-mix(in srgb,var(--pl-fg) 18%,var(--pl-base));
+  --ring-off:color-mix(in srgb,var(--pl-fg) 12%,var(--pl-base));
+  --sh:inset 0 1px 0 color-mix(in srgb,var(--pl-fg) 5%,transparent);
+  --radius:20px;
+  --ok:#2fd67b;--warn:#e8a100;--bad:#ff3b4e;
+}
+html:root[data-planner][data-theme="light"]{--bg:#efebe6}
+html:root[data-planner] body{font-family:Inter,system-ui,sans-serif;letter-spacing:0}
+html:root[data-planner] body::before{
+  background:
+    radial-gradient(ellipse 120% 34% at 0% 0%,color-mix(in srgb,var(--brand) 34%,transparent),color-mix(in srgb,var(--brand) 8%,transparent) 55%,transparent 80%),
+    radial-gradient(ellipse 80% 30% at 100% 100%,color-mix(in srgb,var(--brand) 10%,transparent),transparent 70%) !important}
+html:root[data-planner][data-theme="light"] body::before{
+  background:
+    radial-gradient(circle at 8% -6%,color-mix(in srgb,var(--brand) 48%,transparent),transparent 42%),
+    radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--brand) 28%,transparent),transparent 45%) !important}
+
+/* type */
+html:root[data-planner] :is(h1,.big,.num,.pct,.tv,.rt,.mc b,.dchip b,.step .v,.nk-left b,.nk-date b,.nk-clock b,.clk b){font-family:Anton,sans-serif !important;font-weight:400 !important;letter-spacing:.5px;text-transform:uppercase}
+html:root[data-planner] h1{font-size:30px;line-height:1.05}
+html:root[data-planner] h2{font:600 12px 'JetBrains Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:color-mix(in srgb,var(--pl-fg) 62%,var(--pl-base))}
+html:root[data-planner] :is(.cat,.hi,.hs,.hs2,.sub,.tile .tl,.lk-hd em,.chd small,.tip){font-family:'JetBrains Mono',monospace !important;text-transform:uppercase;letter-spacing:.14em;font-size:10.5px}
+html:root[data-planner] .cat{color:color-mix(in srgb,var(--pl-fg) 73%,var(--pl-base))}
+html:root[data-planner] :is(.seg,.btn-mini,.back,.theme-switch-btn,.lk-hd,.side button,.wpill,.pills span,.tbar .tlabel,select,input,textarea,button){font-family:Inter,system-ui,sans-serif}
+html:root[data-planner] .tbar .tlabel{font-family:'JetBrains Mono',monospace}
+
+/* top bar = planner brand */
+html:root[data-planner] .nbar{font:400 15px Anton,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--ink);border-bottom:1px solid color-mix(in srgb,var(--pl-fg) 7%,transparent);gap:10px}
+html:root[data-planner] .nbar em{font:500 10px 'JetBrains Mono',monospace;letter-spacing:.1em;color:var(--mute)}
+html:root[data-planner] .led{width:26px;height:26px;border-radius:8px;animation:none;background:var(--brand) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linejoin='round'%3E%3Cpath d='M12 3l2.4 6.6L21 12l-6.6 2.4L12 21l-2.4-6.6L3 12l6.6-2.4z'/%3E%3C/svg%3E") center/16px no-repeat;box-shadow:0 0 18px color-mix(in srgb,var(--brand) 50%,transparent)}
+
+/* cards */
+html:root[data-planner] :is(.dcard,.tile,.mc){
+  border:1px solid color-mix(in srgb,var(--pl-fg) 8%,transparent) !important;border-radius:20px !important;padding:14px 16px 15px;
+  background:radial-gradient(140% 100% at 0% 0%,color-mix(in srgb,var(--brand) 10%,transparent),transparent 58%),linear-gradient(180deg,color-mix(in srgb,color-mix(in srgb,var(--pl-fg) 6%,var(--pl-base)) 85%,transparent),color-mix(in srgb,color-mix(in srgb,var(--pl-fg) 1%,var(--pl-base)) 95%,transparent)) !important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--pl-fg) 5%,transparent) !important}
+html:root[data-planner] :is(.dcard,.tile,.mc)::before,html:root[data-planner] :is(.dcard,.tile,.mc)::after{display:none !important}
+html:root[data-planner][data-theme="light"] :is(.dcard,.tile,.mc){box-shadow:0 8px 24px rgba(60,35,20,.12) !important}
+html:root[data-planner] .sheet{background:var(--solid);border-radius:22px}
+
+/* hero */
+html:root[data-planner] .hero,html:root[data-planner] .nk-hero{
+  border-radius:20px;padding:16px;color:var(--ink);
+  border:1px solid color-mix(in srgb,color-mix(in srgb,var(--brand) 82%,#fff) 22%,transparent) !important;
+  background:radial-gradient(115% 135% at 6% 8%,color-mix(in srgb,var(--brand) 55%,transparent) 0%,color-mix(in srgb,color-mix(in srgb,var(--brand) 63%,#000) 42%,transparent) 36%,color-mix(in srgb,color-mix(in srgb,var(--pl-fg) 5%,var(--pl-base)) 96%,transparent) 78%) !important;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--pl-fg) 5%,transparent) !important}
+html:root[data-planner] .hero::before,html:root[data-planner] .hero::after,html:root[data-planner] .nk-hero::before,html:root[data-planner] .nk-hero::after{display:none !important}
+html:root[data-planner] .hero :is(.hi,.hs,.hs2){background:none !important;border:0 !important;padding:0 !important;color:color-mix(in srgb,var(--pl-fg) 62%,var(--pl-base)) !important}
+html:root[data-planner] .hero .hi::before{background:var(--brand) !important}
+html:root[data-planner] .hero .big{font-size:64px;line-height:.9;background:none !important;-webkit-background-clip:border-box !important;background-clip:border-box !important;color:var(--ink) !important;-webkit-text-fill-color:var(--ink) !important}
+html:root[data-planner] .hero .big small{font-family:Inter,sans-serif !important;font-size:15px;color:color-mix(in srgb,var(--pl-fg) 60%,var(--pl-base)) !important;text-transform:none}
+html:root[data-planner] .hero .chip{background:transparent !important;border:1px dashed color-mix(in srgb,var(--pl-fg) 22%,var(--pl-base)) !important;color:color-mix(in srgb,var(--pl-fg) 70%,var(--pl-base)) !important}
+html:root[data-planner] .hero .rtrack{stroke:color-mix(in srgb,var(--brand) 25%,var(--pl-base)) !important}
+html:root[data-planner] .hero .rarc{stroke:var(--brand) !important;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--brand) 45%,transparent)) !important}
+html:root[data-planner] .hero .rt{fill:var(--ink) !important;font-family:Anton,sans-serif}
+html:root[data-planner] .hero .mini i{background:var(--brand) !important;opacity:1}
+
+/* buttons / chips / inputs */
+html:root[data-planner] :is(.btn-mini,.seg:not(.on):not(.danger)){background:color-mix(in srgb,var(--pl-fg) 6%,var(--pl-base)) !important;border:1px solid color-mix(in srgb,var(--pl-fg) 16%,var(--pl-base)) !important;border-radius:999px !important;color:var(--ink) !important;box-shadow:none !important;text-shadow:none}
+html:root[data-planner] :is(.btn-mini,.seg):hover{border-color:var(--brand) !important}
+html:root[data-planner] :is(.seg.on:not(.danger),.btn-mini.on){background:var(--brand) !important;border-color:var(--brand) !important;color:#fff !important;border-radius:999px;box-shadow:0 4px 18px color-mix(in srgb,var(--brand) 35%,transparent) !important}
+html:root[data-planner] .chip{border:1px dashed color-mix(in srgb,var(--pl-fg) 18%,var(--pl-base));background:transparent;border-radius:999px;color:color-mix(in srgb,var(--pl-fg) 62%,var(--pl-base))}
+html:root[data-planner] :is(textarea,select){background:color-mix(in srgb,var(--pl-fg) 6%,var(--pl-base)) !important;border:1px solid var(--line) !important;border-radius:14px !important;color:var(--ink)}
+html:root[data-planner] :is(textarea,select):focus{border-color:var(--brand) !important;box-shadow:none !important;outline:none}
+html:root[data-planner] .cic{background:color-mix(in srgb,var(--brand) 14%,transparent) !important;border:1px solid color-mix(in srgb,var(--brand) 20%,transparent) !important;color:var(--brand) !important;box-shadow:none !important;border-radius:8px}
+html:root[data-planner] .tk-chk{border-radius:50%}
+html:root[data-planner] .tk.st-dn .tk-chk{background:var(--brand) !important;border-color:var(--brand) !important;color:#fff !important;box-shadow:0 0 12px color-mix(in srgb,var(--brand) 40%,transparent) !important}
+html:root[data-planner] .dchip.on{background:var(--brand) !important;color:#fff !important;border-color:var(--brand) !important;box-shadow:0 4px 16px color-mix(in srgb,var(--brand) 35%,transparent) !important}
+html:root[data-planner] .dchip i{background:linear-gradient(90deg,var(--brand) calc(var(--p)*1%),color-mix(in srgb,var(--pl-fg) 12%,var(--pl-base)) 0)}
+html:root[data-planner] .dchip.on i{background:linear-gradient(90deg,#fff calc(var(--p)*1%),color-mix(in srgb,#fff 30%,transparent) 0)}
+
+/* pill tab rows (More / New Me / Solve) = planner nav pill */
+html:root[data-planner] .nm-tabs{background:color-mix(in srgb,color-mix(in srgb,var(--pl-fg) 2%,var(--pl-base)) 72%,transparent);border:1px solid color-mix(in srgb,var(--pl-fg) 10%,transparent);border-radius:999px;padding:3px;gap:2px}
+html:root[data-planner] .nm-tabs .seg,html:root[data-planner] .nm-tabs .seg:not(.on):not(.danger){border:0 !important;background:transparent !important;color:var(--mute) !important;box-shadow:none !important}
+html:root[data-planner] .nm-tabs .seg.on{background:var(--ink) !important;color:color-mix(in srgb,var(--pl-fg) 3%,var(--pl-base)) !important;font-weight:600}
+
+/* bottom bar = planner Material bar */
+html:root[data-planner] .tabs{left:0;right:0;transform:none;bottom:0;width:100%;max-width:none;border-radius:0;gap:0;padding:8px 6px calc(10px + env(safe-area-inset-bottom,0px));
+  background:color-mix(in srgb,color-mix(in srgb,var(--pl-fg) 3%,var(--pl-base)) 97%,transparent) !important;border:0 !important;border-top:1px solid color-mix(in srgb,var(--pl-fg) 7%,transparent) !important;box-shadow:none !important;-webkit-backdrop-filter:blur(16px) !important;backdrop-filter:blur(16px) !important}
+html:root[data-planner] .tabs button{flex:1 !important;flex-direction:column;height:auto;gap:4px;padding:0;overflow:visible;background:transparent !important;border:0 !important;box-shadow:none !important;color:color-mix(in srgb,var(--pl-fg) 54%,var(--pl-base)) !important;font:500 11px Inter,system-ui,sans-serif;letter-spacing:.01em;text-transform:none}
+html:root[data-planner] .tabs button span{max-width:none;opacity:1;margin:0;white-space:nowrap;text-shadow:none !important}
+html:root[data-planner] .tabs button svg{width:58px;height:30px;padding:5px 19px;border-radius:15px;box-sizing:border-box;transition:background .2s,color .2s;filter:none !important}
+html:root[data-planner] .tabs button.on{color:var(--ink) !important;font-weight:600}
+html:root[data-planner] .tabs button.on svg{background:color-mix(in srgb,var(--brand) 24%,transparent);color:var(--brand) !important}
+html:root[data-planner] .tabs button.on::before,html:root[data-planner] .tabs button.on::after{content:none !important;display:none !important}
+html:root[data-planner][data-style="modern"]:where(:not([data-classic])) .tabs button.on,html:root[data-planner][data-style="modern"]:where(:not([data-classic])) .tabs button{box-shadow:none !important;background:transparent !important;border:0 !important}
+
+/* FAB */
+html:root[data-planner] .nm-fab{width:54px;height:54px;border-radius:18px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom,0px));font-size:28px;background:var(--brand) !important;color:#fff !important;box-shadow:0 8px 24px color-mix(in srgb,var(--brand) 45%,transparent),0 2px 6px rgba(0,0,0,.5) !important}
+
+
+/* ===== PLANNER v2: flat header, theme popup, desktop top-nav ===== */
+html:root[data-planner][data-style] .nbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:9px;margin:0 -16px 12px;padding:8px 16px;
+  font:400 17px Anton,sans-serif;letter-spacing:.6px;text-transform:uppercase;color:var(--ink);
+  border:0 !important;border-radius:0 !important;border-bottom:1px solid color-mix(in srgb,var(--pl-fg) 6%,transparent) !important;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--pl-base) 94%,transparent),color-mix(in srgb,var(--pl-base) 80%,transparent)) !important;
+  box-shadow:none !important;-webkit-backdrop-filter:blur(14px) !important;backdrop-filter:blur(14px) !important}
+html:root[data-planner] .nbar b{text-shadow:none !important;font-weight:400}
+html:root[data-planner][data-style] .nbar em{margin-left:auto;font:500 10.5px 'JetBrains Mono',monospace;letter-spacing:.08em;color:var(--mute);border:0;padding:0;opacity:1}
+.pl-theme{display:none}
+html:root[data-planner] .pl-theme{display:grid;flex-shrink:0;width:34px;height:34px;border-radius:50%;place-items:center;margin-left:2px;
+  background:color-mix(in srgb,var(--pl-fg) 5%,var(--pl-base));border:1px solid color-mix(in srgb,var(--pl-fg) 11%,var(--pl-base));color:color-mix(in srgb,var(--pl-fg) 61%,var(--pl-base));cursor:pointer;padding:0}
+html:root[data-planner] .pl-theme:hover,html:root[data-planner] .pl-theme[aria-expanded="true"]{border-color:var(--brand);color:var(--ink)}
+.pl-tp{position:absolute;top:calc(100% + 8px);right:12px;z-index:60;width:232px;padding:14px;border-radius:18px;background:var(--pl-base);
+  border:1px solid color-mix(in srgb,var(--pl-fg) 16%,transparent);box-shadow:0 18px 50px rgba(0,0,0,.35);text-transform:none;letter-spacing:0}
+.pl-tp .m,.pl-tp .c{display:grid;gap:8px}
+.pl-tp .m{grid-template-columns:1fr 1fr;margin-bottom:14px}
+.pl-tp .m button{padding:8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--pl-fg) 16%,transparent);background:transparent;color:var(--pl-fg);font:500 13px Inter,system-ui,sans-serif;cursor:pointer}
+.pl-tp .m button.on{background:var(--pl-fg);color:var(--pl-base)}
+.pl-tp .c{grid-template-columns:repeat(4,1fr)}
+.pl-tp .c button{display:grid;justify-items:center;gap:4px;background:none;border:0;color:var(--pl-fg);font:500 10px Inter,system-ui,sans-serif;cursor:pointer;padding:0}
+.pl-tp .c i{width:34px;height:34px;border-radius:50%;border:3px solid var(--pl-base);display:block}
+.pl-tp .c .on i{box-shadow:0 0 0 2px var(--pl-fg)}
+
+@media (min-width:768px){
+  html:root[data-planner] body{padding-left:0 !important}
+  html:root[data-planner] .side,html:root[data-planner].nav-x .side{left:50%;right:auto;top:calc(14px + env(safe-area-inset-top,0px));bottom:auto;transform:translateX(-50%);width:auto !important;height:auto;
+    flex-direction:row;align-items:center;gap:2px;padding:4px;border-radius:999px;overflow:visible;
+    background:color-mix(in srgb,color-mix(in srgb,var(--pl-fg) 4%,var(--pl-base)) 85%,transparent);border:1px solid var(--line);box-shadow:none;
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+  html:root[data-planner] .side :is(.head,.grp,.foot){display:none !important}
+  html:root[data-planner] .side button{width:auto;height:33px;padding:0 15px;gap:7px;border-radius:999px;font:500 13px Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:var(--mute);background:transparent}
+  html:root[data-planner] .side button svg{width:14px;height:14px}
+  html:root[data-planner] .side .lbl{opacity:1 !important;pointer-events:auto}
+  html:root[data-planner] .side button:hover{color:var(--ink);background:transparent}
+  html:root[data-planner] .side button.on,html:root[data-planner] .side button.on:hover{background:var(--ink) !important;color:var(--pl-base) !important;box-shadow:none !important;font-weight:600}
+  html:root[data-planner] .wrap{max-width:1280px;margin:0 auto;padding:17px 28px 64px;column-gap:13px}
+  html:root[data-planner] .wrap.t-set>:not(.nbar),html:root[data-planner] .wrap.t-more>:not(.nbar){width:100%;max-width:860px;justify-self:start}
+  html:root[data-planner][data-style] .nbar{position:relative;z-index:70;margin:0 0 18px;padding:0;min-height:38px;font-size:19px;gap:10px;border:0 !important;background:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+  html:root[data-planner] .led{width:29px;height:29px;background-size:17px}
+  html:root[data-planner] .pl-tp{right:0}
+  html:root[data-planner] .hero{padding:18px 20px}
+  html:root[data-planner] :is(.dcard,.tile,.mc){padding:16px 18px 17px}
+}
+@media (min-width:768px) and (max-width:1020px){html:root[data-planner] .nbar em{display:none}}
+@media (min-width:1500px){html:root[data-planner] .wrap{max-width:1360px}}
+html:root[data-planner] .side button::before,html:root[data-planner] .side button::after{display:none !important}
+html:root[data-planner] .dchip.on :is(small,b,span){color:#fff !important}
+html:root[data-planner] :is(.cat,.hi,.hs,.hs2,.sub,.chd small,.tip,.cic+div small,.acc-hd small){line-height:1.55}
+@media (min-width:768px){
+  html:root[data-planner] body::before{background:
+    radial-gradient(ellipse 70% 46% at 3% 0%,color-mix(in srgb,var(--brand) 42%,transparent),color-mix(in srgb,var(--brand) 13%,transparent) 48%,transparent 78%),
+    radial-gradient(ellipse 40% 36% at 102% 58%,color-mix(in srgb,var(--brand) 9%,transparent),transparent 72%),
+    radial-gradient(ellipse 55% 26% at 72% 102%,color-mix(in srgb,var(--brand) 12%,transparent),transparent 72%) !important}
+  html:root[data-planner][data-theme="light"] body::before{background:
+    radial-gradient(circle at 8% -6%,color-mix(in srgb,var(--brand) 48%,transparent),transparent 42%),
+    radial-gradient(circle at 100% 100%,color-mix(in srgb,var(--brand) 28%,transparent),transparent 45%) !important}
+}
+
+
+/* ===== PLANNER v3: home hero + bento grid ===== */
+html:root[data-planner] .pl-hero{display:flex !important;flex-direction:column;justify-content:space-between;align-items:stretch !important;text-align:left;gap:10px;min-height:200px;padding:16px !important}
+html:root[data-planner] .pl-top{position:relative;width:100%;height:90px;display:block !important;margin:0;padding:0}
+html:root[data-planner] .pl-dow{font:500 10.5px/12px 'JetBrains Mono',monospace;letter-spacing:.04em;color:color-mix(in srgb,var(--pl-fg) 56%,var(--pl-base))}
+html:root[data-planner] .pl-date{font:400 80px/.86 Anton,sans-serif;letter-spacing:.5px;text-transform:uppercase;color:var(--ink);margin-top:4px;white-space:nowrap}
+html:root[data-planner] .pl-date b{font-weight:400;color:var(--brand)}
+html:root[data-planner] .pl-hero .ring{position:absolute !important;right:-2px;top:1px;width:93px;height:93px}
+html:root[data-planner] .pl-hero .ring svg{width:93px;height:93px}
+html:root[data-planner] .pl-gh{display:block;background:none;border:0;padding:0;margin:0 0 3px;color:var(--ink);font:600 14.5px Inter,system-ui,sans-serif;text-align:left;cursor:pointer}
+html:root[data-planner] .pl-greet p{margin:0;font-size:12px;line-height:1.5;color:color-mix(in srgb,var(--pl-fg) 64%,var(--pl-base))}
+html:root[data-planner] .pl-clk{font-family:'JetBrains Mono',monospace;margin-left:4px;color:var(--ink)}
+html:root[data-planner] .pl-clk b{font-weight:500}
+html:root[data-planner] .pl-foot{display:flex;justify-content:space-between;gap:8px;font:500 10.5px 'JetBrains Mono',monospace;color:color-mix(in srgb,var(--pl-fg) 65%,var(--pl-base));margin:2px 0 0}
+html:root[data-planner] .pl-foot b{font-weight:600;color:var(--ink)}
+html:root[data-planner] .pl-bar{height:5px;border-radius:9px;overflow:hidden;background:color-mix(in srgb,var(--pl-fg) 16%,var(--pl-base))}
+html:root[data-planner] .pl-bar i{display:block;height:100%;border-radius:9px;background:var(--brand)}
+
+@media (min-width:768px){
+  html:root[data-planner] :is(.wrap.t-nuke,.wrap.t-plan){grid-template-columns:repeat(12,minmax(0,1fr));gap:13px;align-items:stretch;max-width:1280px}
+  html:root[data-planner] :is(.wrap.t-nuke,.wrap.t-plan)>*{grid-column:span 6;margin-bottom:0 !important;min-width:0}
+  html:root[data-planner] :is(.wrap.t-nuke,.wrap.t-plan)>:is(.nbar,.wkrow,.dnav){grid-column:1/-1}
+  html:root[data-planner] .wrap.t-nuke>.nk-hero,html:root[data-planner] .wrap.t-plan>.hero{grid-column:span 7}
+  html:root[data-planner] .wrap.t-nuke>.nk-mis,html:root[data-planner] .wrap.t-plan>.hero+.dcard{grid-column:span 5}
+  html:root[data-planner] .wrap.t-nuke>.nk-tasks{grid-column:span 7;grid-row:span 2}
+  html:root[data-planner] .wrap.t-nuke>.nk-qa{grid-column:span 5}
+  html:root[data-planner] .wrap.t-nuke>.nk-tm{grid-column:span 7}
+  html:root[data-planner] .wrap.t-nuke>.nk-ins{grid-column:span 5}
+  html:root[data-planner] .pl-hero{min-height:230px}
+}
+
+/* ===== PLANNER v7: Nuke deadline countdown card ===== */
+html:root[data-planner] .pl-dl{container-type:inline-size;display:flex !important;flex-direction:column;justify-content:space-between;gap:14px;padding:18px !important;min-height:250px}
+html:root[data-planner] .pl-dl::after{opacity:.55}
+html:root[data-planner] .dl-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font:600 11px 'JetBrains Mono','Space Mono',monospace;letter-spacing:.16em;color:color-mix(in srgb,var(--pl-fg) 62%,var(--pl-base))}
+html:root[data-planner] .dl-eye{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-weight:700}
+html:root[data-planner] .dl-pip{width:8px;height:8px;border-radius:50%;background:var(--brand);box-shadow:0 0 0 0 var(--brand);animation:dlPip 1.6s ease-out infinite}
+html:root[data-planner] .dl-date{opacity:.9}
+html:root[data-planner] .dl-tag{margin-left:auto;padding:4px 10px;border-radius:999px;border:1px solid color-mix(in srgb,var(--brand) 55%,transparent);color:var(--brand);background:color-mix(in srgb,var(--brand) 12%,transparent);font-size:10px;font-weight:700}
+html:root[data-planner] .pl-dl.over .dl-tag{border-color:color-mix(in srgb,var(--bad) 60%,transparent);color:var(--bad);background:color-mix(in srgb,var(--bad) 12%,transparent)}
+html:root[data-planner] .dl-mid{display:flex;flex-direction:column;gap:10px}
+html:root[data-planner] .dl-lb{font:600 10.5px 'JetBrains Mono','Space Mono',monospace;letter-spacing:.22em;color:color-mix(in srgb,var(--pl-fg) 55%,var(--pl-base))}
+html:root[data-planner] .dl-clock{display:flex;align-items:stretch;gap:clamp(4px,1.6cqw,10px)}
+html:root[data-planner] .dl-clock>i{align-self:center;font:400 clamp(22px,8cqw,48px)/1 Anton,sans-serif;font-style:normal;color:var(--brand);opacity:.85;margin-top:-14px;animation:dlBlink 1s steps(1) infinite}
+html:root[data-planner] .dl-u{flex:1 1 0;min-width:0;text-align:center;padding:clamp(10px,3.4cqw,18px) 0 clamp(8px,2.6cqw,12px);border-radius:clamp(14px,4cqw,20px);background:color-mix(in srgb,var(--pl-fg) 5%,transparent);border:1px solid color-mix(in srgb,var(--pl-fg) 11%,transparent)}
+html:root[data-planner] .dl-u b{display:block;font:400 clamp(34px,13.5cqw,92px)/1 Anton,Impact,sans-serif;letter-spacing:.01em;font-variant-numeric:tabular-nums;color:var(--ink)}
+html:root[data-planner] .dl-u small{display:block;margin-top:clamp(6px,1.8cqw,10px);font:600 clamp(8.5px,2.3cqw,10.5px) 'JetBrains Mono','Space Mono',monospace;letter-spacing:.2em;color:color-mix(in srgb,var(--pl-fg) 50%,var(--pl-base))}
+html:root[data-planner] .dl-u.dl-d{flex:1.45 1 0;background:color-mix(in srgb,var(--brand) 14%,transparent);border-color:color-mix(in srgb,var(--brand) 60%,transparent);box-shadow:0 0 34px -10px var(--brand),inset 0 1px 0 color-mix(in srgb,var(--pl-fg) 10%,transparent)}
+html:root[data-planner] .dl-u.dl-d b{color:var(--brand);text-shadow:0 0 28px color-mix(in srgb,var(--brand) 55%,transparent)}
+html:root[data-planner] .dl-u.dl-s{border-color:color-mix(in srgb,var(--brand) 28%,transparent);animation:dlSec 1s ease-out infinite}
+html:root[data-planner] .dl-u.dl-s b{color:color-mix(in srgb,var(--brand) 78%,var(--ink))}
+html:root[data-planner] .pl-dl.over .dl-u.dl-d{background:color-mix(in srgb,var(--bad) 14%,transparent);border-color:color-mix(in srgb,var(--bad) 60%,transparent);box-shadow:0 0 34px -10px var(--bad)}
+html:root[data-planner] .pl-dl.over .dl-u.dl-d b,html:root[data-planner] .pl-dl.over .dl-clock>i{color:var(--bad);text-shadow:none}
+html:root[data-planner] .dl-bot{display:flex;flex-direction:column;gap:9px}
+html:root[data-planner] .dl-fuse{position:relative;height:8px;border-radius:99px;background:color-mix(in srgb,var(--pl-fg) 10%,transparent)}
+html:root[data-planner] .dl-fuse i{position:relative;display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,color-mix(in srgb,var(--brand) 55%,#000),var(--brand) 70%,#ffb347);box-shadow:0 0 14px -2px var(--brand);transition:width .6s}
+html:root[data-planner] .dl-fuse i::after{content:"";position:absolute;right:-5px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#ffd9a0;box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 45%,transparent),0 0 18px 4px var(--brand);animation:dlSpark 1.2s ease-in-out infinite}
+html:root[data-planner] .pl-dl.over .dl-fuse i{background:linear-gradient(90deg,#5a1118,var(--bad))}
+html:root[data-planner] .dl-foot{display:flex;justify-content:space-between;gap:8px;font:600 10px 'JetBrains Mono','Space Mono',monospace;letter-spacing:.12em;color:color-mix(in srgb,var(--pl-fg) 52%,var(--pl-base))}
+html:root[data-planner] .dl-foot span:nth-child(2){color:var(--brand)}
+@keyframes dlBlink{50%{opacity:.18}}
+@keyframes dlPip{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--brand) 70%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
+@keyframes dlSec{0%{box-shadow:0 0 18px -4px color-mix(in srgb,var(--brand) 70%,transparent)}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes dlSpark{50%{transform:scale(.8);opacity:.85}}
+@media (prefers-reduced-motion:reduce){html:root[data-planner] :is(.dl-pip,.dl-clock>i,.dl-u.dl-s,.dl-fuse i::after){animation:none}}
+/* ===== PLANNER v4: desktop bento (5/4/3 rows, tall left card) ===== */
+@media (min-width:1024px){
+  html:root[data-planner] :is(.wrap.t-nuke,.wrap.t-plan){grid-auto-flow:row;gap:14px;align-items:stretch}
+  html:root[data-planner] :is(.wrap.t-nuke,.wrap.t-plan)>*{order:6;grid-column:span 4;grid-row:auto}
+  html:root[data-planner] :is(.wrap.t-nuke,.wrap.t-plan)>.nbar{order:0;grid-column:1/-1}
+  /* Nuke Goal: row1 5/4/3, row2-3 tall tasks + 2x2, last row full */
+  html:root[data-planner] .wrap.t-nuke>.nk-hero{order:1;grid-column:span 5}
+  html:root[data-planner] .wrap.t-nuke>.nk-mis{order:2;grid-column:span 4}
+  html:root[data-planner] .wrap.t-nuke>.nk-tm{order:3;grid-column:span 3}
+  html:root[data-planner] .wrap.t-nuke>.nk-tasks{order:4;grid-column:span 4;grid-row:span 2}
+  html:root[data-planner] .wrap.t-nuke>.nk-w{order:5;grid-column:span 4}
+  html:root[data-planner] .wrap.t-nuke>.nk-f{order:6;grid-column:span 4}
+  html:root[data-planner] .wrap.t-nuke>.nk-qa{order:7;grid-column:span 4}
+  html:root[data-planner] .wrap.t-nuke>.nk-ins{order:8;grid-column:1/-1}
+  /* Today: row1 5/4/3, then week strip + day nav, then category cards 3 per row */
+  html:root[data-planner] .wrap.t-plan>.hero{order:1;grid-column:span 5}
+  html:root[data-planner] .wrap.t-plan>.hero+.dcard{order:2;grid-column:span 4}
+  html:root[data-planner] .wrap.t-plan>.dnav+.dcard{order:3;grid-column:span 3}
+  html:root[data-planner] .wrap.t-plan>.wkrow{order:4;grid-column:span 7}
+  html:root[data-planner] .wrap.t-plan>.dnav{order:5;grid-column:span 5}
+  html:root[data-planner] :is(.wrap.t-nuke,.wrap.t-plan)>:is(.nk-hero,.hero,.nk-mis,.nk-tm,.nk-tasks){min-height:0}
+}
+/* v4b: tall tasks card scrolls inside (no stretched empty cards), consistent wide width */
+@media (min-width:1024px){
+  html:root[data-planner] .wrap.t-nuke{grid-template-rows:auto auto minmax(200px,auto) minmax(200px,auto) auto}
+  html:root[data-planner] .wrap.t-nuke>.nk-tasks{height:0;min-height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  html:root[data-planner] .wrap.t-nuke>:is(.nk-w,.nk-f,.nk-qa){align-self:stretch}
+  html:root[data-planner] .wrap.t-plan>.dcard:last-child{grid-column:span 8}
+  html:root[data-planner] :is(.wrap.t-nuke,.wrap.t-plan){grid-auto-flow:row dense}
+}
+@media (min-width:1024px){
+  html:root[data-planner] .wrap.t-plan>.dcard:last-child>div[style*="grid-template-columns"]{grid-template-columns:repeat(4,minmax(0,1fr)) !important}
+}
+@media (min-width:1500px){
+  html:root[data-planner] .wrap,html:root[data-planner] :is(.wrap.t-nuke,.wrap.t-plan){max-width:1560px}
+}
+
+/* ===== PLANNER v5: edge-to-edge desktop + More section redesign (>=1024px only) ===== */
+@media (min-width:1024px){
+  html:root[data-planner] .wrap,
+  html:root[data-planner] :is(.wrap.t-nuke,.wrap.t-plan){max-width:none;padding-left:32px;padding-right:32px}
+  /* More: 12-col grid instead of a 860px left-stuck column */
+  html:root[data-planner] .wrap.t-more{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-content:start;align-items:start}
+  html:root[data-planner] .wrap.t-more>:not(.nbar){width:auto;max-width:none;justify-self:stretch;grid-column:1/-1;margin:0 !important}
+  html:root[data-planner] .wrap.t-more>.nbar{grid-column:1/-1}
+  html:root[data-planner] .wrap.t-more>.mt-head{grid-column:span 8;align-self:stretch}
+  html:root[data-planner] .wrap.t-more>.mt-bar{grid-column:span 4;align-self:center}
+  /* New Me / Solve: sidebar (hero + vertical tabs) + main grid */
+  html:root[data-planner] .wrap.t-more>.nm-stack{display:block}
+  html:root[data-planner] .nm-stack>:is(h1,.sub){display:none}
+  html:root[data-planner] .pl-layout{display:grid;grid-template-columns:minmax(350px,24%) minmax(0,1fr);gap:16px;align-items:start;margin-top:2px}
+  html:root[data-planner] .pl-side{display:flex;flex-direction:column;gap:12px;position:sticky;top:78px;min-width:0}
+  html:root[data-planner] .pl-side>*{margin:0 !important}
+  html:root[data-planner] .pl-side .nm-tabs{position:static !important;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:22px;width:100%}
+  html:root[data-planner] .pl-side .nm-tabs{height:auto !important;min-height:0 !important;overflow:visible}
+  html:root[data-planner] .pl-side .nm-tabs .seg{flex:0 0 auto !important;width:100%;height:44px !important;min-height:44px;justify-content:flex-start;align-items:center;text-align:left;padding:0 18px;border-radius:14px !important;font-size:14px;line-height:1}
+  html:root[data-planner] .pl-main{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:14px;align-items:stretch;min-width:0}
+  html:root[data-planner] .pl-main>*{grid-column:1/-1;margin:0 !important;min-width:0}
+  html:root[data-planner] .pl-main>.dcard{grid-column:span 6}
+  html:root[data-planner] .pl-main>.dcard:first-child,html:root[data-planner] .pl-main>.dcard.nm-acc-r:has(.nm-rule),html:root[data-planner] .pl-main>.dcard.nm-acc-y:only-child{grid-column:1/-1}
+  html:root[data-planner] .pl-main>.dcard.nm-acc-r:has(.nm-rule){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:22px;align-content:start}
+  html:root[data-planner] .pl-main>.dcard.nm-acc-r:has(.nm-rule)>.chd{grid-column:1/-1}
+  html:root[data-planner] .pl-main:not(:has(.dcard~.dcard))>.dcard{grid-column:1/-1}
+  html:root[data-planner] .pl-main>.note{order:9}
+  html:root[data-planner] .pl-main>.dcard.nm-acc-y{grid-column:1/-1}
+  /* Config: masonry columns (no holes) */
+  html:root[data-planner] .wrap.t-more:has(>.cfg-top){display:block;column-count:2;column-gap:14px}
+  html:root[data-planner] .wrap.t-more:has(>.cfg-top)>:not(.nbar){break-inside:avoid;margin:0 0 14px !important;grid-column:auto}
+  html:root[data-planner] .wrap.t-more:has(>.cfg-top)>:is(.nbar,.mt-head,.mt-bar,.cfg-top){column-span:all}
+  html:root[data-planner] .wrap.t-more:has(>.cfg-top)>.mt-bar{max-width:460px;margin-left:auto !important;margin-top:-62px !important;position:relative}
+  html:root[data-planner] .wrap.t-more:has(>.cfg-top)>.cfg-grp{break-after:avoid;margin-top:4px !important}
+  html:root[data-planner] .wrap.t-more:has(>.cfg-top)>.cfg-grp:nth-child(11){break-before:column}
+}
+@media (min-width:1700px){
+  html:root[data-planner] .wrap.t-more:has(>.cfg-top){column-count:3}
+  html:root[data-planner] .wrap.t-more:has(>.cfg-top)>.cfg-grp:nth-child(16){break-before:column}
+}
+
+/* ===== PLANNER v6: phone (<768px) dock + layout polish ===== */
+@media (max-width:767px){
+  /* floating glass dock */
+  html:root[data-planner][data-style] .tabs{left:12px !important;right:12px !important;bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;width:auto !important;max-width:none !important;transform:none !important;
+    border-radius:26px !important;padding:6px !important;gap:4px !important;
+    background:color-mix(in srgb,color-mix(in srgb,var(--pl-fg) 4%,var(--pl-base)) 78%,transparent) !important;
+    border:1px solid color-mix(in srgb,var(--pl-fg) 12%,transparent) !important;border-top:1px solid color-mix(in srgb,var(--pl-fg) 16%,transparent) !important;
+    -webkit-backdrop-filter:blur(22px) saturate(1.4) !important;backdrop-filter:blur(22px) saturate(1.4) !important;
+    box-shadow:0 14px 34px -10px rgba(0,0,0,.75),0 0 28px -14px var(--brand),inset 0 1px 0 color-mix(in srgb,var(--pl-fg) 8%,transparent) !important}
+  html:root[data-planner][data-style][data-theme="light"] .tabs{box-shadow:0 14px 30px -12px rgba(60,35,20,.3),0 0 24px -14px var(--brand),inset 0 1px 0 #fff !important}
+  html:root[data-planner][data-style] .tabs button{height:54px !important;border-radius:20px !important;gap:3px !important;justify-content:center;font:500 10.5px Inter,system-ui,sans-serif !important;letter-spacing:.02em;transition:background .25s,color .25s,box-shadow .25s,transform .15s}
+  html:root[data-planner][data-style] .tabs button:active{transform:scale(.94)}
+  html:root[data-planner][data-style] .tabs button svg{width:22px !important;height:22px !important;padding:0 !important;border-radius:0 !important;background:none !important}
+  html:root[data-planner][data-style] .tabs button.on{background:var(--brand) !important;color:#fff !important;font-weight:700 !important;box-shadow:0 8px 20px -6px var(--brand) !important}
+  html:root[data-planner][data-style] .tabs button.on svg{background:none !important;color:#fff !important}
+  html:root[data-planner] .wrap{padding-bottom:118px !important}
+
+  /* Today: tasks first, explainer cards last */
+  html:root[data-planner] .wrap.t-plan{display:flex;flex-direction:column}
+  html:root[data-planner] .wrap.t-plan>*{order:5}
+  html:root[data-planner] .wrap.t-plan>.nbar{order:0}
+  html:root[data-planner] .wrap.t-plan>.hero{order:1}
+  html:root[data-planner] .wrap.t-plan>.wkrow{order:2}
+  html:root[data-planner] .wrap.t-plan>.dnav{order:3}
+  html:root[data-planner] .wrap.t-plan>.hero+.dcard{order:8}
+  html:root[data-planner] .wrap.t-plan>.dnav+.dcard{order:7}
+  html:root[data-planner] .wrap.t-plan>.dcard:last-child{order:9}
+  /* Nuke: goal -> tasks -> questions -> tomorrow -> lists -> how-to */
+  html:root[data-planner] .wrap.t-nuke{display:flex;flex-direction:column}
+  html:root[data-planner] .wrap.t-nuke>*{order:5}
+  html:root[data-planner] .wrap.t-nuke>.nbar{order:0}
+  html:root[data-planner] .wrap.t-nuke>.nk-hero{order:1}
+  html:root[data-planner] .wrap.t-nuke>.nk-mis{order:2}
+  html:root[data-planner] .wrap.t-nuke>.nk-tasks{order:3}
+  html:root[data-planner] .wrap.t-nuke>.nk-qa{order:4}
+  html:root[data-planner] .wrap.t-nuke>.nk-tm{order:5}
+  html:root[data-planner] .wrap.t-nuke>.nk-w{order:6}
+  html:root[data-planner] .wrap.t-nuke>.nk-f{order:7}
+  html:root[data-planner] .wrap.t-nuke>.nk-ins{order:8}
+
+  /* More: compact header, no duplicate titles, hero fits */
+  html:root[data-planner] .mt-head{padding:12px 16px 13px !important}
+  html:root[data-planner] .mt-head .sub{display:none}
+  html:root[data-planner] .mt-head h1{font-size:24px;margin:2px 0 0 !important}
+  html:root[data-planner] .nm-stack>:is(h1,.sub){display:none}
+  html:root[data-planner] .nm-hero .nm-ring,html:root[data-planner] .ps-hero .nm-ring{width:70px;height:70px;flex:none}
+  html:root[data-planner] .nm-hero .nm-ring svg,html:root[data-planner] .ps-hero .nm-ring svg{width:100%;height:100%}
+  html:root[data-planner] .nm-hero button,html:root[data-planner] .ps-hero button{white-space:nowrap}
+  html:root[data-planner] .gbody :is(p,div,span,small,b){word-break:normal !important;overflow-wrap:break-word !important;hyphens:none !important}
+}
+
+html:root[data-planner] #cfg-acct .acc-hd small{word-break:normal;overflow-wrap:anywhere}
+
+/* accent picker */
+.pl-sw{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:4px 0 6px}
+.pl-sw button{display:grid;justify-items:center;gap:5px;background:none;border:0;color:var(--mute);font:500 10px Inter,system-ui,sans-serif;cursor:pointer}
+.pl-sw i{width:34px;height:34px;border-radius:50%;border:3px solid var(--bg);display:block}
+.pl-sw .on{color:var(--ink)}
+.pl-sw .on i{box-shadow:0 0 0 2px var(--ink)}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-app-compat.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-auth-compat.min.js"></script>
@@ -5311,7 +6650,7 @@ const FIREBASE_CONFIG = {
   const _save = window.save;
   const ref = () => db.collection("users").doc(user.uid);
   const setSt = m => { st = m; const el = document.getElementById("cloud-st"); if (el) el.textContent = m; };
-  const redraw = () => { if (typeof render === "function" && S.tab === "set") render(); };
+  const redraw = () => { if (typeof render === "function" && (S.tab === "set" || (S.tab === "more" && S.moreTab === "set"))) render(); };
 
   async function pushNow() {
     if (!user) return;
