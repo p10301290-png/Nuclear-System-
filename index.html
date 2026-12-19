@@ -4606,7 +4606,33 @@ function navTrack() {                                        // called at the st
     else { NAV.stack.push(Object.assign({}, NAV.prev, { sy: NAV.sy })); if (NAV.stack.length > 60) NAV.stack.shift(); }
   }
 }
-function navCommit() { NAV.prev = navSnap(); }              // called at the end of every render()
+// ===== Back guard: one history entry per open layer + one "gate" entry =====
+// Entries are only PUSHED from user gestures (tap/click/keys) so Chrome never skips them on Back.
+// Back presses only pop them. Landing on the bottom (no entries left) shows "Press back again to exit";
+// the next Back then leaves the app.
+let guardIgnore = 0, guardPopping = false;   // guardIgnore: popstates caused by our own trim, not by the user
+function guardHave() { try { return (history.state && typeof history.state.nx === "number") ? history.state.nx : 0; } catch (e) { return 0; } }
+function guardWant() {
+  let n = 1;                                   // gate
+  if (S.cm) n++; if (S.modal) n++; if (S.plTp) n++; if (S.rngOpen) n++;
+  if (S.rd) n += 1 + (S.rd.i || 0);
+  if (S.nmw) n += 1 + (S.nmw.i || 0);
+  for (let s = S.nms; s; s = s.parent) n += 1 + ((s.hist && s.hist.length) || 0);
+  n += Math.min(NAV.stack.length, 60);
+  return n;
+}
+function guardSync(allowPush) {
+  if (guardIgnore > 0) return;
+  const have = guardHave(), want = guardWant();
+  if (have < want) {
+    if (!allowPush || guardPopping) return;
+    try { for (let k = have + 1; k <= want; k++) history.pushState({ nx: k }, ""); } catch (e) {}
+  } else if (have > want) {                    // stale entries (layer closed by tap, not Back): trim them
+    guardIgnore = 1; try { history.go(want - have); } catch (e) { guardIgnore = 0; }
+    setTimeout(() => { guardIgnore = 0; }, 300);   // safety: never leave the ignore flag stuck
+  }
+}
+function navCommit() { NAV.prev = navSnap(); guardSync(true); }              // called at the end of every render()
 addEventListener("scroll", () => { NAV.sy = window.scrollY; }, { passive: true });
 document.addEventListener("click", () => { NAV.sy = window.scrollY; }, true);   // capture the position BEFORE the tap navigates
 // ================= NUKE GOAL TAB =================
@@ -5258,6 +5284,7 @@ function newme() {
   </div>`;
 }
 function nmSync() {
+  guardSync(true);
   let f = document.getElementById("nm-fab");
   const inMore = S.tab === "more", show = (inMore && S.moreTab === "newme" && S.nmv && S.nmv !== "read" || inMore && S.moreTab === "solve" && S.nsv !== "guide") && !S.nms && !S.rd && !S.nmw;
   if (!show) { if (f) f.remove(); return; }
@@ -6181,12 +6208,10 @@ document.addEventListener("keydown", e => {
   if (t && t.dataset && t.dataset.nkenter) { e.preventDefault(); nkAct(t.dataset.nkenter); }
 });
 /* ===== App-like back button (Chrome tab + installed PWA) =====
-   One guard history entry is always kept ahead of the page. Back pops the guard, we handle it,
-   and re-arm it. Closes the top-most layer first, then steps back through visited steps,
-   then asks to press back again to exit (second press within 2.2s leaves the page). */
+   Closes the top-most layer first, then steps back through visited steps, then the gate shows
+   "Press back again to exit". See the guard helpers above for how history entries are kept. */
 (() => {
   const HOME = "nuke";
-  let exitAt = 0, leaving = false;
   try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
   function closeTop() {
     if (S.cm) { S.cm = null; render(); return true; }
@@ -6221,26 +6246,17 @@ document.addEventListener("keydown", e => {
     }
     return false;
   }
-  const guardOn = () => { try { return !!(history.state && history.state.nx === 1) || location.hash === "#nx"; } catch (e) { return false; } };
-  // history entry that absorbs the Back press (pushState, with a #hash fallback for content:// / file:// pages)
-  function pushGuard() {
-    try { history.pushState({ nx: 1 }, ""); return true; } catch (e) {}
-    try { location.hash = "#nx"; return true; } catch (e) {}
-    return false;
-  }
-  function ensureGuard() { if (!leaving && !guardOn()) pushGuard(); }
   function onBack() {
-    if (leaving) return;
-    if (closeTop()) { ensureGuard(); return; }
-    const now = Date.now();
-    if (now - exitAt < 2200) { leaving = true; try { history.back(); } catch (e) {} return; }
-    exitAt = now;
-    nxToast("Press back again to exit");
-    ensureGuard();
+    if (guardIgnore > 0) { guardIgnore = 0; return; }   // our own trim traversal, not a user press
+    guardPopping = true;
+    let top = false;
+    try { top = closeTop(); } catch (e) { top = true; try { console.error("back handler:", e); } catch (x) {} }
+    guardPopping = false;
+    if (!top) nxToast("Press back again to exit");
+    guardSync(false);
   }
-  // re-arm the guard on every gesture (covers Chrome tab, installed PWA, and after forward navigation)
-  ["pointerdown", "touchstart", "keydown", "click"].forEach(t => addEventListener(t, ensureGuard, { capture: true, passive: true }));
-  ensureGuard();
+  // keep the guard in sync on every gesture (these are real user activations, so Chrome keeps the entries)
+  ["pointerdown", "touchstart", "keydown", "click"].forEach(t => addEventListener(t, () => guardSync(true), { capture: true, passive: true }));
   addEventListener("popstate", onBack);
   setInterval(() => {
     const el = document.getElementById("clkb");
