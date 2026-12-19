@@ -6180,14 +6180,14 @@ document.addEventListener("keydown", e => {
   const t = e.target;
   if (t && t.dataset && t.dataset.nkenter) { e.preventDefault(); nkAct(t.dataset.nkenter); }
 });
-/* ===== App-like back button =====
-   Closes the top-most layer first (dialog, expanded task, month view, open settings section),
-   then steps back through the tabs you visited, then asks to press back again to exit. */
+/* ===== App-like back button (Chrome tab + installed PWA) =====
+   One guard history entry is always kept ahead of the page. Back pops the guard, we handle it,
+   and re-arm it. Closes the top-most layer first, then steps back through visited steps,
+   then asks to press back again to exit (second press within 2.2s leaves the page). */
 (() => {
   const HOME = "nuke";
-  let exitAt = 0, armed = false, busy = false;
+  let exitAt = 0, leaving = false;
   try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
-  const isGuard = () => { try { return !!((history.state && history.state.nx === 1) || location.hash === "#nx"); } catch (e) { return false; } };
   function closeTop() {
     if (S.cm) { S.cm = null; render(); return true; }
     if (S.modal) { S.modal = null; render(); return true; }
@@ -6221,30 +6221,27 @@ document.addEventListener("keydown", e => {
     }
     return false;
   }
+  const guardOn = () => { try { return !!(history.state && history.state.nx === 1) || location.hash === "#nx"; } catch (e) { return false; } };
   // history entry that absorbs the Back press (pushState, with a #hash fallback for content:// / file:// pages)
   function pushGuard() {
-    busy = true; setTimeout(() => { busy = false; }, 250);
     try { history.pushState({ nx: 1 }, ""); return true; } catch (e) {}
     try { location.hash = "#nx"; return true; } catch (e) {}
     return false;
   }
-  function arm() {
-    if (!armed) { try { history.replaceState({ nx: 0 }, ""); } catch (e) {} }
-    if (!isGuard() && pushGuard()) armed = true;
-  }
-  // browsers only keep history entries created after a tap, so (re)arm on every gesture
-  ["pointerdown", "touchstart", "keydown", "click"].forEach(t => addEventListener(t, arm, { capture: true, passive: true }));
+  function ensureGuard() { if (!leaving && !guardOn()) pushGuard(); }
   function onBack() {
-    if (!armed || busy || isGuard()) return;
-    if (closeTop()) { pushGuard(); return; }
+    if (leaving) return;
+    if (closeTop()) { ensureGuard(); return; }
     const now = Date.now();
-    if (now - exitAt < 2200) { armed = false; try { history.back(); } catch (e) {} return; }
+    if (now - exitAt < 2200) { leaving = true; try { history.back(); } catch (e) {} return; }
     exitAt = now;
     nxToast("Press back again to exit");
-    pushGuard();
+    ensureGuard();
   }
+  // re-arm the guard on every gesture (covers Chrome tab, installed PWA, and after forward navigation)
+  ["pointerdown", "touchstart", "keydown", "click"].forEach(t => addEventListener(t, ensureGuard, { capture: true, passive: true }));
+  ensureGuard();
   addEventListener("popstate", onBack);
-  addEventListener("hashchange", onBack);
   setInterval(() => {
     const el = document.getElementById("clkb");
     if (el) { const d = new Date(); el.textContent = pad(d.getHours()) + ":" + pad(d.getMinutes()); }
