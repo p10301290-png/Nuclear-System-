@@ -4577,7 +4577,7 @@ const NAV_EXTRA = ["pd", "y", "nkd", "moreTab", "nmv", "nsv"];                  
 const navKeys = () => Object.keys(S).filter(k => /(Open|Sub)$/.test(k));
 function navSig(o) {
   const ks = new Set(navKeys().concat(Object.keys(o).filter(k => /(Open|Sub)$/.test(k))));
-  return JSON.stringify([o.tab, o.open == null ? null : o.open, o.nkx || null, o.se || null, [...ks].sort().map(k => !!o[k] && o[k])]);
+  return JSON.stringify([o.tab, o.open == null ? null : o.open, o.nkx || null, o.se || null, [...ks].sort().map(k => !!o[k] && o[k]), NAV_EXTRA.map(k => o[k] == null ? null : o[k])]);
 }
 function navSnap() {
   const o = { tab: S.tab, open: S.open, nkx: S.nkx || null, se: S.se || null, sy: NAV.sy };
@@ -4591,10 +4591,11 @@ function navRestore(o) {
   navKeys().forEach(k => { S[k] = (k in o) ? o[k] : (typeof S[k] === "string" ? null : false); });
   NAV_EXTRA.forEach(k => { if (k in o) S[k] = o[k]; });
   S.arm = false; S.msg = ""; S.tmsg = ""; S.bk = ""; S.undo = null; S.rmsg = ""; S.modal = null; S.cm = null; S.delArm = null;
+  LASTVIEW = o.tab + "|" + o.open;          // same view as the step we return to: no slide-in "refresh" animation
   render();
   const y = o.sy || 0;
   const go = () => window.scrollTo({ top: y, left: 0, behavior: "instant" });
-  go(); requestAnimationFrame(go); setTimeout(go, 120);
+  go(); requestAnimationFrame(go); setTimeout(go, 60); setTimeout(go, 200); setTimeout(go, 400);
 }
 function navTrack() {                                        // called at the start of every render()
   if (NAV.restoring) { NAV.restoring = false; NAV.prev = null; return; }
@@ -5713,7 +5714,7 @@ document.addEventListener("click", e => {
     if (s0.key === "pst") cp.done = false;
     arr.splice(i + 1, 0, cp); save(); S.nms = null; nmShRender(); render(); return nmToast("Duplicate ban gaya");
   }
-  if (p[0] === "svw") { S.nsv = p[1]; window.scrollTo(0, 0); return render(); }
+  if (p[0] === "svw") { S.nsv = p[1]; return render(); }
   if (p[0] === "spf") { S.nspf = p[1]; return render(); }
   if (p[0] === "ssf") { S.nssf = p[1]; return render(); }
   if (p[0] === "sg") { S.nsg = p[1]; return render(); }
@@ -5796,7 +5797,7 @@ document.addEventListener("click", e => {
   if (a === "fab") { const m = { drops: "log", probs: "probs" }[S.nmv] || { goal: "purpose", learn: "learn", prev: "prev", wish: "viz" }[S.nmp || "goal"]; return nmShOpen(m, "new"); }
   if (p[0] === "dropfor") { S.nms = null; nmShRender(); S.nmv = "drops"; render(); window.scrollTo(0, 0); return nmShOpen("log", "new", { pr: p[1] }); }
   // navigation / state
-  if (p[0] === "view") { S.nmv = p[1]; window.scrollTo(0, 0); }
+  if (p[0] === "view") { S.nmv = p[1]; }
   else if (p[0] === "sr") S.nmr = p[1];
   else if (p[0] === "sp") S.nmp = p[1];
   else if (p[0] === "pf") S.nmpf = p[1];
@@ -5876,7 +5877,6 @@ document.addEventListener("click", e => {
     S.moreTab = t.dataset.moretab;
     if (S.moreTab === "newme") { S.nmv = S.nmv || "read"; }
     if (S.moreTab === "solve") { S.nsv = S.nsv || "guide"; }
-    window.scrollTo(0, 0);
     return render();
   }
   if (t.dataset.tab) {
@@ -5958,7 +5958,8 @@ document.addEventListener("click", e => {
   }
 
   if (t.id === "back") {
-    clickAudio();
+    clickAudio(); haptic(10);
+    if (S.open == null && NAV.stack.length) { navRestore(NAV.stack.pop()); return; }
     S.open = null;
     return render();
   }
@@ -6165,10 +6166,17 @@ document.addEventListener("keydown", e => {
 (() => {
   const HOME = "nuke";
   let exitAt = 0, armed = false, busy = false;
+  try { if ("scrollRestoration" in history) history.scrollRestoration = "manual"; } catch (e) {}
   const isGuard = () => { try { return !!((history.state && history.state.nx === 1) || location.hash === "#nx"); } catch (e) { return false; } };
   function closeTop() {
     if (S.cm) { S.cm = null; render(); return true; }
     if (S.modal) { S.modal = null; render(); return true; }
+    // open sheets / wizard / reader / dropdowns (same order as their Escape handling)
+    if (S.rd) { S.rd = null; nmRd(); return true; }
+    if (S.nmw) { nmWzCollect(); if ((S.nmw.vals.name || "").trim()) nmWzSave(); S.nmw = null; nmWz(); render(); return true; }
+    if (S.nms) { S.nms = null; nmShRender(); return true; }
+    if (S.plTp) { S.plTp = false; render(); return true; }
+    if (S.rngOpen) { S.rngOpen = false; render(); return true; }
     // go back to the exact previous step (same tab / section / scroll position)
     if (NAV.stack.length) { navRestore(NAV.stack.pop()); return true; }
     // fallback when there is no history: close whatever is open, then go to Home
