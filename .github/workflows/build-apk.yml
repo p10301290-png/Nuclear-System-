@@ -1,11 +1,16 @@
 # Nuclear System: APK + Home Screen Widget + Native Google login builder
 # Repo me `.github/workflows/build-apk.yml` naam se save rakho.
 # GitHub > Actions > Build APK > Run workflow.
-# Optional: repo ke root me `google-services.json` daalo to native Google login on ho jata hai.
+# Native Google login: repo root me google-services.json daalo, phir Run workflow me 'native_login' tick karo.
 name: Build APK
 
 on:
   workflow_dispatch:
+    inputs:
+      native_login:
+        description: "Native Google login ON (google-services.json chahiye). Pehle OFF rakho."
+        type: boolean
+        default: false
 
 jobs:
   build:
@@ -24,7 +29,7 @@ jobs:
 
       - name: Detect google-services.json (native Google login)
         run: |
-          if [ -f google-services.json ]; then
+          if [ "${{ inputs.native_login }}" = "true" ] && [ -f google-services.json ]; then
             echo "NATIVE_LOGIN=1" >> "$GITHUB_ENV"
             echo "native login ON"
           else
@@ -43,7 +48,8 @@ jobs:
             "private": true,
             "dependencies": {
               "@capacitor/android": "^6.2.0",
-              "@capacitor/core": "^6.2.0"
+              "@capacitor/core": "^6.2.0",
+              "@capacitor/app": "^6.0.0"
             },
             "devDependencies": {
               "@capacitor/cli": "^6.2.0"
@@ -105,6 +111,34 @@ jobs:
             document.addEventListener("visibilitychange", push);
             window.addEventListener("pagehide", push);
             setTimeout(push, 1500);
+          })();
+
+          // ---- Android back button: reuse the app's own back guard, double-back to exit ----
+          (function () {
+            var C = window.Capacitor;
+            if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
+            var A;
+            try { A = C.registerPlugin("App"); } catch (e) { return; }
+            var gateAt = 0, lastGate = 0, wrapped = false;
+            try {
+              var _t = nxToast;
+              nxToast = function (m) {
+                if (String(m).indexOf("back again") >= 0) gateAt = Date.now();
+                return _t.apply(this, arguments);
+              };
+              wrapped = true;
+            } catch (e) {}
+            A.addListener("backButton", function () {
+              gateAt = 0;
+              try { window.dispatchEvent(new PopStateEvent("popstate", { state: history.state })); } catch (e) { gateAt = Date.now(); }
+              var atRoot = wrapped ? gateAt > 0 : true;
+              if (atRoot) {
+                if (lastGate && Date.now() - lastGate < 2500) A.exitApp();
+                else lastGate = Date.now();
+              } else {
+                lastGate = 0;
+              }
+            });
           })();
           NUCLEAR_EOF_2
           mkdir -p $(dirname scripts/prepare.py)
@@ -218,7 +252,19 @@ jobs:
                   v = vg.read_text(encoding="utf-8")
                   v = re.sub(r"minSdkVersion = \d+", "minSdkVersion = 23", v)
                   vg.write_text(v, encoding="utf-8")
-              print("google-services.json copied")
+              # make sure the google-services gradle plugin is really applied (else Firebase crashes at launch)
+              rb = root / "android" / "build.gradle"
+              r = rb.read_text(encoding="utf-8")
+              if "com.google.gms:google-services" not in r:
+                  r, n = re.subn(r"(classpath ['\"]com\.android\.tools\.build:gradle:[^'\"]+['\"])",
+                                 r"\1\n        classpath 'com.google.gms:google-services:4.4.2'", r, count=1)
+                  if n != 1:
+                      sys.exit("ERROR: could not add google-services classpath")
+                  rb.write_text(r, encoding="utf-8")
+              ab = (app / "build.gradle").read_text(encoding="utf-8")
+              if "com.google.gms.google-services" not in ab:
+                  (app / "build.gradle").write_text(ab + "\napply plugin: 'com.google.gms.google-services'\n", encoding="utf-8")
+              print("google-services.json copied + plugin ensured")
 
           # 5) app icon from your repo's own icon png
           def make_icons():
