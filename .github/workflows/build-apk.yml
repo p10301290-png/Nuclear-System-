@@ -1,6 +1,7 @@
-# Nuclear System: APK + Home Screen Widget builder
-# Is ek file ko repo me `.github/workflows/build-apk.yml` naam se save karo.
-# Phir GitHub > Actions > "Build APK" > Run workflow. 5-8 min baad APK artifact me milegi.
+# Nuclear System: APK + Home Screen Widget + Native Google login builder
+# Repo me `.github/workflows/build-apk.yml` naam se save rakho.
+# GitHub > Actions > Build APK > Run workflow.
+# Optional: repo ke root me `google-services.json` daalo to native Google login on ho jata hai.
 name: Build APK
 
 on:
@@ -20,6 +21,15 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+
+      - name: Detect google-services.json (native Google login)
+        run: |
+          if [ -f google-services.json ]; then
+            echo "NATIVE_LOGIN=1" >> "$GITHUB_ENV"
+            echo "native login ON"
+          else
+            echo "native login OFF"
+          fi
 
       - name: Create Capacitor project files
         run: |
@@ -57,17 +67,40 @@ jobs:
             if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
             var W;
             try { W = C.registerPlugin("WidgetBridge"); } catch (e) { return; }
-            var last = "";
-            function push() {
+            var last = "", lastErr = "", timer = 0;
+            function banner(msg) {
               try {
-                var t = TD(), d = dayDone(t);
-                var p = { date: t, score: d == null ? 0 : d, max: 20, streak: calcStreak(), goal: GOAL, logged: d != null };
-                var sig = JSON.stringify(p);
-                if (sig === last) return;
-                last = sig;
-                W.update(p).catch(function () {});
+                var d = document.createElement("div");
+                d.textContent = "Widget: " + msg;
+                d.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#b00020;color:#fff;font:12px sans-serif;padding:8px;border-radius:8px";
+                document.body.appendChild(d);
+                setTimeout(function () { d.remove(); }, 8000);
               } catch (e) {}
             }
+            function send(p) {
+              return W.update(p).catch(function (e) { banner(String((e && e.message) || e)); });
+            }
+            function push() {
+              var p;
+              try {
+                var t = TD(), d = dayDone(t);
+                p = { date: t, score: d == null ? 0 : d, max: 20, streak: calcStreak(), goal: GOAL, logged: d != null };
+              } catch (e) {
+                var m = String((e && e.message) || e).slice(0, 80);
+                if (m !== lastErr) { lastErr = m; send({ error: m }); }
+                return;
+              }
+              lastErr = "";
+              var sig = JSON.stringify(p);
+              if (sig === last) return;
+              last = sig;
+              send(p);
+            }
+            function soon() { clearTimeout(timer); timer = setTimeout(push, 400); }
+            try {
+              var _set = Storage.prototype.setItem;
+              Storage.prototype.setItem = function () { var r = _set.apply(this, arguments); soon(); return r; };
+            } catch (e) {}
             setInterval(push, 3000);
             document.addEventListener("visibilitychange", push);
             window.addEventListener("pagehide", push);
@@ -76,19 +109,39 @@ jobs:
           NUCLEAR_EOF_2
           mkdir -p $(dirname scripts/prepare.py)
           cat > scripts/prepare.py <<'NUCLEAR_EOF_3'
-          import pathlib, shutil, sys
+          import json, os, pathlib, shutil, sys
           root = pathlib.Path(__file__).resolve().parent.parent      # android-app/
           src = root.parent                                          # repo root (your index.html)
+          native_login = os.environ.get("NATIVE_LOGIN") == "1"
           www = root / "www"
           if www.exists():
               shutil.rmtree(www)
           www.mkdir()
           html = (src / "index.html").read_text(encoding="utf-8")
+
           old = 'if ("serviceWorker" in navigator && location.protocol'
           if old in html:
               html = html.replace(old, 'if (false && "serviceWorker" in navigator && location.protocol')
+
+          if native_login:
+              old = "try { await auth.signInWithPopup(p); }"
+              new = ('try { if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) { '
+                     'const FA = Capacitor.registerPlugin("FirebaseAuthentication"); '
+                     'const r = await FA.signInWithGoogle(); '
+                     'const idt = r && r.credential && r.credential.idToken; '
+                     'if (!idt) throw new Error("Google token nahi mila"); '
+                     'await auth.signInWithCredential(firebase.auth.GoogleAuthProvider.credential(idt)); '
+                     '} else { await auth.signInWithPopup(p); } }')
+              if old not in html:
+                  sys.exit("ERROR: sign-in code not found in index.html")
+              html = html.replace(old, new)
+              cfg = json.loads((root / "capacitor.config.json").read_text())
+              cfg["plugins"] = {"FirebaseAuthentication": {"skipNativeAuth": True, "providers": ["google.com"]}}
+              (root / "capacitor.config.json").write_text(json.dumps(cfg, indent=2))
+              print("native Google login: ON")
           else:
-              print("note: service worker block not found (ok)")
+              print("native Google login: OFF (google-services.json not found)")
+
           bridge = (root / "bridge.js").read_text(encoding="utf-8")
           i = html.rfind("</body>")
           if i < 0:
@@ -101,16 +154,19 @@ jobs:
                   shutil.copytree(s, www / name)
               elif s.is_file():
                   shutil.copy(s, www / name)
-          print("www ready:", [p.name for p in www.iterdir()])
+          print("www ready")
           NUCLEAR_EOF_3
           mkdir -p $(dirname scripts/inject_native.py)
           cat > scripts/inject_native.py <<'NUCLEAR_EOF_4'
-          import pathlib, shutil, re, sys
+          import os, pathlib, shutil, re, sys
           root = pathlib.Path(__file__).resolve().parent.parent
-          main = root / "android" / "app" / "src" / "main"
+          repo = root.parent
+          app = root / "android" / "app"
+          main = app / "src" / "main"
           if not main.exists():
               sys.exit("ERROR: android project missing (run cap add android first)")
-          # 1) java + resources
+
+          # 1) java + resources (widget)
           jdst = main / "java" / "com" / "nuclear" / "system"
           jdst.mkdir(parents=True, exist_ok=True)
           for f in (root / "native" / "java" / "com" / "nuclear" / "system").glob("*.java"):
@@ -120,6 +176,7 @@ jobs:
                   d = main / "res" / f.relative_to(root / "native" / "res")
                   d.parent.mkdir(parents=True, exist_ok=True)
                   shutil.copy(f, d)
+
           # 2) register widget receiver
           mf = main / "AndroidManifest.xml"
           s = mf.read_text(encoding="utf-8")
@@ -134,8 +191,9 @@ jobs:
               '''
               s = s.replace("</application>", rcv + "</application>", 1)
               mf.write_text(s, encoding="utf-8")
+
           # 3) fixed signing key so every build can update the previous install
-          g = root / "android" / "app" / "build.gradle"
+          g = app / "build.gradle"
           t = g.read_text(encoding="utf-8")
           if "nuclear.keystore" not in t:
               sign = '''android {
@@ -151,6 +209,56 @@ jobs:
               if n != 1:
                   sys.exit("ERROR: could not patch build.gradle")
               g.write_text(t, encoding="utf-8")
+
+          # 4) native Google login: google-services.json + minSdk 23
+          if os.environ.get("NATIVE_LOGIN") == "1":
+              shutil.copy(repo / "google-services.json", app / "google-services.json")
+              vg = root / "android" / "variables.gradle"
+              if vg.exists():
+                  v = vg.read_text(encoding="utf-8")
+                  v = re.sub(r"minSdkVersion = \d+", "minSdkVersion = 23", v)
+                  vg.write_text(v, encoding="utf-8")
+              print("google-services.json copied")
+
+          # 5) app icon from your repo's own icon png
+          def make_icons():
+              try:
+                  from PIL import Image, ImageDraw
+              except Exception:
+                  print("Pillow missing, default icon kept"); return
+              best = None
+              for p in repo.rglob("*.png"):
+                  if any(x in p.parts for x in ("android-app", "node_modules", ".git")):
+                      continue
+                  n = p.name.lower()
+                  if "icon" not in n and "logo" not in n:
+                      continue
+                  try:
+                      im = Image.open(p); w, h = im.size
+                  except Exception:
+                      continue
+                  if w != h or w < 96:
+                      continue
+                  if best is None or w > best[0]:
+                      best = (w, p)
+              if not best:
+                  print("no square icon png found, default icon kept"); return
+              print("icon source:", best[1].name, best[0], "px")
+              img = Image.open(best[1]).convert("RGBA")
+              res = main / "res"
+              shutil.rmtree(res / "mipmap-anydpi-v26", ignore_errors=True)
+              for d, px in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
+                  out = res / ("mipmap-" + d)
+                  out.mkdir(parents=True, exist_ok=True)
+                  sq = img.resize((px, px), Image.LANCZOS)
+                  sq.save(out / "ic_launcher.png")
+                  sq.save(out / "ic_launcher_foreground.png")
+                  mask = Image.new("L", (px * 4, px * 4), 0)
+                  ImageDraw.Draw(mask).ellipse((0, 0, px * 4 - 1, px * 4 - 1), fill=255)
+                  mask = mask.resize((px, px), Image.LANCZOS)
+                  rd = Image.new("RGBA", (px, px), (0, 0, 0, 0)); rd.paste(sq, (0, 0), mask)
+                  rd.save(out / "ic_launcher_round.png")
+          make_icons()
           print("native widget injected")
           NUCLEAR_EOF_4
           mkdir -p $(dirname native/java/com/nuclear/system/MainActivity.java)
@@ -173,6 +281,7 @@ jobs:
           package com.nuclear.system;
 
           import android.content.Context;
+          import android.content.SharedPreferences;
           import com.getcapacitor.Plugin;
           import com.getcapacitor.PluginCall;
           import com.getcapacitor.PluginMethod;
@@ -182,19 +291,26 @@ jobs:
           public class WidgetBridgePlugin extends Plugin {
               @PluginMethod
               public void update(PluginCall call) {
+                  Context c = getContext();
+                  SharedPreferences.Editor ed = c.getSharedPreferences(NuclearWidgetProvider.PREFS, Context.MODE_PRIVATE).edit();
+                  if (call.hasOption("error")) {
+                      ed.putString("err", call.getString("error", "")).apply();
+                      NuclearWidgetProvider.refreshAll(c);
+                      call.resolve();
+                      return;
+                  }
                   Double score = call.getDouble("score", 0.0);
                   Integer streak = call.getInt("streak", 0);
                   Integer goal = call.getInt("goal", 50);
                   Boolean logged = call.getBoolean("logged", false);
                   String date = call.getString("date", "");
-                  Context c = getContext();
-                  c.getSharedPreferences(NuclearWidgetProvider.PREFS, Context.MODE_PRIVATE)
-                      .edit()
-                      .putString("date", date)
+                  ed.putString("date", date)
                       .putFloat("score", score.floatValue())
                       .putInt("streak", streak)
                       .putInt("goal", goal)
                       .putBoolean("logged", logged)
+                      .putString("err", "")
+                      .putLong("ts", System.currentTimeMillis())
                       .apply();
                   NuclearWidgetProvider.refreshAll(c);
                   call.resolve();
@@ -252,6 +368,13 @@ jobs:
                       ? "Streak " + streak + "  \u00b7  Goal " + goal + "%"
                       : "Streak " + streak + "  \u00b7  Aaj abhi log nahi";
                   v.setTextViewText(R.id.w_sub, sub);
+                  String err = sp.getString("err", "");
+                  long ts = sp.getLong("ts", 0L);
+                  String info;
+                  if (err != null && err.length() > 0) info = "Err: " + (err.length() > 60 ? err.substring(0, 60) : err);
+                  else if (ts == 0L) info = "App kholo, tab sync hoga";
+                  else info = "Synced " + new SimpleDateFormat("HH:mm", Locale.US).format(new Date(ts));
+                  v.setTextViewText(R.id.w_info, info);
 
                   Intent i = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
                   if (i != null) {
@@ -328,6 +451,15 @@ jobs:
                   android:text="Streak 0"
                   android:textColor="#B5B8C6"
                   android:textSize="12sp" />
+
+              <TextView
+                  android:id="@+id/w_info"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="2dp"
+                  android:text=""
+                  android:textColor="#6B6E7B"
+                  android:textSize="10sp" />
           </LinearLayout>
           NUCLEAR_EOF_8
           mkdir -p $(dirname native/res/drawable/widget_bg.xml)
@@ -391,7 +523,10 @@ jobs:
 
       - name: Install dependencies
         working-directory: android-app
-        run: npm install
+        run: |
+          npm install
+          if [ "$NATIVE_LOGIN" = "1" ]; then npm install @capacitor-firebase/authentication@^6.0.0; fi
+          pip install pillow
 
       - name: Prepare web files (your index.html + widget bridge)
         working-directory: android-app
@@ -401,7 +536,7 @@ jobs:
         working-directory: android-app
         run: npx cap add android
 
-      - name: Inject widget + signing
+      - name: Inject widget, icon, signing, login
         working-directory: android-app
         run: python3 scripts/inject_native.py
 
