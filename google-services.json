@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "758654122284",
+    "project_id": "nuclear-system-9f66a",
+    "storage_bucket": "nuclear-system-9f66a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:758654122284:android:96f4f397a5ef124c1a1489",
+        "android_client_info": {
+          "package_name": "com.nuclear.system"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "758654122284-udhqnn3ad5u83buqu7f1s5r137jsg74b.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDn9NoNrYrFvF2pEkxQmguv_ZvWcDMi5VQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "758654122284-udhqnn3ad5u83buqu7f1s5r137jsg74b.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
