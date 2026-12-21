@@ -49,7 +49,8 @@ jobs:
             "dependencies": {
               "@capacitor/android": "^6.2.0",
               "@capacitor/core": "^6.2.0",
-              "@capacitor/app": "^6.0.0"
+              "@capacitor/app": "^6.0.0",
+              "@capacitor/preferences": "^6.0.0"
             },
             "devDependencies": {
               "@capacitor/cli": "^6.2.0"
@@ -67,24 +68,30 @@ jobs:
           NUCLEAR_EOF_1
           mkdir -p $(dirname bridge.js)
           cat > bridge.js <<'NUCLEAR_EOF_2'
-          // Pushes today's score + streak to the Android home-screen widget.
+          // Pushes today's score + streak to the Android home-screen widget
+          // (via Capacitor's official Preferences plugin -> read natively by the widget).
           (function () {
             var C = window.Capacitor;
             if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
-            var W;
-            try { W = C.registerPlugin("WidgetBridge"); } catch (e) { return; }
+            var P = null;
+            try { P = C.registerPlugin("Preferences"); } catch (e) {}
             var last = "", lastErr = "", timer = 0;
             function banner(msg) {
               try {
                 var d = document.createElement("div");
-                d.textContent = "Widget: " + msg;
+                d.textContent = "Widget: " + msg + "  (tap to close)";
                 d.style.cssText = "position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#b00020;color:#fff;font:12px sans-serif;padding:8px;border-radius:8px";
+                d.onclick = function () { d.remove(); };
                 document.body.appendChild(d);
-                setTimeout(function () { d.remove(); }, 8000);
+                setTimeout(function () { d.remove(); }, 20000);
               } catch (e) {}
             }
-            function send(p) {
-              return W.update(p).catch(function (e) { banner(String((e && e.message) || e)); });
+            function store(obj) {
+              try {
+                obj.ts = Date.now();
+                var r = P.set({ key: "nuclear_widget", value: JSON.stringify(obj) });
+                if (r && r.catch) r.catch(function (e) { banner(String((e && e.message) || e)); });
+              } catch (e) { banner(String((e && e.message) || e)); }
             }
             function push() {
               var p;
@@ -93,16 +100,17 @@ jobs:
                 p = { date: t, score: d == null ? 0 : d, max: 20, streak: calcStreak(), goal: GOAL, logged: d != null };
               } catch (e) {
                 var m = String((e && e.message) || e).slice(0, 80);
-                if (m !== lastErr) { lastErr = m; send({ error: m }); }
+                if (m !== lastErr) { lastErr = m; store({ error: m }); }
                 return;
               }
               lastErr = "";
               var sig = JSON.stringify(p);
               if (sig === last) return;
               last = sig;
-              send(p);
+              store(p);
             }
             function soon() { clearTimeout(timer); timer = setTimeout(push, 400); }
+            if (!P) { banner("Preferences plugin nahi mila"); return; }
             try {
               var _set = Storage.prototype.setItem;
               Storage.prototype.setItem = function () { var r = _set.apply(this, arguments); soon(); return r; };
@@ -226,6 +234,15 @@ jobs:
               s = s.replace("</application>", rcv + "</application>", 1)
               mf.write_text(s, encoding="utf-8")
 
+          # 2b) Application class (keeps widget in sync when app saves data)
+          s = mf.read_text(encoding="utf-8")
+          m = re.search(r"<application[^>]*>", s)
+          if not m:
+              sys.exit("ERROR: <application> tag not found")
+          if "android:name=" not in m.group(0):
+              s = s.replace("<application", '<application android:name="com.nuclear.system.NuclearApp"', 1)
+              mf.write_text(s, encoding="utf-8")
+
           # 3) fixed signing key so every build can update the previous install
           g = app / "build.gradle"
           t = g.read_text(encoding="utf-8")
@@ -307,64 +324,35 @@ jobs:
           make_icons()
           print("native widget injected")
           NUCLEAR_EOF_4
-          mkdir -p $(dirname native/java/com/nuclear/system/MainActivity.java)
-          cat > native/java/com/nuclear/system/MainActivity.java <<'NUCLEAR_EOF_5'
+          mkdir -p $(dirname native/java/com/nuclear/system/NuclearApp.java)
+          cat > native/java/com/nuclear/system/NuclearApp.java <<'NUCLEAR_EOF_5'
           package com.nuclear.system;
 
-          import android.os.Bundle;
-          import com.getcapacitor.BridgeActivity;
+          import android.app.Application;
+          import android.content.Context;
+          import android.content.SharedPreferences;
 
-          public class MainActivity extends BridgeActivity {
+          public class NuclearApp extends Application {
+              private SharedPreferences.OnSharedPreferenceChangeListener listener;
+
               @Override
-              public void onCreate(Bundle savedInstanceState) {
-                  registerPlugin(WidgetBridgePlugin.class);
-                  super.onCreate(savedInstanceState);
+              public void onCreate() {
+                  super.onCreate();
+                  SharedPreferences sp = getSharedPreferences(NuclearWidgetProvider.PREFS, Context.MODE_PRIVATE);
+                  listener = new SharedPreferences.OnSharedPreferenceChangeListener() {
+                      @Override
+                      public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
+                          if (NuclearWidgetProvider.KEY.equals(key)) {
+                              NuclearWidgetProvider.refreshAll(getApplicationContext());
+                          }
+                      }
+                  };
+                  sp.registerOnSharedPreferenceChangeListener(listener);
               }
           }
           NUCLEAR_EOF_5
-          mkdir -p $(dirname native/java/com/nuclear/system/WidgetBridgePlugin.java)
-          cat > native/java/com/nuclear/system/WidgetBridgePlugin.java <<'NUCLEAR_EOF_6'
-          package com.nuclear.system;
-
-          import android.content.Context;
-          import android.content.SharedPreferences;
-          import com.getcapacitor.Plugin;
-          import com.getcapacitor.PluginCall;
-          import com.getcapacitor.PluginMethod;
-          import com.getcapacitor.annotation.CapacitorPlugin;
-
-          @CapacitorPlugin(name = "WidgetBridge")
-          public class WidgetBridgePlugin extends Plugin {
-              @PluginMethod
-              public void update(PluginCall call) {
-                  Context c = getContext();
-                  SharedPreferences.Editor ed = c.getSharedPreferences(NuclearWidgetProvider.PREFS, Context.MODE_PRIVATE).edit();
-                  if (call.hasOption("error")) {
-                      ed.putString("err", call.getString("error", "")).apply();
-                      NuclearWidgetProvider.refreshAll(c);
-                      call.resolve();
-                      return;
-                  }
-                  Double score = call.getDouble("score", 0.0);
-                  Integer streak = call.getInt("streak", 0);
-                  Integer goal = call.getInt("goal", 50);
-                  Boolean logged = call.getBoolean("logged", false);
-                  String date = call.getString("date", "");
-                  ed.putString("date", date)
-                      .putFloat("score", score.floatValue())
-                      .putInt("streak", streak)
-                      .putInt("goal", goal)
-                      .putBoolean("logged", logged)
-                      .putString("err", "")
-                      .putLong("ts", System.currentTimeMillis())
-                      .apply();
-                  NuclearWidgetProvider.refreshAll(c);
-                  call.resolve();
-              }
-          }
-          NUCLEAR_EOF_6
           mkdir -p $(dirname native/java/com/nuclear/system/NuclearWidgetProvider.java)
-          cat > native/java/com/nuclear/system/NuclearWidgetProvider.java <<'NUCLEAR_EOF_7'
+          cat > native/java/com/nuclear/system/NuclearWidgetProvider.java <<'NUCLEAR_EOF_6'
           package com.nuclear.system;
 
           import android.app.PendingIntent;
@@ -373,14 +361,16 @@ jobs:
           import android.content.ComponentName;
           import android.content.Context;
           import android.content.Intent;
-          import android.content.SharedPreferences;
           import android.widget.RemoteViews;
           import java.text.SimpleDateFormat;
           import java.util.Date;
           import java.util.Locale;
+          import org.json.JSONObject;
 
           public class NuclearWidgetProvider extends AppWidgetProvider {
-              public static final String PREFS = "nuclear_widget";
+              // Capacitor Preferences plugin stores its data in this SharedPreferences file
+              public static final String PREFS = "CapacitorStorage";
+              public static final String KEY = "nuclear_widget";
 
               @Override
               public void onUpdate(Context context, AppWidgetManager mgr, int[] ids) {
@@ -388,9 +378,13 @@ jobs:
               }
 
               public static void refreshAll(Context c) {
-                  AppWidgetManager mgr = AppWidgetManager.getInstance(c);
-                  int[] ids = mgr.getAppWidgetIds(new ComponentName(c, NuclearWidgetProvider.class));
-                  for (int id : ids) build(c, mgr, id);
+                  try {
+                      AppWidgetManager mgr = AppWidgetManager.getInstance(c);
+                      int[] ids = mgr.getAppWidgetIds(new ComponentName(c, NuclearWidgetProvider.class));
+                      for (int id : ids) build(c, mgr, id);
+                  } catch (Exception e) {
+                      // never crash the app because of the widget
+                  }
               }
 
               static String fmt(float v) {
@@ -399,41 +393,64 @@ jobs:
               }
 
               static void build(Context c, AppWidgetManager mgr, int id) {
-                  SharedPreferences sp = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-                  String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
-                  boolean fresh = today.equals(sp.getString("date", ""));
-                  boolean logged = fresh && sp.getBoolean("logged", false);
-                  float score = fresh ? sp.getFloat("score", 0f) : 0f;
-                  int streak = sp.getInt("streak", 0);
-                  int goal = sp.getInt("goal", 50);
+                  try {
+                      String date = "";
+                      double score = 0;
+                      int streak = 0;
+                      int goal = 50;
+                      boolean logged = false;
+                      long ts = 0L;
+                      String err = "";
+                      try {
+                          String raw = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY, "");
+                          if (raw != null && raw.length() > 0) {
+                              JSONObject o = new JSONObject(raw);
+                              date = o.optString("date", "");
+                              score = o.optDouble("score", 0);
+                              streak = o.optInt("streak", 0);
+                              goal = o.optInt("goal", 50);
+                              logged = o.optBoolean("logged", false);
+                              ts = o.optLong("ts", 0L);
+                              err = o.optString("error", "");
+                          }
+                      } catch (Exception e) {
+                          err = "data parse";
+                      }
 
-                  RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_nuclear);
-                  v.setTextViewText(R.id.w_score, fresh ? fmt(score) : "-");
-                  v.setProgressBar(R.id.w_bar, 100, Math.max(0, Math.min(100, Math.round(score / 20f * 100f))), false);
-                  String sub = logged
-                      ? "Streak " + streak + "  \u00b7  Goal " + goal + "%"
-                      : "Streak " + streak + "  \u00b7  Aaj abhi log nahi";
-                  v.setTextViewText(R.id.w_sub, sub);
-                  String err = sp.getString("err", "");
-                  long ts = sp.getLong("ts", 0L);
-                  String info;
-                  if (err != null && err.length() > 0) info = "Err: " + (err.length() > 60 ? err.substring(0, 60) : err);
-                  else if (ts == 0L) info = "App kholo, tab sync hoga";
-                  else info = "Synced " + new SimpleDateFormat("HH:mm", Locale.US).format(new Date(ts));
-                  v.setTextViewText(R.id.w_info, info);
+                      String today = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+                      boolean fresh = today.equals(date);
+                      boolean isLogged = fresh && logged;
+                      float s = fresh ? (float) score : 0f;
 
-                  Intent i = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
-                  if (i != null) {
-                      PendingIntent pi = PendingIntent.getActivity(c, 0, i,
-                          PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-                      v.setOnClickPendingIntent(R.id.widget_root, pi);
+                      RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_nuclear);
+                      v.setTextViewText(R.id.w_score, fresh ? fmt(s) : "-");
+                      v.setProgressBar(R.id.w_bar, 100, Math.max(0, Math.min(100, Math.round(s / 20f * 100f))), false);
+                      String sub = isLogged
+                          ? "Streak " + streak + "  \u00b7  Goal " + goal + "%"
+                          : "Streak " + streak + "  \u00b7  Aaj abhi log nahi";
+                      v.setTextViewText(R.id.w_sub, sub);
+
+                      String info;
+                      if (err != null && err.length() > 0) info = "Err: " + (err.length() > 60 ? err.substring(0, 60) : err);
+                      else if (ts == 0L) info = "App kholo, tab sync hoga";
+                      else info = "Synced " + new SimpleDateFormat("HH:mm", Locale.US).format(new Date(ts));
+                      v.setTextViewText(R.id.w_info, info);
+
+                      Intent i = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+                      if (i != null) {
+                          PendingIntent pi = PendingIntent.getActivity(c, 0, i,
+                              PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                          v.setOnClickPendingIntent(R.id.widget_root, pi);
+                      }
+                      mgr.updateAppWidget(id, v);
+                  } catch (Exception e) {
+                      // ignore
                   }
-                  mgr.updateAppWidget(id, v);
               }
           }
-          NUCLEAR_EOF_7
+          NUCLEAR_EOF_6
           mkdir -p $(dirname native/res/layout/widget_nuclear.xml)
-          cat > native/res/layout/widget_nuclear.xml <<'NUCLEAR_EOF_8'
+          cat > native/res/layout/widget_nuclear.xml <<'NUCLEAR_EOF_7'
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/widget_root"
@@ -507,18 +524,18 @@ jobs:
                   android:textColor="#6B6E7B"
                   android:textSize="10sp" />
           </LinearLayout>
-          NUCLEAR_EOF_8
+          NUCLEAR_EOF_7
           mkdir -p $(dirname native/res/drawable/widget_bg.xml)
-          cat > native/res/drawable/widget_bg.xml <<'NUCLEAR_EOF_9'
+          cat > native/res/drawable/widget_bg.xml <<'NUCLEAR_EOF_8'
           <?xml version="1.0" encoding="utf-8"?>
           <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
               <solid android:color="#0B0C10" />
               <corners android:radius="22dp" />
               <stroke android:width="1dp" android:color="#26FFFFFF" />
           </shape>
-          NUCLEAR_EOF_9
+          NUCLEAR_EOF_8
           mkdir -p $(dirname native/res/drawable/widget_progress.xml)
-          cat > native/res/drawable/widget_progress.xml <<'NUCLEAR_EOF_10'
+          cat > native/res/drawable/widget_progress.xml <<'NUCLEAR_EOF_9'
           <?xml version="1.0" encoding="utf-8"?>
           <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
               <item android:id="@android:id/background">
@@ -536,9 +553,9 @@ jobs:
                   </clip>
               </item>
           </layer-list>
-          NUCLEAR_EOF_10
+          NUCLEAR_EOF_9
           mkdir -p $(dirname native/res/xml/nuclear_widget_info.xml)
-          cat > native/res/xml/nuclear_widget_info.xml <<'NUCLEAR_EOF_11'
+          cat > native/res/xml/nuclear_widget_info.xml <<'NUCLEAR_EOF_10'
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:minWidth="180dp"
@@ -551,20 +568,20 @@ jobs:
               android:initialLayout="@layout/widget_nuclear"
               android:previewLayout="@layout/widget_nuclear"
               android:description="@string/nuclear_widget_desc" />
-          NUCLEAR_EOF_11
+          NUCLEAR_EOF_10
           mkdir -p $(dirname native/res/values/nuclear_widget_strings.xml)
-          cat > native/res/values/nuclear_widget_strings.xml <<'NUCLEAR_EOF_12'
+          cat > native/res/values/nuclear_widget_strings.xml <<'NUCLEAR_EOF_11'
           <?xml version="1.0" encoding="utf-8"?>
           <resources>
               <string name="nuclear_widget_desc">Aaj ka score, streak aur goal</string>
           </resources>
-          NUCLEAR_EOF_12
+          NUCLEAR_EOF_11
           mkdir -p $(dirname .gitignore)
-          cat > .gitignore <<'NUCLEAR_EOF_13'
+          cat > .gitignore <<'NUCLEAR_EOF_12'
           node_modules/
           www/
           android/
-          NUCLEAR_EOF_13
+          NUCLEAR_EOF_12
           echo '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' | base64 -d > nuclear.keystore
 
       - name: Install dependencies
