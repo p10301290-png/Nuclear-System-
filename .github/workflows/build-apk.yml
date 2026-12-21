@@ -68,13 +68,21 @@ jobs:
           NUCLEAR_EOF_1
           mkdir -p $(dirname bridge.js)
           cat > bridge.js <<'NUCLEAR_EOF_2'
+          // Plain-HTML Capacitor has no registerPlugin(); native plugins live in Capacitor.Plugins.
+          function __plug(name) {
+            var C = window.Capacitor;
+            try { if (C && C.Plugins && C.Plugins[name]) return C.Plugins[name]; } catch (e) {}
+            try { if (C && typeof C.registerPlugin === "function") return C.registerPlugin(name); } catch (e) {}
+            return null;
+          }
+
           // Pushes today's score + streak to the Android home-screen widget
           // (via Capacitor's official Preferences plugin -> read natively by the widget).
           (function () {
             var C = window.Capacitor;
             if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
             var P = null;
-            try { P = C.registerPlugin("Preferences"); } catch (e) {}
+            P = __plug("Preferences");
             var last = "", lastErr = "", timer = 0;
             function banner(msg) {
               try {
@@ -98,6 +106,37 @@ jobs:
               try {
                 var t = TD(), d = dayDone(t);
                 p = { date: t, score: d == null ? 0 : d, max: 20, streak: calcStreak(), goal: GOAL, logged: d != null };
+                try {
+                  var nkd = nk();
+                  p.dl = nkd.dl; p.st = nkd.st;
+                  var tk = nkd.tasks.filter(function (x) { return x.d === t; });
+                  p.tkTotal = tk.length;
+                  p.tkDone = tk.filter(function (x) { return x.st === "dn"; }).length;
+                } catch (e1) {}
+                try {
+                  var m2 = nm2();
+                  var pool = nmOrder(m2.rules);
+                  p.rules = pool.map(function (x) { return x.t; });
+                  p.ruleBase = nmDoy() + (S.nmrot || 0);
+                  var ids = {};
+                  m2.ps.forEach(function (x) { if (!x.done) ids[x.id] = 1; });
+                  p.steps = m2.pst.filter(function (x) { return ids[x.pid] && psAct(x) && !x.done; })
+                    .sort(function (a, b) { return (a.by || "9999").localeCompare(b.by || "9999"); })
+                    .slice(0, 3).map(function (x) { return x.t; });
+                  var dk = function (x) { return (x.ts || "").slice(0, 10); };
+                  var a7 = new Date(); a7.setDate(a7.getDate() - 6);
+                  var k7 = nmDay(a7);
+                  p.drops = m2.log.filter(function (x) { return dk(x) >= k7; }).length;
+                  var B = [["Subah", 5, 11], ["Dopahar", 12, 16], ["Shaam", 17, 20], ["Raat", 21, 28]], bc = [0, 0, 0, 0];
+                  m2.log.forEach(function (x) {
+                    var h = parseInt((x.ts || "").slice(11, 13), 10);
+                    if (isNaN(h)) return;
+                    if (h < 5) h += 24;
+                    B.forEach(function (bk, i) { if (h >= bk[1] && h <= bk[2]) bc[i]++; });
+                  });
+                  var mx = Math.max.apply(null, bc);
+                  p.top = mx > 0 ? B[bc.indexOf(mx)][0] : "";
+                } catch (e2) {}
               } catch (e) {
                 var m = String((e && e.message) || e).slice(0, 80);
                 if (m !== lastErr) { lastErr = m; store({ error: m }); }
@@ -125,8 +164,8 @@ jobs:
           (function () {
             var C = window.Capacitor;
             if (!C || !C.isNativePlatform || !C.isNativePlatform()) return;
-            var A;
-            try { A = C.registerPlugin("App"); } catch (e) { return; }
+            var A = __plug("App");
+            if (!A) return;
             var gateAt = 0, lastGate = 0, wrapped = false;
             try {
               var _t = nxToast;
@@ -168,7 +207,7 @@ jobs:
           if native_login:
               old = "try { await auth.signInWithPopup(p); }"
               new = ('try { if (window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) { '
-                     'const FA = Capacitor.registerPlugin("FirebaseAuthentication"); '
+                     'const FA = (Capacitor.Plugins && Capacitor.Plugins.FirebaseAuthentication) || (typeof Capacitor.registerPlugin === "function" && Capacitor.registerPlugin("FirebaseAuthentication")); if (!FA) throw new Error("Native login plugin nahi mila"); '
                      'const r = await FA.signInWithGoogle(); '
                      'const idt = r && r.credential && r.credential.idToken; '
                      'if (!idt) throw new Error("Google token nahi mila"); '
@@ -232,6 +271,22 @@ jobs:
                   </receiver>
               '''
               s = s.replace("</application>", rcv + "</application>", 1)
+              mf.write_text(s, encoding="utf-8")
+
+          # 2a) the seven Nothing-style widgets
+          WIDGETS = [("DeadlineWidget", "Deadline", "w_deadline_info"), ("TasksWidget", "Tasks Today", "w_tasks_info"),
+                     ("StreakWidget", "Streak", "w_streak_info"), ("RuleWidget", "Aaj ka Rule", "w_rule_info"),
+                     ("CountdownWidget", "Countdown", "w_countdown_info"), ("SolveWidget", "Solve - Agla Kaam", "w_solve_info"),
+                     ("DropWidget", "Quick Drop", "w_drop_info")]
+          s = mf.read_text(encoding="utf-8")
+          add = ""
+          for cls, label, info in WIDGETS:
+              if "com.nuclear.system." + cls not in s:
+                  add += ('\n        <receiver android:name="com.nuclear.system.%s" android:exported="true" android:label="%s">\n'
+                          '            <intent-filter>\n                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />\n            </intent-filter>\n'
+                          '            <meta-data android:name="android.appwidget.provider" android:resource="@xml/%s" />\n        </receiver>\n') % (cls, label, info)
+          if add:
+              s = s.replace("</application>", add + "    </application>", 1)
               mf.write_text(s, encoding="utf-8")
 
           # 2b) Application class (keeps widget in sync when app saves data)
@@ -324,8 +379,230 @@ jobs:
           make_icons()
           print("native widget injected")
           NUCLEAR_EOF_4
+          mkdir -p $(dirname .gitignore)
+          cat > .gitignore <<'NUCLEAR_EOF_5'
+          node_modules/
+          www/
+          android/
+          NUCLEAR_EOF_5
+          mkdir -p $(dirname native/java/com/nuclear/system/BaseWidget.java)
+          cat > native/java/com/nuclear/system/BaseWidget.java <<'NUCLEAR_EOF_6'
+          package com.nuclear.system;
+
+          import android.app.AlarmManager;
+          import android.app.PendingIntent;
+          import android.appwidget.AppWidgetManager;
+          import android.appwidget.AppWidgetProvider;
+          import android.content.ComponentName;
+          import android.content.Context;
+          import android.content.Intent;
+          import android.content.SharedPreferences;
+          import android.graphics.Bitmap;
+          import android.graphics.Canvas;
+          import android.graphics.Paint;
+          import android.graphics.RectF;
+          import android.widget.RemoteViews;
+
+          public abstract class BaseWidget extends AppWidgetProvider {
+              static final String ACTION_TICK = "com.nuclear.system.TICK";
+              static final String ACTION_NEXT = "com.nuclear.system.NEXT_RULE";
+              static final String UI = "nuclear_widget_ui";
+
+              static final Class<?>[] ALL = new Class<?>[] {
+                  DeadlineWidget.class, TasksWidget.class, StreakWidget.class, RuleWidget.class,
+                  CountdownWidget.class, SolveWidget.class, DropWidget.class
+              };
+
+              abstract RemoteViews render(Context c, WData d);
+
+              @Override
+              public void onUpdate(Context c, AppWidgetManager m, int[] ids) {
+                  schedule(c);
+                  WData d = WData.load(c);
+                  for (int id : ids) {
+                      try {
+                          m.updateAppWidget(id, render(c, d));
+                      } catch (Exception e) {
+                          // ignore
+                      }
+                  }
+              }
+
+              @Override
+              public void onEnabled(Context c) {
+                  schedule(c);
+              }
+
+              @Override
+              public void onDisabled(Context c) {
+                  if (count(c) == 0) cancel(c);
+              }
+
+              @Override
+              public void onReceive(Context c, Intent i) {
+                  String a = i == null ? null : i.getAction();
+                  if (ACTION_TICK.equals(a)) {
+                      refreshAll(c);
+                      return;
+                  }
+                  if (ACTION_NEXT.equals(a)) {
+                      SharedPreferences sp = c.getSharedPreferences(UI, Context.MODE_PRIVATE);
+                      sp.edit().putInt("ruleOff", sp.getInt("ruleOff", 0) + 1).apply();
+                      refreshAll(c);
+                      return;
+                  }
+                  super.onReceive(c, i);
+              }
+
+              static void refreshAll(Context c) {
+                  try {
+                      AppWidgetManager m = AppWidgetManager.getInstance(c);
+                      WData d = WData.load(c);
+                      for (Class<?> k : ALL) {
+                          try {
+                              int[] ids = m.getAppWidgetIds(new ComponentName(c, k));
+                              if (ids == null || ids.length == 0) continue;
+                              BaseWidget w = (BaseWidget) k.getDeclaredConstructor().newInstance();
+                              for (int id : ids) m.updateAppWidget(id, w.render(c, d));
+                          } catch (Exception e) {
+                              // one widget failing must not stop the others
+                          }
+                      }
+                  } catch (Exception e) {
+                      // ignore
+                  }
+              }
+
+              static int count(Context c) {
+                  int n = 0;
+                  try {
+                      AppWidgetManager m = AppWidgetManager.getInstance(c);
+                      for (Class<?> k : ALL) {
+                          int[] ids = m.getAppWidgetIds(new ComponentName(c, k));
+                          if (ids != null) n += ids.length;
+                      }
+                  } catch (Exception e) {
+                      // ignore
+                  }
+                  return n;
+              }
+
+              static PendingIntent tickIntent(Context c) {
+                  Intent i = new Intent(c, DeadlineWidget.class);
+                  i.setAction(ACTION_TICK);
+                  return PendingIntent.getBroadcast(c, 77, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+              }
+
+              /** Refresh countdown-style widgets about once a minute while any widget exists. */
+              static void schedule(Context c) {
+                  try {
+                      AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                      if (am == null) return;
+                      am.setRepeating(AlarmManager.RTC, System.currentTimeMillis() + 60000L, 60000L, tickIntent(c));
+                  } catch (Exception e) {
+                      // ignore
+                  }
+              }
+
+              static void cancel(Context c) {
+                  try {
+                      AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+                      if (am != null) am.cancel(tickIntent(c));
+                  } catch (Exception e) {
+                      // ignore
+                  }
+              }
+
+              static void tap(Context c, RemoteViews v, int viewId) {
+                  try {
+                      Intent i = c.getPackageManager().getLaunchIntentForPackage(c.getPackageName());
+                      if (i == null) return;
+                      PendingIntent p = PendingIntent.getActivity(c, 0, i, PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+                      v.setOnClickPendingIntent(viewId, p);
+                  } catch (Exception e) {
+                      // ignore
+                  }
+              }
+
+              static Bitmap ring(float frac, int size) {
+                  Bitmap b = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+                  Canvas cv = new Canvas(b);
+                  Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+                  p.setStyle(Paint.Style.STROKE);
+                  p.setStrokeWidth(size * 0.11f);
+                  p.setStrokeCap(Paint.Cap.ROUND);
+                  float pad = size * 0.08f;
+                  RectF r = new RectF(pad, pad, size - pad, size - pad);
+                  p.setColor(0xFF262626);
+                  cv.drawArc(r, 0f, 360f, false, p);
+                  if (frac > 0f) {
+                      p.setColor(0xFFFF2D2D);
+                      cv.drawArc(r, -90f, 360f * Math.min(1f, frac), false, p);
+                  }
+                  return b;
+              }
+          }
+          NUCLEAR_EOF_6
+          mkdir -p $(dirname native/java/com/nuclear/system/CountdownWidget.java)
+          cat > native/java/com/nuclear/system/CountdownWidget.java <<'NUCLEAR_EOF_7'
+          package com.nuclear.system;
+
+          import android.content.Context;
+          import android.widget.RemoteViews;
+
+          public class CountdownWidget extends BaseWidget {
+              @Override
+              RemoteViews render(Context c, WData d) {
+                  RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.w_countdown);
+                  long[] t = d.left();
+                  v.setTextViewText(R.id.cd_d, t == null ? "--" : String.valueOf(t[1]));
+                  v.setTextViewText(R.id.cd_h, t == null ? "--" : String.format(java.util.Locale.US, "%02d", t[2]));
+                  v.setTextViewText(R.id.cd_m, t == null ? "--" : String.format(java.util.Locale.US, "%02d", t[3]));
+                  tap(c, v, R.id.root);
+                  return v;
+              }
+          }
+          NUCLEAR_EOF_7
+          mkdir -p $(dirname native/java/com/nuclear/system/DeadlineWidget.java)
+          cat > native/java/com/nuclear/system/DeadlineWidget.java <<'NUCLEAR_EOF_8'
+          package com.nuclear.system;
+
+          import android.content.Context;
+          import android.widget.RemoteViews;
+
+          public class DeadlineWidget extends BaseWidget {
+              @Override
+              RemoteViews render(Context c, WData d) {
+                  RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.w_deadline);
+                  long[] t = d.left();
+                  v.setTextViewText(R.id.big, t == null ? "--" : String.valueOf(t[1]));
+                  v.setTextViewText(R.id.unit, (t != null && t[0] == 1L) ? "DAYS OVER" : "DAYS LEFT");
+                  v.setTextViewText(R.id.sub, d.dlLabel());
+                  tap(c, v, R.id.root);
+                  return v;
+              }
+          }
+          NUCLEAR_EOF_8
+          mkdir -p $(dirname native/java/com/nuclear/system/DropWidget.java)
+          cat > native/java/com/nuclear/system/DropWidget.java <<'NUCLEAR_EOF_9'
+          package com.nuclear.system;
+
+          import android.content.Context;
+          import android.widget.RemoteViews;
+
+          public class DropWidget extends BaseWidget {
+              @Override
+              RemoteViews render(Context c, WData d) {
+                  RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.w_drop);
+                  v.setTextViewText(R.id.big, "IS HAFTE \u00b7 " + d.drops + (d.drops == 1 ? " DROP" : " DROPS"));
+                  v.setTextViewText(R.id.unit, "TOP: " + (d.top.length() > 0 ? d.top.toUpperCase(java.util.Locale.US) : "-"));
+                  tap(c, v, R.id.root);
+                  return v;
+              }
+          }
+          NUCLEAR_EOF_9
           mkdir -p $(dirname native/java/com/nuclear/system/NuclearApp.java)
-          cat > native/java/com/nuclear/system/NuclearApp.java <<'NUCLEAR_EOF_5'
+          cat > native/java/com/nuclear/system/NuclearApp.java <<'NUCLEAR_EOF_10'
           package com.nuclear.system;
 
           import android.app.Application;
@@ -344,15 +621,16 @@ jobs:
                       public void onSharedPreferenceChanged(SharedPreferences prefs, String key) {
                           if (NuclearWidgetProvider.KEY.equals(key)) {
                               NuclearWidgetProvider.refreshAll(getApplicationContext());
+                              BaseWidget.refreshAll(getApplicationContext());
                           }
                       }
                   };
                   sp.registerOnSharedPreferenceChangeListener(listener);
               }
           }
-          NUCLEAR_EOF_5
+          NUCLEAR_EOF_10
           mkdir -p $(dirname native/java/com/nuclear/system/NuclearWidgetProvider.java)
-          cat > native/java/com/nuclear/system/NuclearWidgetProvider.java <<'NUCLEAR_EOF_6'
+          cat > native/java/com/nuclear/system/NuclearWidgetProvider.java <<'NUCLEAR_EOF_11'
           package com.nuclear.system;
 
           import android.app.PendingIntent;
@@ -448,9 +726,925 @@ jobs:
                   }
               }
           }
-          NUCLEAR_EOF_6
+          NUCLEAR_EOF_11
+          mkdir -p $(dirname native/java/com/nuclear/system/RuleWidget.java)
+          cat > native/java/com/nuclear/system/RuleWidget.java <<'NUCLEAR_EOF_12'
+          package com.nuclear.system;
+
+          import android.content.Context;
+          import android.widget.RemoteViews;
+
+          public class RuleWidget extends BaseWidget {
+              @Override
+              RemoteViews render(Context c, WData d) {
+                  RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.w_rule);
+                  String text;
+                  if (d.rules.length == 0) {
+                      text = "Rule set nahi hai. Config me rules likho.";
+                  } else {
+                      android.content.SharedPreferences sp = c.getSharedPreferences(UI, Context.MODE_PRIVATE);
+                      if (sp.getInt("lastBase", -1) != d.ruleBase) {
+                          sp.edit().putInt("lastBase", d.ruleBase).putInt("ruleOff", 0).apply();
+                      }
+                      int n = d.rules.length;
+                      int idx = (((d.ruleBase + sp.getInt("ruleOff", 0)) % n) + n) % n;
+                      text = d.rules[idx];
+                  }
+                  v.setTextViewText(R.id.big, text);
+                  android.content.Intent i = new android.content.Intent(c, RuleWidget.class);
+                  i.setAction(ACTION_NEXT);
+                  v.setOnClickPendingIntent(R.id.next, android.app.PendingIntent.getBroadcast(c, 78, i,
+                      android.app.PendingIntent.FLAG_UPDATE_CURRENT | android.app.PendingIntent.FLAG_IMMUTABLE));
+                  tap(c, v, R.id.root);
+                  return v;
+              }
+          }
+          NUCLEAR_EOF_12
+          mkdir -p $(dirname native/java/com/nuclear/system/SolveWidget.java)
+          cat > native/java/com/nuclear/system/SolveWidget.java <<'NUCLEAR_EOF_13'
+          package com.nuclear.system;
+
+          import android.content.Context;
+          import android.widget.RemoteViews;
+
+          public class SolveWidget extends BaseWidget {
+              @Override
+              RemoteViews render(Context c, WData d) {
+                  RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.w_solve);
+                  int[] rows = { R.id.row1, R.id.row2, R.id.row3 };
+                  int[] txt = { R.id.t1, R.id.t2, R.id.t3 };
+                  for (int i = 0; i < 3; i++) {
+                      if (i < d.steps.length && d.steps[i].length() > 0) {
+                          v.setViewVisibility(rows[i], android.view.View.VISIBLE);
+                          v.setTextViewText(txt[i], d.steps[i]);
+                      } else {
+                          v.setViewVisibility(rows[i], android.view.View.GONE);
+                      }
+                  }
+                  v.setViewVisibility(R.id.empty, d.steps.length == 0 ? android.view.View.VISIBLE : android.view.View.GONE);
+                  tap(c, v, R.id.root);
+                  return v;
+              }
+          }
+          NUCLEAR_EOF_13
+          mkdir -p $(dirname native/java/com/nuclear/system/StreakWidget.java)
+          cat > native/java/com/nuclear/system/StreakWidget.java <<'NUCLEAR_EOF_14'
+          package com.nuclear.system;
+
+          import android.content.Context;
+          import android.widget.RemoteViews;
+
+          public class StreakWidget extends BaseWidget {
+              @Override
+              RemoteViews render(Context c, WData d) {
+                  RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.w_streak);
+                  v.setTextViewText(R.id.big, String.valueOf(d.streak));
+                  int[] ids = { R.id.s1, R.id.s2, R.id.s3, R.id.s4, R.id.s5 };
+                  for (int i = 0; i < ids.length; i++) {
+                      v.setInt(ids[i], "setBackgroundResource", i < d.streak ? R.drawable.w_sdot_on : R.drawable.w_sdot_off);
+                  }
+                  tap(c, v, R.id.root);
+                  return v;
+              }
+          }
+          NUCLEAR_EOF_14
+          mkdir -p $(dirname native/java/com/nuclear/system/TasksWidget.java)
+          cat > native/java/com/nuclear/system/TasksWidget.java <<'NUCLEAR_EOF_15'
+          package com.nuclear.system;
+
+          import android.content.Context;
+          import android.widget.RemoteViews;
+
+          public class TasksWidget extends BaseWidget {
+              @Override
+              RemoteViews render(Context c, WData d) {
+                  RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.w_tasks);
+                  if (d.fresh()) {
+                      int tot = d.tkTotal, dn = d.tkDone;
+                      int pct = tot > 0 ? Math.round(dn * 100f / tot) : 0;
+                      v.setTextViewText(R.id.big, dn + "/" + tot);
+                      v.setTextViewText(R.id.unit, pct + "% DONE");
+                      v.setImageViewBitmap(R.id.ring, ring(tot > 0 ? dn / (float) tot : 0f, 240));
+                  } else {
+                      v.setTextViewText(R.id.big, "-/-");
+                      v.setTextViewText(R.id.unit, "APP KHOLO");
+                      v.setImageViewBitmap(R.id.ring, ring(0f, 240));
+                  }
+                  tap(c, v, R.id.root);
+                  return v;
+              }
+          }
+          NUCLEAR_EOF_15
+          mkdir -p $(dirname native/java/com/nuclear/system/WData.java)
+          cat > native/java/com/nuclear/system/WData.java <<'NUCLEAR_EOF_16'
+          package com.nuclear.system;
+
+          import android.content.Context;
+          import java.text.SimpleDateFormat;
+          import java.util.Date;
+          import java.util.Locale;
+          import org.json.JSONArray;
+          import org.json.JSONObject;
+
+          /** Snapshot of the data the web app pushes (via Capacitor Preferences) for the widgets. */
+          final class WData {
+              String date = "", dl = "", top = "";
+              int streak = 0, tkDone = 0, tkTotal = 0, ruleBase = 0, drops = 0;
+              long ts = 0L;
+              String[] rules = new String[0];
+              String[] steps = new String[0];
+
+              static WData load(Context c) {
+                  WData d = new WData();
+                  try {
+                      String raw = c.getSharedPreferences(NuclearWidgetProvider.PREFS, Context.MODE_PRIVATE)
+                          .getString(NuclearWidgetProvider.KEY, "");
+                      if (raw == null || raw.length() == 0) return d;
+                      JSONObject o = new JSONObject(raw);
+                      d.date = o.optString("date", "");
+                      d.dl = o.optString("dl", "");
+                      d.top = o.optString("top", "");
+                      d.streak = o.optInt("streak", 0);
+                      d.tkDone = o.optInt("tkDone", 0);
+                      d.tkTotal = o.optInt("tkTotal", 0);
+                      d.ruleBase = o.optInt("ruleBase", 0);
+                      d.drops = o.optInt("drops", 0);
+                      d.ts = o.optLong("ts", 0L);
+                      d.rules = arr(o.optJSONArray("rules"));
+                      d.steps = arr(o.optJSONArray("steps"));
+                  } catch (Exception e) {
+                      // keep defaults
+                  }
+                  return d;
+              }
+
+              static String[] arr(JSONArray a) {
+                  if (a == null) return new String[0];
+                  String[] r = new String[a.length()];
+                  for (int i = 0; i < r.length; i++) r[i] = a.optString(i, "");
+                  return r;
+              }
+
+              static String today() {
+                  return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+              }
+
+              boolean fresh() {
+                  return today().equals(date);
+              }
+
+              /** {over(0/1), days, hours, minutes} until the deadline (end of that day), or null. */
+              long[] left() {
+                  if (dl == null || dl.length() == 0) return null;
+                  try {
+                      SimpleDateFormat f = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
+                      long end = f.parse(dl + " 23:59:59").getTime();
+                      long diff = end - System.currentTimeMillis();
+                      long a = Math.abs(diff);
+                      return new long[] { diff < 0 ? 1L : 0L, a / 86400000L, (a % 86400000L) / 3600000L, (a % 3600000L) / 60000L };
+                  } catch (Exception e) {
+                      return null;
+                  }
+              }
+
+              String dlLabel() {
+                  if (dl == null || dl.length() == 0) return "NO DEADLINE";
+                  try {
+                      Date x = new SimpleDateFormat("yyyy-MM-dd", Locale.US).parse(dl);
+                      return new SimpleDateFormat("dd MMM yyyy", Locale.US).format(x).toUpperCase(Locale.US);
+                  } catch (Exception e) {
+                      return dl;
+                  }
+              }
+          }
+          NUCLEAR_EOF_16
+          mkdir -p $(dirname native/res/drawable/w_box.xml)
+          cat > native/res/drawable/w_box.xml <<'NUCLEAR_EOF_17'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#111111" />
+              <corners android:radius="16dp" />
+              <stroke android:width="1dp" android:color="#2E2E2E" />
+          </shape>
+          NUCLEAR_EOF_17
+          mkdir -p $(dirname native/res/drawable/w_card.xml)
+          cat > native/res/drawable/w_card.xml <<'NUCLEAR_EOF_18'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#0B0B0B" />
+              <corners android:radius="26dp" />
+              <stroke android:width="1dp" android:color="#2A2A2A" />
+          </shape>
+          NUCLEAR_EOF_18
+          mkdir -p $(dirname native/res/drawable/w_circ_open.xml)
+          cat > native/res/drawable/w_circ_open.xml <<'NUCLEAR_EOF_19'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <solid android:color="#00000000" />
+              <stroke android:width="2dp" android:color="#FF2D2D" />
+          </shape>
+          NUCLEAR_EOF_19
+          mkdir -p $(dirname native/res/drawable/w_dot.xml)
+          cat > native/res/drawable/w_dot.xml <<'NUCLEAR_EOF_20'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="oval">
+              <solid android:color="#FF2D2D" />
+          </shape>
+          NUCLEAR_EOF_20
+          mkdir -p $(dirname native/res/drawable/w_input.xml)
+          cat > native/res/drawable/w_input.xml <<'NUCLEAR_EOF_21'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#0F0F0F" />
+              <corners android:radius="22dp" />
+              <stroke android:width="1dp" android:color="#2E2E2E" />
+          </shape>
+          NUCLEAR_EOF_21
+          mkdir -p $(dirname native/res/drawable/w_pill.xml)
+          cat > native/res/drawable/w_pill.xml <<'NUCLEAR_EOF_22'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#FF2D2D" />
+              <corners android:radius="22dp" />
+          </shape>
+          NUCLEAR_EOF_22
+          mkdir -p $(dirname native/res/drawable/w_sdot_off.xml)
+          cat > native/res/drawable/w_sdot_off.xml <<'NUCLEAR_EOF_23'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#2A2A2A" />
+              <corners android:radius="9dp" />
+          </shape>
+          NUCLEAR_EOF_23
+          mkdir -p $(dirname native/res/drawable/w_sdot_on.xml)
+          cat > native/res/drawable/w_sdot_on.xml <<'NUCLEAR_EOF_24'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#FF2D2D" />
+              <corners android:radius="9dp" />
+          </shape>
+          NUCLEAR_EOF_24
+          mkdir -p $(dirname native/res/drawable/widget_bg.xml)
+          cat > native/res/drawable/widget_bg.xml <<'NUCLEAR_EOF_25'
+          <?xml version="1.0" encoding="utf-8"?>
+          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+              <solid android:color="#0B0C10" />
+              <corners android:radius="22dp" />
+              <stroke android:width="1dp" android:color="#26FFFFFF" />
+          </shape>
+          NUCLEAR_EOF_25
+          mkdir -p $(dirname native/res/drawable/widget_progress.xml)
+          cat > native/res/drawable/widget_progress.xml <<'NUCLEAR_EOF_26'
+          <?xml version="1.0" encoding="utf-8"?>
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+              <item android:id="@android:id/background">
+                  <shape android:shape="rectangle">
+                      <solid android:color="#26FFFFFF" />
+                      <corners android:radius="3dp" />
+                  </shape>
+              </item>
+              <item android:id="@android:id/progress">
+                  <clip>
+                      <shape android:shape="rectangle">
+                          <solid android:color="#FF3B4A" />
+                          <corners android:radius="3dp" />
+                      </shape>
+                  </clip>
+              </item>
+          </layer-list>
+          NUCLEAR_EOF_26
+          mkdir -p $(dirname native/res/layout/w_countdown.xml)
+          cat > native/res/layout/w_countdown.xml <<'NUCLEAR_EOF_27'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical"
+              android:padding="14dp"
+              android:background="@drawable/w_card">
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="horizontal"
+                  android:gravity="center_vertical">
+                  <TextView
+                      android:layout_width="7dp"
+                      android:layout_height="7dp"
+                      android:layout_marginEnd="8dp"
+                      android:background="@drawable/w_dot" />
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:fontFamily="monospace"
+                      android:letterSpacing="0.16"
+                      android:maxLines="1"
+                      android:text="COUNTDOWN"
+                      android:textColor="#8C8C8C"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+                  <LinearLayout
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:layout_marginEnd="8dp"
+                      android:background="@drawable/w_box"
+                      android:gravity="center"
+                      android:orientation="vertical"
+                      android:paddingTop="12dp"
+                      android:paddingBottom="12dp">
+                      <TextView
+                          android:id="@+id/cd_d"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:fontFamily="monospace"
+                          android:includeFontPadding="false"
+                          android:text="11"
+                          android:textColor="#FFFFFF"
+                          android:textSize="28sp"
+                          android:textStyle="bold" />
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginTop="6dp"
+                          android:fontFamily="monospace"
+                          android:includeFontPadding="false"
+                          android:letterSpacing="0.16"
+                          android:text="DAYS"
+                          android:textColor="#8C8C8C"
+                          android:textSize="9sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+                  <LinearLayout
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:layout_marginEnd="8dp"
+                      android:background="@drawable/w_box"
+                      android:gravity="center"
+                      android:orientation="vertical"
+                      android:paddingTop="12dp"
+                      android:paddingBottom="12dp">
+                      <TextView
+                          android:id="@+id/cd_h"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:fontFamily="monospace"
+                          android:includeFontPadding="false"
+                          android:text="04"
+                          android:textColor="#FFFFFF"
+                          android:textSize="28sp"
+                          android:textStyle="bold" />
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginTop="6dp"
+                          android:fontFamily="monospace"
+                          android:includeFontPadding="false"
+                          android:letterSpacing="0.16"
+                          android:text="HRS"
+                          android:textColor="#8C8C8C"
+                          android:textSize="9sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+                  <LinearLayout
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:layout_marginEnd="0dp"
+                      android:background="@drawable/w_box"
+                      android:gravity="center"
+                      android:orientation="vertical"
+                      android:paddingTop="12dp"
+                      android:paddingBottom="12dp">
+                      <TextView
+                          android:id="@+id/cd_m"
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:fontFamily="monospace"
+                          android:includeFontPadding="false"
+                          android:text="12"
+                          android:textColor="#FFFFFF"
+                          android:textSize="28sp"
+                          android:textStyle="bold" />
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginTop="6dp"
+                          android:fontFamily="monospace"
+                          android:includeFontPadding="false"
+                          android:letterSpacing="0.16"
+                          android:text="MIN"
+                          android:textColor="#8C8C8C"
+                          android:textSize="9sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+              </LinearLayout>
+          </LinearLayout>
+          NUCLEAR_EOF_27
+          mkdir -p $(dirname native/res/layout/w_deadline.xml)
+          cat > native/res/layout/w_deadline.xml <<'NUCLEAR_EOF_28'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical"
+              android:padding="14dp"
+              android:background="@drawable/w_card">
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="horizontal"
+                  android:gravity="center_vertical">
+                  <TextView
+                      android:layout_width="7dp"
+                      android:layout_height="7dp"
+                      android:layout_marginEnd="8dp"
+                      android:background="@drawable/w_dot" />
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:fontFamily="monospace"
+                      android:letterSpacing="0.16"
+                      android:maxLines="1"
+                      android:text="DEADLINE"
+                      android:textColor="#8C8C8C"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+              <TextView
+                  android:id="@+id/big"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:includeFontPadding="false"
+                  android:text="11"
+                  android:textColor="#FF2D2D"
+                  android:textSize="52sp"
+                  android:fontFamily="monospace" android:textStyle="bold" android:layout_marginTop="10dp" />
+              <TextView
+                  android:id="@+id/unit"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:includeFontPadding="false"
+                  android:text="DAYS LEFT"
+                  android:textColor="#8C8C8C"
+                  android:textSize="10sp"
+                  android:fontFamily="monospace" android:textStyle="bold" android:letterSpacing="0.2" android:layout_marginTop="6dp" />
+              <TextView
+                  android:id="@+id/sub"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:includeFontPadding="false"
+                  android:text="31 DEC 2026"
+                  android:textColor="#F2F2F2"
+                  android:textSize="13sp"
+                  android:fontFamily="monospace" android:textStyle="bold" android:layout_marginTop="12dp" />
+          </LinearLayout>
+          NUCLEAR_EOF_28
+          mkdir -p $(dirname native/res/layout/w_drop.xml)
+          cat > native/res/layout/w_drop.xml <<'NUCLEAR_EOF_29'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical"
+              android:padding="14dp"
+              android:background="@drawable/w_card">
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="horizontal"
+                  android:gravity="center_vertical">
+                  <TextView
+                      android:layout_width="7dp"
+                      android:layout_height="7dp"
+                      android:layout_marginEnd="8dp"
+                      android:background="@drawable/w_dot" />
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:fontFamily="monospace"
+                      android:letterSpacing="0.16"
+                      android:maxLines="1"
+                      android:text="QUICK DROP"
+                      android:textColor="#8C8C8C"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1"
+                  android:orientation="vertical"
+                  android:gravity="center_vertical">
+                  <LinearLayout
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:background="@drawable/w_input"
+                      android:gravity="center_vertical"
+                      android:orientation="horizontal"
+                      android:paddingStart="14dp"
+                      android:paddingEnd="14dp"
+                      android:paddingTop="10dp"
+                      android:paddingBottom="10dp">
+                      <TextView
+                          android:layout_width="0dp"
+                          android:layout_height="wrap_content"
+                          android:layout_weight="1"
+                          android:includeFontPadding="false"
+                          android:maxLines="2"
+                          android:text="Abhi kya notice kiya?"
+                          android:textColor="#9A9A9A"
+                          android:textSize="12sp" />
+                      <TextView
+                          android:layout_width="wrap_content"
+                          android:layout_height="wrap_content"
+                          android:layout_marginStart="6dp"
+                          android:includeFontPadding="false"
+                          android:text="+"
+                          android:textColor="#FF2D2D"
+                          android:textSize="18sp"
+                          android:textStyle="bold" />
+                  </LinearLayout>
+                  <TextView
+                      android:id="@+id/big"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="12dp"
+                      android:fontFamily="monospace"
+                      android:includeFontPadding="false"
+                      android:letterSpacing="0.1"
+                      android:text="IS HAFTE · 6 DROPS"
+                      android:textColor="#8C8C8C"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+                  <TextView
+                      android:id="@+id/unit"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="4dp"
+                      android:fontFamily="monospace"
+                      android:includeFontPadding="false"
+                      android:letterSpacing="0.1"
+                      android:text="TOP: SHAAM"
+                      android:textColor="#8C8C8C"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+          </LinearLayout>
+          NUCLEAR_EOF_29
+          mkdir -p $(dirname native/res/layout/w_rule.xml)
+          cat > native/res/layout/w_rule.xml <<'NUCLEAR_EOF_30'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical"
+              android:padding="14dp"
+              android:background="@drawable/w_card">
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="horizontal"
+                  android:gravity="center_vertical">
+                  <TextView
+                      android:layout_width="7dp"
+                      android:layout_height="7dp"
+                      android:layout_marginEnd="8dp"
+                      android:background="@drawable/w_dot" />
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:fontFamily="monospace"
+                      android:letterSpacing="0.16"
+                      android:maxLines="1"
+                      android:text="AAJ KA RULE"
+                      android:textColor="#8C8C8C"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+              <TextView
+                  android:id="@+id/big"
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1"
+                  android:layout_marginTop="8dp"
+                  android:ellipsize="end"
+                  android:includeFontPadding="false"
+                  android:maxLines="5"
+                  android:text="Failures are data points to learn from."
+                  android:textColor="#F2F2F2"
+                  android:textSize="14sp"
+                  android:textStyle="bold" />
+              <TextView
+                  android:id="@+id/next"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="8dp"
+                  android:background="@drawable/w_pill"
+                  android:fontFamily="monospace"
+                  android:includeFontPadding="false"
+                  android:letterSpacing="0.12"
+                  android:paddingStart="14dp"
+                  android:paddingEnd="14dp"
+                  android:paddingTop="9dp"
+                  android:paddingBottom="9dp"
+                  android:text="NEXT RULE"
+                  android:textColor="#FFFFFF"
+                  android:textSize="10sp"
+                  android:textStyle="bold" />
+          </LinearLayout>
+          NUCLEAR_EOF_30
+          mkdir -p $(dirname native/res/layout/w_solve.xml)
+          cat > native/res/layout/w_solve.xml <<'NUCLEAR_EOF_31'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical"
+              android:padding="14dp"
+              android:background="@drawable/w_card">
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="horizontal"
+                  android:gravity="center_vertical">
+                  <TextView
+                      android:layout_width="7dp"
+                      android:layout_height="7dp"
+                      android:layout_marginEnd="8dp"
+                      android:background="@drawable/w_dot" />
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:fontFamily="monospace"
+                      android:letterSpacing="0.16"
+                      android:maxLines="1"
+                      android:text="SOLVE · AGLA KAAM"
+                      android:textColor="#8C8C8C"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+              <LinearLayout
+                  android:id="@+id/row1"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="8dp"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+                  <TextView
+                      android:layout_width="16dp"
+                      android:layout_height="16dp"
+                      android:layout_marginEnd="9dp"
+                      android:background="@drawable/w_circ_open" />
+                  <TextView
+                      android:id="@+id/t1"
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:ellipsize="end"
+                      android:includeFontPadding="false"
+                      android:maxLines="2"
+                      android:text="Time table banana"
+                      android:textColor="#F2F2F2"
+                      android:textSize="12sp" />
+              </LinearLayout>
+              <LinearLayout
+                  android:id="@+id/row2"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="8dp"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+                  <TextView
+                      android:layout_width="16dp"
+                      android:layout_height="16dp"
+                      android:layout_marginEnd="9dp"
+                      android:background="@drawable/w_circ_open" />
+                  <TextView
+                      android:id="@+id/t2"
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:ellipsize="end"
+                      android:includeFontPadding="false"
+                      android:maxLines="2"
+                      android:text="Phone raat ko door rakhna"
+                      android:textColor="#F2F2F2"
+                      android:textSize="12sp" />
+              </LinearLayout>
+              <LinearLayout
+                  android:id="@+id/row3"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="8dp"
+                  android:gravity="center_vertical"
+                  android:orientation="horizontal">
+                  <TextView
+                      android:layout_width="16dp"
+                      android:layout_height="16dp"
+                      android:layout_marginEnd="9dp"
+                      android:background="@drawable/w_circ_open" />
+                  <TextView
+                      android:id="@+id/t3"
+                      android:layout_width="0dp"
+                      android:layout_height="wrap_content"
+                      android:layout_weight="1"
+                      android:ellipsize="end"
+                      android:includeFontPadding="false"
+                      android:maxLines="2"
+                      android:text="Subah 5 baje uthna"
+                      android:textColor="#F2F2F2"
+                      android:textSize="12sp" />
+              </LinearLayout>
+              <TextView
+                  android:id="@+id/empty"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="10dp"
+                  android:text="Koi agla kaam nahi. Solve tab me add karo."
+                  android:textColor="#8C8C8C"
+                  android:textSize="12sp"
+                  android:visibility="gone" />
+          </LinearLayout>
+          NUCLEAR_EOF_31
+          mkdir -p $(dirname native/res/layout/w_streak.xml)
+          cat > native/res/layout/w_streak.xml <<'NUCLEAR_EOF_32'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical"
+              android:padding="14dp"
+              android:background="@drawable/w_card">
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="horizontal"
+                  android:gravity="center_vertical">
+                  <TextView
+                      android:layout_width="7dp"
+                      android:layout_height="7dp"
+                      android:layout_marginEnd="8dp"
+                      android:background="@drawable/w_dot" />
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:fontFamily="monospace"
+                      android:letterSpacing="0.16"
+                      android:maxLines="1"
+                      android:text="STREAK"
+                      android:textColor="#8C8C8C"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+              <TextView
+                  android:id="@+id/big"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:includeFontPadding="false"
+                  android:text="4"
+                  android:textColor="#FF2D2D"
+                  android:textSize="52sp"
+                  android:fontFamily="monospace" android:textStyle="bold" android:layout_marginTop="10dp" />
+              <TextView
+                  android:id="@+id/unit"
+                  android:layout_width="wrap_content"
+                  android:layout_height="wrap_content"
+                  android:includeFontPadding="false"
+                  android:text="DIN LAGATAR"
+                  android:textColor="#8C8C8C"
+                  android:textSize="10sp"
+                  android:fontFamily="monospace" android:textStyle="bold" android:letterSpacing="0.2" android:layout_marginTop="6dp" />
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:layout_marginTop="14dp"
+                  android:orientation="horizontal">
+                  <TextView
+                      android:id="@+id/s1"
+                      android:layout_width="0dp"
+                      android:layout_height="22dp"
+                      android:layout_weight="1"
+                      android:layout_marginEnd="5dp"
+                      android:background="@drawable/w_sdot_off" />
+                  <TextView
+                      android:id="@+id/s2"
+                      android:layout_width="0dp"
+                      android:layout_height="22dp"
+                      android:layout_weight="1"
+                      android:layout_marginEnd="5dp"
+                      android:background="@drawable/w_sdot_off" />
+                  <TextView
+                      android:id="@+id/s3"
+                      android:layout_width="0dp"
+                      android:layout_height="22dp"
+                      android:layout_weight="1"
+                      android:layout_marginEnd="5dp"
+                      android:background="@drawable/w_sdot_off" />
+                  <TextView
+                      android:id="@+id/s4"
+                      android:layout_width="0dp"
+                      android:layout_height="22dp"
+                      android:layout_weight="1"
+                      android:layout_marginEnd="5dp"
+                      android:background="@drawable/w_sdot_off" />
+                  <TextView
+                      android:id="@+id/s5"
+                      android:layout_width="0dp"
+                      android:layout_height="22dp"
+                      android:layout_weight="1"
+                      android:layout_marginEnd="0dp"
+                      android:background="@drawable/w_sdot_off" />
+              </LinearLayout>
+          </LinearLayout>
+          NUCLEAR_EOF_32
+          mkdir -p $(dirname native/res/layout/w_tasks.xml)
+          cat > native/res/layout/w_tasks.xml <<'NUCLEAR_EOF_33'
+          <?xml version="1.0" encoding="utf-8"?>
+          <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+              android:id="@+id/root"
+              android:layout_width="match_parent"
+              android:layout_height="match_parent"
+              android:orientation="vertical"
+              android:padding="14dp"
+              android:background="@drawable/w_card">
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  android:orientation="horizontal"
+                  android:gravity="center_vertical">
+                  <TextView
+                      android:layout_width="7dp"
+                      android:layout_height="7dp"
+                      android:layout_marginEnd="8dp"
+                      android:background="@drawable/w_dot" />
+                  <TextView
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:fontFamily="monospace"
+                      android:letterSpacing="0.16"
+                      android:maxLines="1"
+                      android:text="TASKS TODAY"
+                      android:textColor="#8C8C8C"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+              <LinearLayout
+                  android:layout_width="match_parent"
+                  android:layout_height="0dp"
+                  android:layout_weight="1"
+                  android:orientation="vertical"
+                  android:gravity="center">
+                  <FrameLayout
+                      android:layout_width="76dp"
+                      android:layout_height="76dp">
+                      <ImageView
+                          android:id="@+id/ring"
+                          android:layout_width="match_parent"
+                          android:layout_height="match_parent"
+                          android:scaleType="fitCenter" />
+                      <TextView
+                          android:id="@+id/big"
+                          android:layout_width="match_parent"
+                          android:layout_height="match_parent"
+                          android:gravity="center"
+                          android:fontFamily="monospace"
+                          android:includeFontPadding="false"
+                          android:text="3/7"
+                          android:textColor="#FFFFFF"
+                          android:textSize="17sp"
+                          android:textStyle="bold" />
+                  </FrameLayout>
+                  <TextView
+                      android:id="@+id/unit"
+                      android:layout_width="wrap_content"
+                      android:layout_height="wrap_content"
+                      android:layout_marginTop="6dp"
+                      android:fontFamily="monospace"
+                      android:includeFontPadding="false"
+                      android:letterSpacing="0.14"
+                      android:text="43% DONE"
+                      android:textColor="#8C8C8C"
+                      android:textSize="10sp"
+                      android:textStyle="bold" />
+              </LinearLayout>
+          </LinearLayout>
+          NUCLEAR_EOF_33
           mkdir -p $(dirname native/res/layout/widget_nuclear.xml)
-          cat > native/res/layout/widget_nuclear.xml <<'NUCLEAR_EOF_7'
+          cat > native/res/layout/widget_nuclear.xml <<'NUCLEAR_EOF_34'
           <?xml version="1.0" encoding="utf-8"?>
           <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
               android:id="@+id/widget_root"
@@ -524,38 +1718,23 @@ jobs:
                   android:textColor="#6B6E7B"
                   android:textSize="10sp" />
           </LinearLayout>
-          NUCLEAR_EOF_7
-          mkdir -p $(dirname native/res/drawable/widget_bg.xml)
-          cat > native/res/drawable/widget_bg.xml <<'NUCLEAR_EOF_8'
+          NUCLEAR_EOF_34
+          mkdir -p $(dirname native/res/values/nuclear_widget_strings.xml)
+          cat > native/res/values/nuclear_widget_strings.xml <<'NUCLEAR_EOF_35'
           <?xml version="1.0" encoding="utf-8"?>
-          <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-              <solid android:color="#0B0C10" />
-              <corners android:radius="22dp" />
-              <stroke android:width="1dp" android:color="#26FFFFFF" />
-          </shape>
-          NUCLEAR_EOF_8
-          mkdir -p $(dirname native/res/drawable/widget_progress.xml)
-          cat > native/res/drawable/widget_progress.xml <<'NUCLEAR_EOF_9'
-          <?xml version="1.0" encoding="utf-8"?>
-          <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-              <item android:id="@android:id/background">
-                  <shape android:shape="rectangle">
-                      <solid android:color="#26FFFFFF" />
-                      <corners android:radius="3dp" />
-                  </shape>
-              </item>
-              <item android:id="@android:id/progress">
-                  <clip>
-                      <shape android:shape="rectangle">
-                          <solid android:color="#FF3B4A" />
-                          <corners android:radius="3dp" />
-                      </shape>
-                  </clip>
-              </item>
-          </layer-list>
-          NUCLEAR_EOF_9
+          <resources>
+              <string name="nuclear_widget_desc">Aaj ka score, streak aur goal</string>
+              <string name="w_desc_deadline">Deadline: kitne din bache</string>
+              <string name="w_desc_tasks">Aaj ke tasks ka ring</string>
+              <string name="w_desc_streak">Streak aur dots</string>
+              <string name="w_desc_rule">Aaj ka rule + Next rule</string>
+              <string name="w_desc_countdown">Deadline countdown</string>
+              <string name="w_desc_solve">Solve: agla kaam</string>
+              <string name="w_desc_drop">Quick drop stats</string>
+          </resources>
+          NUCLEAR_EOF_35
           mkdir -p $(dirname native/res/xml/nuclear_widget_info.xml)
-          cat > native/res/xml/nuclear_widget_info.xml <<'NUCLEAR_EOF_10'
+          cat > native/res/xml/nuclear_widget_info.xml <<'NUCLEAR_EOF_36'
           <?xml version="1.0" encoding="utf-8"?>
           <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
               android:minWidth="180dp"
@@ -568,20 +1747,126 @@ jobs:
               android:initialLayout="@layout/widget_nuclear"
               android:previewLayout="@layout/widget_nuclear"
               android:description="@string/nuclear_widget_desc" />
-          NUCLEAR_EOF_10
-          mkdir -p $(dirname native/res/values/nuclear_widget_strings.xml)
-          cat > native/res/values/nuclear_widget_strings.xml <<'NUCLEAR_EOF_11'
+          NUCLEAR_EOF_36
+          mkdir -p $(dirname native/res/xml/w_countdown_info.xml)
+          cat > native/res/xml/w_countdown_info.xml <<'NUCLEAR_EOF_37'
           <?xml version="1.0" encoding="utf-8"?>
-          <resources>
-              <string name="nuclear_widget_desc">Aaj ka score, streak aur goal</string>
-          </resources>
-          NUCLEAR_EOF_11
-          mkdir -p $(dirname .gitignore)
-          cat > .gitignore <<'NUCLEAR_EOF_12'
-          node_modules/
-          www/
-          android/
-          NUCLEAR_EOF_12
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:minWidth="250dp"
+              android:minHeight="110dp"
+              android:minResizeWidth="110dp"
+              android:minResizeHeight="110dp"
+              android:targetCellWidth="4"
+              android:targetCellHeight="2"
+              android:updatePeriodMillis="1800000"
+              android:resizeMode="horizontal|vertical"
+              android:widgetCategory="home_screen"
+              android:initialLayout="@layout/w_countdown"
+              android:previewLayout="@layout/w_countdown"
+              android:description="@string/w_desc_countdown" />
+          NUCLEAR_EOF_37
+          mkdir -p $(dirname native/res/xml/w_deadline_info.xml)
+          cat > native/res/xml/w_deadline_info.xml <<'NUCLEAR_EOF_38'
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:minWidth="110dp"
+              android:minHeight="110dp"
+              android:minResizeWidth="110dp"
+              android:minResizeHeight="110dp"
+              android:targetCellWidth="2"
+              android:targetCellHeight="2"
+              android:updatePeriodMillis="1800000"
+              android:resizeMode="horizontal|vertical"
+              android:widgetCategory="home_screen"
+              android:initialLayout="@layout/w_deadline"
+              android:previewLayout="@layout/w_deadline"
+              android:description="@string/w_desc_deadline" />
+          NUCLEAR_EOF_38
+          mkdir -p $(dirname native/res/xml/w_drop_info.xml)
+          cat > native/res/xml/w_drop_info.xml <<'NUCLEAR_EOF_39'
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:minWidth="110dp"
+              android:minHeight="110dp"
+              android:minResizeWidth="110dp"
+              android:minResizeHeight="110dp"
+              android:targetCellWidth="2"
+              android:targetCellHeight="2"
+              android:updatePeriodMillis="1800000"
+              android:resizeMode="horizontal|vertical"
+              android:widgetCategory="home_screen"
+              android:initialLayout="@layout/w_drop"
+              android:previewLayout="@layout/w_drop"
+              android:description="@string/w_desc_drop" />
+          NUCLEAR_EOF_39
+          mkdir -p $(dirname native/res/xml/w_rule_info.xml)
+          cat > native/res/xml/w_rule_info.xml <<'NUCLEAR_EOF_40'
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:minWidth="110dp"
+              android:minHeight="110dp"
+              android:minResizeWidth="110dp"
+              android:minResizeHeight="110dp"
+              android:targetCellWidth="2"
+              android:targetCellHeight="2"
+              android:updatePeriodMillis="1800000"
+              android:resizeMode="horizontal|vertical"
+              android:widgetCategory="home_screen"
+              android:initialLayout="@layout/w_rule"
+              android:previewLayout="@layout/w_rule"
+              android:description="@string/w_desc_rule" />
+          NUCLEAR_EOF_40
+          mkdir -p $(dirname native/res/xml/w_solve_info.xml)
+          cat > native/res/xml/w_solve_info.xml <<'NUCLEAR_EOF_41'
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:minWidth="110dp"
+              android:minHeight="110dp"
+              android:minResizeWidth="110dp"
+              android:minResizeHeight="110dp"
+              android:targetCellWidth="2"
+              android:targetCellHeight="2"
+              android:updatePeriodMillis="1800000"
+              android:resizeMode="horizontal|vertical"
+              android:widgetCategory="home_screen"
+              android:initialLayout="@layout/w_solve"
+              android:previewLayout="@layout/w_solve"
+              android:description="@string/w_desc_solve" />
+          NUCLEAR_EOF_41
+          mkdir -p $(dirname native/res/xml/w_streak_info.xml)
+          cat > native/res/xml/w_streak_info.xml <<'NUCLEAR_EOF_42'
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:minWidth="110dp"
+              android:minHeight="110dp"
+              android:minResizeWidth="110dp"
+              android:minResizeHeight="110dp"
+              android:targetCellWidth="2"
+              android:targetCellHeight="2"
+              android:updatePeriodMillis="1800000"
+              android:resizeMode="horizontal|vertical"
+              android:widgetCategory="home_screen"
+              android:initialLayout="@layout/w_streak"
+              android:previewLayout="@layout/w_streak"
+              android:description="@string/w_desc_streak" />
+          NUCLEAR_EOF_42
+          mkdir -p $(dirname native/res/xml/w_tasks_info.xml)
+          cat > native/res/xml/w_tasks_info.xml <<'NUCLEAR_EOF_43'
+          <?xml version="1.0" encoding="utf-8"?>
+          <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+              android:minWidth="110dp"
+              android:minHeight="110dp"
+              android:minResizeWidth="110dp"
+              android:minResizeHeight="110dp"
+              android:targetCellWidth="2"
+              android:targetCellHeight="2"
+              android:updatePeriodMillis="1800000"
+              android:resizeMode="horizontal|vertical"
+              android:widgetCategory="home_screen"
+              android:initialLayout="@layout/w_tasks"
+              android:previewLayout="@layout/w_tasks"
+              android:description="@string/w_desc_tasks" />
+          NUCLEAR_EOF_43
           echo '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' | base64 -d > nuclear.keystore
 
       - name: Install dependencies
@@ -616,5 +1901,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: Nuclear-System-APK
+          name: Nuclear-System-APK-login-${{ inputs.native_login }}
           path: android-app/android/app/build/outputs/apk/debug/app-debug.apk
