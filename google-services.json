@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "758654122284-uojo58f6ef47d3kqrfkqqm5hlvidbger.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.nuclear.system",
+            "certificate_hash": "b2aaa757bbe1b8c8122a66ef1002f792be138201"
+          }
+        },
+        {
           "client_id": "758654122284-udhqnn3ad5u83buqu7f1s5r137jsg74b.apps.googleusercontent.com",
           "client_type": 3
         }
